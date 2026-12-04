@@ -1,0 +1,62 @@
+{
+  "name": "confere",
+  "version": "0.0.0",
+  "description": "Deterministic, explainable financial reconciliation engine for Node.js.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "keywords": [
+    "reconciliation",
+    "finance",
+    "fintech",
+    "payments",
+    "bank-statement",
+    "typescript"
+  ],
+  "author": "Dev-Etto",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dev-Etto/confere.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Dev-Etto/confere/issues"
+  },
+  "homepage": "https://github.com/Dev-Etto/confere#readme",
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jest": "^29.17.2",
+    "eslint-plugin-jsdoc": "^62.9.0",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "rimraf": "^6.1.4",
+    "ts-jest": "^29.4.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}
