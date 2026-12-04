@@ -1,6 +1,10 @@
 <h1 align="center">confere</h1>
 
 <p align="center">
+  <a href="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml"><img src="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+</p>
+
+<p align="center">
   <strong>Deterministic, explainable financial reconciliation engine for Node.js.</strong><br/>
   Does your money add up? <code>confere</code>.
 </p>
@@ -26,14 +30,14 @@ Every fintech, marketplace and SaaS that charges customers has to answer this qu
 confere compares **what your system recorded** with **what actually happened to the money** (bank statements, PSP reports), matches each transaction, and **explains every difference**.
 
 ```ts
-import { confere } from 'confere'
+import { confere } from "confere";
 
-const report = confere(payments, bankStatement)
+const report = confere(payments, bankStatement);
 
-report.summary
+report.summary;
 // { matched: 1840, breaks: 12, unexplained: { BRL: 768200 } }
 
-report.explain('pay_123')
+report.explain("pay_123");
 // ✗ pay_123 (R$ 100,00 · 2026-12-03) did not match
 //   • reference: txid "E123..." not found in the statement
 //   • amount-date: almost! stmt#88 has R$ 100,00, but on 2026-12-06 (window ±2 days, off by 1)
@@ -41,11 +45,11 @@ report.explain('pay_123')
 
 Every result falls into one of three groups:
 
-| Result | Example |
-|---|---|
-| ✅ **Matched** | A $100 payment with the same reference on both sides |
-| 🟡 **Matched with an explanation** | $100 sold, $96.01 received: the difference is the PSP fee |
-| 🔴 **Break** | Paid in your system but missing from the statement, duplicated, or a different amount with no explanation |
+| Result                             | Example                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ✅ **Matched**                     | A $100 payment with the same reference on both sides                                                      |
+| 🟡 **Matched with an explanation** | $100 sold, $96.01 received: the difference is the PSP fee                                                 |
+| 🔴 **Break**                       | Paid in your system but missing from the statement, duplicated, or a different amount with no explanation |
 
 ## Principles
 
@@ -62,7 +66,7 @@ These are guarantees, not options:
 
 - **Multi-pass matching pipeline**: validate → dedupe → match → classify → report.
 - **Pluggable rules**: by reference, by amount and date window, with fees, payout batches (N:1), or your own rule by extending `Rule`.
-- **`explain()`** with near misses: see why something did *not* match.
+- **`explain()`** with near misses: see why something did _not_ match.
 - **Business calendars**: immutable and extensible (`.add()`, `.remove()`, recurring and movable holidays, custom weekends) to handle D+N settlement.
 - **Parsers**: CSV (configurable), OFX, CNAB 240/400, and later ISO 20022 CAMT.053.
 - **Brazil-first presets** (`confere/br`): Pix, boleto, CNAB and the Brazilian holiday calendar.
@@ -75,13 +79,13 @@ The core knows nothing about any country: currencies, calendars and reference fo
 
 ## Roadmap
 
-| Version | Scope |
-|---|---|
+| Version  | Scope                                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- |
 | **v0.1** | Data model, validation, errors with codes, `Reconciler`, reference and amount/date rules, `explain()`, `confere()` shortcut |
-| **v0.2** | Money helpers, typed record mapping, business calendars, D+N settlement, fee rule, `confere/br` |
-| **v0.3** | Dual ESM/CJS build, CSV, OFX and CNAB parsers, report outputs, CLI |
-| **v0.4** | Payout batches (N:1), `confere/testing`, translated messages, benchmark |
-| **v1.0** | Stable API, documentation site, recipes and examples, npm release |
+| **v0.2** | Money helpers, typed record mapping, business calendars, D+N settlement, fee rule, `confere/br`                             |
+| **v0.3** | Dual ESM/CJS build, CSV, OFX and CNAB parsers, report outputs, CLI                                                          |
+| **v0.4** | Payout batches (N:1), `confere/testing`, translated messages, benchmark                                                     |
+| **v1.0** | Stable API, documentation site, recipes and examples, npm release                                                           |
 
 Each step is tracked as an issue, in order, in the [issue tracker](https://github.com/Dev-Etto/confere/issues).
 
@@ -93,4 +97,4 @@ confere is at an early stage. Ideas, use cases and feedback are welcome: open an
 
 Built by [João Neto](https://github.com/Dev-Etto), author of [surge-kit](https://github.com/Dev-Etto/surge-kit).
 
-> *confere* (Portuguese): "does it add up?"
+> _confere_ (Portuguese): "does it add up?"

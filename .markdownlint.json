@@ -1,6 +1,6 @@
 {
   "MD041": false,
   "MD033": {
-    "allowed_elements": ["h1", "p", "a", "strong", "br", "code"]
+    "allowed_elements": ["h1", "p", "a", "strong", "br", "code", "img"]
   }
 }
