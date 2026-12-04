@@ -1,9 +1,8 @@
 <h1 align="center">confere</h1>
 
-[![CI][ci-badge]][ci-workflow]
-
-[ci-badge]: https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg
-[ci-workflow]: https://github.com/Dev-Etto/confere/actions/workflows/ci.yml
+<p align="center">
+  <a href="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml"><img src="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+</p>
 
 <p align="center">
   <strong>Motor de conciliação financeira determinístico e explicável para Node.js.</strong><br/>

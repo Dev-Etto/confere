@@ -1,8 +1,8 @@
 <h1 align="center">confere</h1>
 
- <p align="center">
-    [![CI](https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Dev-Etto/confere/actions/workflows/ci.yml)
-  </p>
+<p align="center">
+  <a href="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml"><img src="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+</p>
 
 <p align="center">
   <strong>Deterministic, explainable financial reconciliation engine for Node.js.</strong><br/>
