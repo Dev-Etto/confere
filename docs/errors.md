@@ -32,7 +32,7 @@ Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float
 
 ## CONFERE_FLOAT_AMOUNT
 
-**Cause:** a transaction's `amount` is not an integer. confere works in the currency's minor unit (e.g. cents), so amounts are always integers. This avoids floating-point errors such as `0.1 + 0.2 !== 0.3`.
+**Cause:** a transaction's `amount` is not an integer, or is not a number at all (e.g. the string `"1050"`). confere works in the currency's minor unit (e.g. cents), so amounts are always integers. This avoids floating-point errors such as `0.1 + 0.2 !== 0.3`.
 
 **Example:**
 
