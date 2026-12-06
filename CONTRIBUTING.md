@@ -29,6 +29,16 @@ npm ci
 
 CI runs these four commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR.
 
+## Imports
+
+`src/` is split into modules (`dates`, `dedupe`, `errors`, `model`, `rules`, `validation`), each with an `index.ts` barrel.
+
+- **Between modules**, use the alias: `import { ConfereError } from "#errors";`
+- **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
+- **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`
+
+The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`imports` in `package.json`), so the built code runs without any bundler. `tsconfig.json` (`paths`) and `jest.config.js` (`moduleNameMapper`) point the same aliases to `src/`. A new module needs an entry in all three.
+
 ## Branches (git-flow)
 
 | Branch           | Purpose                                                                 |

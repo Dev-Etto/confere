@@ -1,5 +1,5 @@
-import { BreakType, ReferenceRule, Rule } from "../../index.js";
-import type { ReferenceRuleOptions, Txn } from "../../index.js";
+import { BreakType, ReferenceRule, Rule } from "confere";
+import type { ReferenceRuleOptions, Txn } from "confere";
 
 const txn = (
   source: string,

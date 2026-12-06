@@ -1,6 +1,6 @@
-import { toDayNumber } from "../../dates/day-number.js";
-import { BreakType } from "../../model/index.js";
-import type { Txn } from "../../model/index.js";
+import { toDayNumber } from "#dates";
+import { BreakType } from "#model";
+import type { Txn } from "#model";
 import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
 import type { Outcome } from "../outcome.js";
 import { Rule } from "../rule.js";

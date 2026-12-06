@@ -1,4 +1,4 @@
-import type { Break, Match, Rejection, Txn, TxnRef } from "../model/index.js";
+import type { Break, Match, Rejection, Txn, TxnRef } from "#model";
 import type { RuleResult } from "./rule.js";
 
 /** What a rule collects during one call to `match`. */

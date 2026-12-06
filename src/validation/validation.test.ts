@@ -1,5 +1,5 @@
-import { ConfereError, ErrorCode, assertValidTxn, assertValidTxns, isValidDate } from "../index.js";
-import type { Txn } from "../index.js";
+import { ConfereError, ErrorCode, assertValidTxn, assertValidTxns, isValidDate } from "confere";
+import type { Txn } from "confere";
 
 const valid: Txn = {
   id: "pay_123",

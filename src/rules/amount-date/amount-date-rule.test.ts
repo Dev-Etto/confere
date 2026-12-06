@@ -1,5 +1,5 @@
-import { AmountDateRule, BreakType, Rule } from "../../index.js";
-import type { AmountDateRuleOptions, Txn } from "../../index.js";
+import { AmountDateRule, BreakType, Rule } from "confere";
+import type { AmountDateRuleOptions, Txn } from "confere";
 
 const txn = (
   source: string,

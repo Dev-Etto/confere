@@ -1,5 +1,5 @@
-import { ConfereError, ErrorCode } from "../errors/index.js";
-import type { Txn } from "../model/index.js";
+import { ConfereError, ErrorCode } from "#errors";
+import type { Txn } from "#model";
 import { isValidDate } from "./date.js";
 import { HINTS } from "./hints.js";
 

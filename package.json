@@ -11,6 +11,14 @@
       "default": "./dist/index.js"
     }
   },
+  "imports": {
+    "#dates": "./dist/dates/index.js",
+    "#dedupe": "./dist/dedupe/index.js",
+    "#errors": "./dist/errors/index.js",
+    "#model": "./dist/model/index.js",
+    "#rules": "./dist/rules/index.js",
+    "#validation": "./dist/validation/index.js"
+  },
   "files": [
     "dist",
     "src",

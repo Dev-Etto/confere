@@ -1,5 +1,5 @@
-import { Rule } from "../index.js";
-import type { Match, Rejection, RuleResult, Txn } from "../index.js";
+import { Rule } from "confere";
+import type { Match, Rejection, RuleResult, Txn } from "confere";
 import { applyRules } from "./apply-rules.js";
 
 abstract class KeyRule extends Rule {

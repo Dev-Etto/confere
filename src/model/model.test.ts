@@ -1,5 +1,5 @@
-import { BreakType } from "../index.js";
-import type { Report, Txn } from "../index.js";
+import { BreakType } from "confere";
+import type { Report, Txn } from "confere";
 
 interface LedgerRow {
   orderId: string;
