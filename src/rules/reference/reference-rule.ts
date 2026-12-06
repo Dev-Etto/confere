@@ -1,5 +1,4 @@
-import { BreakType } from "../../model/index.js";
-import type { Txn } from "../../model/index.js";
+import { type Txn, BreakType } from "#model";
 import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
 import type { Outcome } from "../outcome.js";
 import { Rule } from "../rule.js";
@@ -64,7 +63,9 @@ export class ReferenceRule extends Rule {
 
     const { normalize = false } = options;
     if (typeof normalize !== "boolean") {
-      throw new TypeError(`ReferenceRule: "normalize" must be a boolean, got ${typeof normalize}.`);
+      throw new TypeError(
+        `ReferenceRule: "normalize" must be a boolean, got ${typeof normalize}.`,
+      );
     }
 
     this.#normalize = normalize;
@@ -76,7 +77,10 @@ export class ReferenceRule extends Rule {
   }
 
   /** Matches the transactions by `currency + reference`. */
-  match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
+  match<TLeft, TRight>(
+    left: readonly Txn<TLeft>[],
+    right: readonly Txn<TRight>[],
+  ): RuleResult<TLeft, TRight> {
     const outcome = createOutcome<TLeft, TRight>();
 
     for (const group of this.#groupByReference(left, right).values()) {
@@ -88,7 +92,9 @@ export class ReferenceRule extends Rule {
 
   /** An empty reference (also after normalization) counts as no reference. */
   #referenceOf(txn: Txn<unknown>): string | undefined {
-    const reference = this.#normalize ? txn.reference?.trim().toUpperCase() : txn.reference;
+    const reference = this.#normalize
+      ? txn.reference?.trim().toUpperCase()
+      : txn.reference;
     return reference === "" ? undefined : reference;
   }
 
@@ -129,7 +135,10 @@ export class ReferenceRule extends Rule {
     return group;
   }
 
-  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, outcome: Outcome<TLeft, TRight>): void {
+  #resolve<TLeft, TRight>(
+    group: Group<TLeft, TRight>,
+    outcome: Outcome<TLeft, TRight>,
+  ): void {
     const [leftTxn] = group.left;
     const [rightTxn] = group.right;
 
@@ -145,7 +154,11 @@ export class ReferenceRule extends Rule {
         type: BreakType.Ambiguous,
         left: group.left,
         right: group.right,
-        reason: REASONS.ambiguous(group.reference, group.left.length, group.right.length),
+        reason: REASONS.ambiguous(
+          group.reference,
+          group.left.length,
+          group.right.length,
+        ),
       });
       return;
     }
@@ -155,7 +168,12 @@ export class ReferenceRule extends Rule {
         type: BreakType.AmountMismatch,
         left: group.left,
         right: group.right,
-        reason: REASONS.amountMismatch(group.reference, leftTxn.amount, rightTxn.amount, leftTxn.currency),
+        reason: REASONS.amountMismatch(
+          group.reference,
+          leftTxn.amount,
+          rightTxn.amount,
+          leftTxn.currency,
+        ),
       });
       return;
     }
@@ -168,9 +186,16 @@ export class ReferenceRule extends Rule {
     });
   }
 
-  #rejectNotFound(group: Group<unknown, unknown>, outcome: Outcome<unknown, unknown>): void {
+  #rejectNotFound(
+    group: Group<unknown, unknown>,
+    outcome: Outcome<unknown, unknown>,
+  ): void {
     for (const txn of [...group.left, ...group.right]) {
-      outcome.rejections.push({ rule: this.name, txn: refOf(txn), reason: REASONS.notFound(group.reference) });
+      outcome.rejections.push({
+        rule: this.name,
+        txn: refOf(txn),
+        reason: REASONS.notFound(group.reference),
+      });
     }
   }
 }

@@ -1,4 +1,4 @@
-import type { Txn } from "../model/index.js";
+import type { Txn } from "#model";
 import type { Rule, RuleResult } from "./rule.js";
 
 function accumulate<TLeft, TRight>(

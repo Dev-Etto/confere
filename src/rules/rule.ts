@@ -1,4 +1,4 @@
-import type { Break, Match, Rejection, Txn } from "../model/index.js";
+import type { Break, Match, Rejection, Txn } from "#model";
 
 /**
  * What a rule returns after one pass over the transactions.

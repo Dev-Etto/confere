@@ -16,6 +16,8 @@ export type {
   ReferenceRuleOptions,
   RuleResult,
 } from "./rules/index.js";
+export { DuplicateField } from "./dedupe/index.js";
+export type { DuplicateOptions } from "./dedupe/index.js";
 export { BreakType } from "./model/index.js";
 export type {
   AmountsByCurrency,

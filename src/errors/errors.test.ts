@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { inspect } from "node:util";
 
-import { ConfereError, ErrorCode, errorDocsUrl } from "../index.js";
+import { ConfereError, ErrorCode, errorDocsUrl } from "confere";
 
 const floatAmount = () =>
   new ConfereError(ErrorCode.FloatAmount, {

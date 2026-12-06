@@ -13,7 +13,16 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "#dates": ["./src/dates/index.ts"],
+      "#dedupe": ["./src/dedupe/index.ts"],
+      "#errors": ["./src/errors/index.ts"],
+      "#model": ["./src/model/index.ts"],
+      "#rules": ["./src/rules/index.ts"],
+      "#validation": ["./src/validation/index.ts"],
+      "confere": ["./src/index.ts"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

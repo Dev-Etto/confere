@@ -1,0 +1,108 @@
+import { BreakType } from "#model";
+import type { Break, Txn } from "#model";
+import { DuplicateField } from "./duplicate-field.js";
+import type { DuplicateOptions } from "./duplicate-field.js";
+import { REASONS } from "./reasons.js";
+
+/** A later copy of a transaction already seen in the same source. */
+export interface Duplicate<T> {
+  readonly txn: Txn<T>;
+  readonly original: Txn<T>;
+  readonly reason: string;
+}
+
+/** The transactions that go on to matching, and the copies that became duplicates. */
+export interface DedupeResult<T> {
+  readonly unique: Txn<T>[];
+  readonly duplicates: Duplicate<T>[];
+}
+
+interface Identity {
+  readonly key: string;
+  readonly label: string;
+}
+
+const KNOWN_FIELDS: readonly DuplicateField[] = Object.values(DuplicateField);
+
+function isDuplicateField(value: unknown): value is DuplicateField {
+  return KNOWN_FIELDS.includes(value as DuplicateField);
+}
+
+function validFields(fields: unknown): readonly DuplicateField[] {
+  if (Array.isArray(fields) && fields.every(isDuplicateField)) {
+    return KNOWN_FIELDS.filter((field) => fields.includes(field));
+  }
+
+  throw new TypeError(`dedupe: "fields" must be an array of ${KNOWN_FIELDS.join(", ")}.`);
+}
+
+function fieldValue(txn: Txn<unknown>, field: DuplicateField): string | undefined {
+  const values: Record<DuplicateField, string | undefined> = {
+    amount: `${txn.currency} ${txn.amount}`,
+    date: txn.date,
+    counterparty: txn.counterparty,
+  };
+
+  return values[field];
+}
+
+/** Reference first; the field combination only for transactions without one. */
+function identify(txn: Txn<unknown>, fields: readonly DuplicateField[]): Identity | undefined {
+  if (txn.reference !== undefined && txn.reference !== "") {
+    return { key: JSON.stringify([txn.source, txn.reference]), label: REASONS.sameReference(txn.reference) };
+  }
+
+  const values = fields.map((field) => fieldValue(txn, field));
+  if (fields.length === 0 || values.includes(undefined)) {
+    return undefined;
+  }
+
+  return { key: JSON.stringify([txn.source, ...fields, ...values]), label: REASONS.sameFields(fields) };
+}
+
+/**
+ * Finds duplicates within each source, in one pass.
+ *
+ * The first occurrence goes on to matching; every later copy becomes a
+ * duplicate pointing to it. Keeping the original in matching means one copy
+ * still reconciles, while each extra copy is reported once.
+ *
+ * Throws a `TypeError` if `fields` is not an array of {@link DuplicateField}.
+ */
+export function dedupe<T>(txns: readonly Txn<T>[], options: DuplicateOptions = {}): DedupeResult<T> {
+  const { fields: requested = [] } = options;
+  const fields = validFields(requested);
+  const originals = new Map<string, Txn<T>>();
+  const result: DedupeResult<T> = { unique: [], duplicates: [] };
+
+  for (const txn of txns) {
+    const identity = identify(txn, fields);
+    const original = identity && originals.get(identity.key);
+
+    if (identity === undefined) {
+      result.unique.push(txn);
+      continue;
+    }
+
+    if (original === undefined) {
+      originals.set(identity.key, txn);
+      result.unique.push(txn);
+      continue;
+    }
+
+    result.duplicates.push({ txn, original, reason: REASONS.duplicateOf(identity.label, original) });
+  }
+
+  return result;
+}
+
+/** Turns the duplicates of each side into `duplicate` breaks, one per extra copy. */
+export function duplicateBreaks<TLeft, TRight>(
+  left: readonly Duplicate<TLeft>[],
+  right: readonly Duplicate<TRight>[],
+): Break<TLeft, TRight>[] {
+  const fromLeft = left.map(({ txn, reason }) => ({ type: BreakType.Duplicate, left: [txn], right: [], reason }));
+  const fromRight = right.map(({ txn, reason }) => ({ type: BreakType.Duplicate, left: [], right: [txn], reason }));
+
+  return [...fromLeft, ...fromRight];
+}

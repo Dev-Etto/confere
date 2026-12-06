@@ -8,6 +8,8 @@ export default {
   coverageReporters: ["text", "lcov"],
   moduleNameMapper: {
     "^(\\.{1,2}/.*)\\.js$": "$1",
+    "^#(dates|dedupe|errors|model|rules|validation)$": "<rootDir>/src/$1/index.ts",
+    "^confere$": "<rootDir>/src/index.ts",
   },
   transform: {
     "^.+\\.ts$": ["ts-jest", { useESM: true }],

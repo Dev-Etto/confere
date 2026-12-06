@@ -1,4 +1,4 @@
-import type { Txn } from "../../model/index.js";
+import type { Txn } from "#model";
 
 /** A transaction with its date as a day number, for window arithmetic. */
 export interface Dated<T> {
