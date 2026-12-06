@@ -1,4 +1,5 @@
 import type { Txn } from "#model";
+import { assertConserved } from "./contract.js";
 import type { Rule, RuleResult } from "./rule.js";
 
 function accumulate<TLeft, TRight>(
@@ -14,7 +15,19 @@ function accumulate<TLeft, TRight>(
   };
 }
 
-/** Runs the rules in order, each one receiving only what the previous left. */
+function runRule<TLeft, TRight>(
+  rule: Rule,
+  acc: RuleResult<TLeft, TRight>,
+): RuleResult<TLeft, TRight> {
+  const next = rule.match(acc.left, acc.right);
+  assertConserved(rule, [...acc.left, ...acc.right], next);
+  return next;
+}
+
+/**
+ * Runs the rules in order, each one receiving only what the previous left.
+ * Throws `CONFERE_RULE_CONTRACT` if a rule does not place every transaction exactly once.
+ */
 export function applyRules<TLeft, TRight>(
   rules: readonly Rule[],
   left: readonly Txn<TLeft>[],
@@ -29,7 +42,7 @@ export function applyRules<TLeft, TRight>(
   };
 
   return rules.reduce(
-    (acc, rule) => accumulate(acc, rule.match(acc.left, acc.right)),
+    (acc, rule) => accumulate(acc, runRule(rule, acc)),
     initial,
   );
 }

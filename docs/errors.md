@@ -22,13 +22,14 @@ confere works in minor units: R$ 10,50 must be 1050.
 Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float_amount
 ```
 
-| Code                                                    | Summary                                      |
-| ------------------------------------------------------- | -------------------------------------------- |
-| [`CONFERE_FLOAT_AMOUNT`](#confere_float_amount)         | An amount is not an integer                  |
-| [`CONFERE_UNSAFE_AMOUNT`](#confere_unsafe_amount)       | An amount is outside the safe integer range  |
-| [`CONFERE_INVALID_CURRENCY`](#confere_invalid_currency) | A currency is not a valid ISO 4217 code      |
-| [`CONFERE_INVALID_DATE`](#confere_invalid_date)         | A date is not a valid `YYYY-MM-DD` date      |
-| [`CONFERE_DUPLICATE_ID`](#confere_duplicate_id)         | Two transactions in a source share an `id`   |
+| Code                                                    | Summary                                     |
+| ------------------------------------------------------- | ------------------------------------------- |
+| [`CONFERE_FLOAT_AMOUNT`](#confere_float_amount)         | An amount is not an integer                 |
+| [`CONFERE_UNSAFE_AMOUNT`](#confere_unsafe_amount)       | An amount is outside the safe integer range |
+| [`CONFERE_INVALID_CURRENCY`](#confere_invalid_currency) | A currency is not a valid ISO 4217 code     |
+| [`CONFERE_INVALID_DATE`](#confere_invalid_date)         | A date is not a valid `YYYY-MM-DD` date     |
+| [`CONFERE_DUPLICATE_ID`](#confere_duplicate_id)         | Two transactions in a source share an `id`  |
+| [`CONFERE_RULE_CONTRACT`](#confere_rule_contract)       | A rule did not place every transaction once |
 
 ## CONFERE_FLOAT_AMOUNT
 
@@ -102,9 +103,28 @@ When the source has decimal strings (e.g. `"10.50"`), parse them without going t
 
 ```ts
 [
-  { id: "pay_123", source: "ledger", amount: 1050, /* ... */ },
-  { id: "pay_123", source: "ledger", amount: 2000, /* ... */ },
-]
+  { id: "pay_123", source: "ledger", amount: 1050 /* ... */ },
+  { id: "pay_123", source: "ledger", amount: 2000 /* ... */ },
+];
 ```
 
 **Fix:** use a field that is unique in the source as the `id` (e.g. the database primary key or the statement line number). If the same record really appears twice, remove the copy before reconciling.
+
+## CONFERE_RULE_CONTRACT
+
+**Cause:** a rule broke the `Rule` contract. Every transaction a rule receives must end up in exactly one of `matches`, `breaks`, `left` or `right`. The rule named in the message lost a transaction, returned one twice, or returned one it did not receive. Without this check, the report would silently disagree with the input.
+
+**Example:**
+
+```ts
+class LossyRule extends Rule {
+  readonly name = "lossy";
+
+  match(left, right) {
+    // drops every left transaction it does not match
+    return { matches: [], breaks: [], rejections: [], left: [], right };
+  }
+}
+```
+
+**Fix:** make the rule return every transaction it did not consume in `left` or `right`, and put each consumed one in a single match or break. A good pattern is to track consumed transactions in a `Set` and filter the input with it, keeping the input order.
