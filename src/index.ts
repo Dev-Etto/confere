@@ -2,3 +2,14 @@
  * Current version of the library.
  */
 export const VERSION = "0.0.0";
+
+export { BreakType } from "./model/index.js";
+export type {
+  AmountsByCurrency,
+  Break,
+  ExplainedDifference,
+  Match,
+  Report,
+  Summary,
+  Txn,
+} from "./model/index.js";
