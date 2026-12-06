@@ -1,5 +1,7 @@
 import { BreakType } from "../../model/index.js";
-import type { Break, Match, Rejection, Txn } from "../../model/index.js";
+import type { Txn } from "../../model/index.js";
+import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
+import type { Outcome } from "../outcome.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
 import { REASONS } from "./reasons.js";
@@ -28,13 +30,6 @@ function isOneToOne(group: Group<unknown, unknown>): boolean {
 /** Currencies are always three letters, so `currency:reference` never collides. */
 function groupKey(currency: string, reference: string): string {
   return `${currency}:${reference}`;
-}
-
-interface Collected<TLeft, TRight> {
-  readonly matches: Match<TLeft, TRight>[];
-  readonly breaks: Break<TLeft, TRight>[];
-  readonly rejections: Rejection[];
-  readonly consumed: Set<Txn<unknown>>;
 }
 
 /**
@@ -82,20 +77,13 @@ export class ReferenceRule extends Rule {
 
   /** Matches the transactions by `currency + reference`. */
   match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
-    const groups = this.#groupByReference(left, right);
-    const collected: Collected<TLeft, TRight> = { matches: [], breaks: [], rejections: [], consumed: new Set() };
+    const outcome = createOutcome<TLeft, TRight>();
 
-    for (const group of groups.values()) {
-      this.#resolve(group, collected);
+    for (const group of this.#groupByReference(left, right).values()) {
+      this.#resolve(group, outcome);
     }
 
-    return {
-      matches: collected.matches,
-      breaks: collected.breaks,
-      rejections: collected.rejections,
-      left: left.filter((txn) => !collected.consumed.has(txn)),
-      right: right.filter((txn) => !collected.consumed.has(txn)),
-    };
+    return toRuleResult(outcome, left, right);
   }
 
   /** An empty reference (also after normalization) counts as no reference. */
@@ -141,18 +129,19 @@ export class ReferenceRule extends Rule {
     return group;
   }
 
-  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, collected: Collected<TLeft, TRight>): void {
+  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, outcome: Outcome<TLeft, TRight>): void {
     const [leftTxn] = group.left;
     const [rightTxn] = group.right;
 
     if (leftTxn === undefined || rightTxn === undefined) {
-      this.#rejectNotFound(group, collected);
+      this.#rejectNotFound(group, outcome);
       return;
     }
 
+    consume(outcome, [...group.left, ...group.right]);
+
     if (!isOneToOne(group)) {
-      this.#consume(group, collected);
-      collected.breaks.push({
+      outcome.breaks.push({
         type: BreakType.Ambiguous,
         left: group.left,
         right: group.right,
@@ -161,10 +150,8 @@ export class ReferenceRule extends Rule {
       return;
     }
 
-    this.#consume(group, collected);
-
     if (leftTxn.amount !== rightTxn.amount) {
-      collected.breaks.push({
+      outcome.breaks.push({
         type: BreakType.AmountMismatch,
         left: group.left,
         right: group.right,
@@ -173,7 +160,7 @@ export class ReferenceRule extends Rule {
       return;
     }
 
-    collected.matches.push({
+    outcome.matches.push({
       left: group.left,
       right: group.right,
       rule: this.name,
@@ -181,19 +168,9 @@ export class ReferenceRule extends Rule {
     });
   }
 
-  #consume(group: Group<unknown, unknown>, collected: Collected<unknown, unknown>): void {
+  #rejectNotFound(group: Group<unknown, unknown>, outcome: Outcome<unknown, unknown>): void {
     for (const txn of [...group.left, ...group.right]) {
-      collected.consumed.add(txn);
-    }
-  }
-
-  #rejectNotFound(group: Group<unknown, unknown>, collected: Collected<unknown, unknown>): void {
-    for (const txn of [...group.left, ...group.right]) {
-      collected.rejections.push({
-        rule: this.name,
-        txn: { source: txn.source, id: txn.id },
-        reason: REASONS.notFound(group.reference),
-      });
+      outcome.rejections.push({ rule: this.name, txn: refOf(txn), reason: REASONS.notFound(group.reference) });
     }
   }
 }
