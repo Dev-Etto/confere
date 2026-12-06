@@ -93,6 +93,8 @@ Each step is tracked as an issue, in order, in the [issue tracker](https://githu
 
 confere is at an early stage. Ideas, use cases and feedback are welcome: open an [issue](https://github.com/Dev-Etto/confere/issues).
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the project, the branch flow and the commit conventions.
+
 ## Author
 
 Built by [João Neto](https://github.com/Dev-Etto), author of [surge-kit](https://github.com/Dev-Etto/surge-kit).
