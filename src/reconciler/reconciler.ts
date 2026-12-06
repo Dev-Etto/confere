@@ -1,0 +1,116 @@
+import { dedupe, duplicateBreaks, resolveDuplicateFields } from "#dedupe";
+import type { DuplicateOptions } from "#dedupe";
+import type { Report, Txn } from "#model";
+import { applyRules, Rule } from "#rules";
+import { assertValidTxns } from "#validation";
+import { missingBreaks } from "./classify.js";
+import { buildSummary } from "./summary.js";
+
+/**
+ * Options of the {@link Reconciler}.
+ */
+export interface ReconcilerOptions {
+  /** Matching rules, from the strongest to the weakest. At least one is required. */
+  readonly rules: readonly Rule[];
+
+  /** How duplicates are found within each source. See {@link DuplicateOptions}. */
+  readonly duplicates?: DuplicateOptions;
+}
+
+function assertRules(rules: unknown): asserts rules is readonly Rule[] {
+  const isValid =
+    Array.isArray(rules) &&
+    rules.length > 0 &&
+    rules.every((rule) => rule instanceof Rule);
+
+  if (!isValid) {
+    throw new TypeError(
+      'Reconciler: "rules" must be a non-empty array of Rule instances.',
+    );
+  }
+}
+
+/**
+ * Reconciles two lists of transactions: the left (internal, e.g. your
+ * database) against the right (external, e.g. a bank statement).
+ *
+ * Every run goes through the same steps:
+ * 1. validate every transaction (`ConfereError` on bad data);
+ * 2. set duplicates within each source aside as `duplicate` breaks;
+ * 3. run the rules in order, each one on what the previous left;
+ * 4. classify what is left: `missing_external` on the left,
+ *    `missing_internal` on the right;
+ * 5. build the {@link Report}.
+ *
+ * The configuration is validated and frozen in the constructor, and `run`
+ * keeps no state between calls: the same input always gives the same report.
+ *
+ * @example
+ * ```ts
+ * const reconciler = new Reconciler({
+ *   rules: [new ReferenceRule(), new AmountDateRule({ toleranceDays: 2 })],
+ * });
+ *
+ * const report = reconciler.run(payments, statement);
+ * console.log(report.summary);
+ * ```
+ */
+export class Reconciler {
+  readonly #rules: readonly Rule[];
+  readonly #duplicates: DuplicateOptions;
+
+  /** Throws a `TypeError` if `rules` is empty or `duplicates` is invalid. */
+  constructor(options: ReconcilerOptions) {
+    const { rules, duplicates = {} } = options;
+    assertRules(rules);
+
+    this.#rules = Object.freeze([...rules]);
+    this.#duplicates = Object.freeze({
+      fields: Object.freeze([...resolveDuplicateFields(duplicates)]),
+    });
+  }
+
+  /** The rules, in the order they run. */
+  get rules(): readonly Rule[] {
+    return this.#rules;
+  }
+
+  /** How duplicates are found within each source. */
+  get duplicates(): DuplicateOptions {
+    return this.#duplicates;
+  }
+
+  /**
+   * Reconciles `left` (internal) against `right` (external).
+   *
+   * Throws a `ConfereError` if a transaction is invalid, or if a rule breaks
+   * its contract (`CONFERE_RULE_CONTRACT`).
+   */
+  run<TLeft, TRight>(
+    left: readonly Txn<TLeft>[],
+    right: readonly Txn<TRight>[],
+  ): Report<TLeft, TRight> {
+    assertValidTxns(left);
+    assertValidTxns(right);
+
+    const uniqueLeft = dedupe(left, this.#duplicates);
+    const uniqueRight = dedupe(right, this.#duplicates);
+    const ruled = applyRules(
+      this.#rules,
+      uniqueLeft.unique,
+      uniqueRight.unique,
+    );
+
+    const breaks = [
+      ...duplicateBreaks(uniqueLeft.duplicates, uniqueRight.duplicates),
+      ...ruled.breaks,
+      ...missingBreaks(ruled.left, ruled.right),
+    ];
+
+    return {
+      matches: ruled.matches,
+      breaks,
+      summary: buildSummary(ruled.matches, breaks),
+    };
+  }
+}

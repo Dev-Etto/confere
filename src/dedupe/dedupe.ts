@@ -28,15 +28,26 @@ function isDuplicateField(value: unknown): value is DuplicateField {
   return KNOWN_FIELDS.includes(value as DuplicateField);
 }
 
-function validFields(fields: unknown): readonly DuplicateField[] {
-  if (Array.isArray(fields) && fields.every(isDuplicateField)) {
-    return KNOWN_FIELDS.filter((field) => fields.includes(field));
+/** Validated fields in a fixed order. Throws a `TypeError` if `fields` is not an array of {@link DuplicateField}. */
+export function resolveDuplicateFields(
+  options: DuplicateOptions,
+): readonly DuplicateField[] {
+  const { fields = [] } = options;
+  const requested: unknown = fields;
+
+  if (Array.isArray(requested) && requested.every(isDuplicateField)) {
+    return KNOWN_FIELDS.filter((field) => requested.includes(field));
   }
 
-  throw new TypeError(`dedupe: "fields" must be an array of ${KNOWN_FIELDS.join(", ")}.`);
+  throw new TypeError(
+    `dedupe: "fields" must be an array of ${KNOWN_FIELDS.join(", ")}.`,
+  );
 }
 
-function fieldValue(txn: Txn<unknown>, field: DuplicateField): string | undefined {
+function fieldValue(
+  txn: Txn<unknown>,
+  field: DuplicateField,
+): string | undefined {
   const values: Record<DuplicateField, string | undefined> = {
     amount: `${txn.currency} ${txn.amount}`,
     date: txn.date,
@@ -47,9 +58,15 @@ function fieldValue(txn: Txn<unknown>, field: DuplicateField): string | undefine
 }
 
 /** Reference first; the field combination only for transactions without one. */
-function identify(txn: Txn<unknown>, fields: readonly DuplicateField[]): Identity | undefined {
+function identify(
+  txn: Txn<unknown>,
+  fields: readonly DuplicateField[],
+): Identity | undefined {
   if (txn.reference !== undefined && txn.reference !== "") {
-    return { key: JSON.stringify([txn.source, txn.reference]), label: REASONS.sameReference(txn.reference) };
+    return {
+      key: JSON.stringify([txn.source, txn.reference]),
+      label: REASONS.sameReference(txn.reference),
+    };
   }
 
   const values = fields.map((field) => fieldValue(txn, field));
@@ -57,7 +74,10 @@ function identify(txn: Txn<unknown>, fields: readonly DuplicateField[]): Identit
     return undefined;
   }
 
-  return { key: JSON.stringify([txn.source, ...fields, ...values]), label: REASONS.sameFields(fields) };
+  return {
+    key: JSON.stringify([txn.source, ...fields, ...values]),
+    label: REASONS.sameFields(fields),
+  };
 }
 
 /**
@@ -69,9 +89,11 @@ function identify(txn: Txn<unknown>, fields: readonly DuplicateField[]): Identit
  *
  * Throws a `TypeError` if `fields` is not an array of {@link DuplicateField}.
  */
-export function dedupe<T>(txns: readonly Txn<T>[], options: DuplicateOptions = {}): DedupeResult<T> {
-  const { fields: requested = [] } = options;
-  const fields = validFields(requested);
+export function dedupe<T>(
+  txns: readonly Txn<T>[],
+  options: DuplicateOptions = {},
+): DedupeResult<T> {
+  const fields = resolveDuplicateFields(options);
   const originals = new Map<string, Txn<T>>();
   const result: DedupeResult<T> = { unique: [], duplicates: [] };
 
@@ -90,7 +112,11 @@ export function dedupe<T>(txns: readonly Txn<T>[], options: DuplicateOptions = {
       continue;
     }
 
-    result.duplicates.push({ txn, original, reason: REASONS.duplicateOf(identity.label, original) });
+    result.duplicates.push({
+      txn,
+      original,
+      reason: REASONS.duplicateOf(identity.label, original),
+    });
   }
 
   return result;
@@ -101,8 +127,18 @@ export function duplicateBreaks<TLeft, TRight>(
   left: readonly Duplicate<TLeft>[],
   right: readonly Duplicate<TRight>[],
 ): Break<TLeft, TRight>[] {
-  const fromLeft = left.map(({ txn, reason }) => ({ type: BreakType.Duplicate, left: [txn], right: [], reason }));
-  const fromRight = right.map(({ txn, reason }) => ({ type: BreakType.Duplicate, left: [], right: [txn], reason }));
+  const fromLeft = left.map(({ txn, reason }) => ({
+    type: BreakType.Duplicate,
+    left: [txn],
+    right: [],
+    reason,
+  }));
+  const fromRight = right.map(({ txn, reason }) => ({
+    type: BreakType.Duplicate,
+    left: [],
+    right: [txn],
+    reason,
+  }));
 
   return [...fromLeft, ...fromRight];
 }
