@@ -93,6 +93,8 @@ Cada etapa está registrada como issue, em ordem, no [issue tracker](https://git
 
 A confere está no começo. Ideias, casos de uso e feedback são bem-vindos: abra uma [issue](https://github.com/Dev-Etto/confere/issues).
 
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês) para saber como rodar o projeto, o fluxo de branches e o padrão de commits.
+
 ## Autor
 
 Feita por [João Neto](https://github.com/Dev-Etto), autor da [surge-kit](https://github.com/Dev-Etto/surge-kit).
