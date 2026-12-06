@@ -5,23 +5,10 @@ import { HINTS } from "./hints.js";
 
 const CURRENCY_FORMAT = /^[A-Z]{3}$/;
 
-/**
- * Quotes a value for an error message, e.g. `pay_123` → `"pay_123"`.
- *
- * @param value - The value to quote.
- * @returns The value as it would appear in code.
- */
 function quote(value: unknown): string {
   return typeof value === "string" ? JSON.stringify(value) : String(value);
 }
 
-/**
- * Checks that an amount is a safe integer.
- *
- * @param amount - The amount to check.
- * @param id - The quoted id of the transaction, for the error message.
- * @throws {@link ConfereError} `CONFERE_FLOAT_AMOUNT` or `CONFERE_UNSAFE_AMOUNT`.
- */
 function assertAmount(amount: unknown, id: string): void {
   if (typeof amount !== "number") {
     throw new ConfereError(ErrorCode.FloatAmount, {
@@ -52,13 +39,6 @@ function assertAmount(amount: unknown, id: string): void {
   }
 }
 
-/**
- * Checks that a currency is three uppercase letters (ISO 4217 format).
- *
- * @param currency - The currency to check.
- * @param id - The quoted id of the transaction, for the error message.
- * @throws {@link ConfereError} `CONFERE_INVALID_CURRENCY`.
- */
 function assertCurrency(currency: unknown, id: string): void {
   if (typeof currency === "string" && CURRENCY_FORMAT.test(currency)) {
     return;
@@ -70,13 +50,6 @@ function assertCurrency(currency: unknown, id: string): void {
   });
 }
 
-/**
- * Checks that a date is a real calendar date in `YYYY-MM-DD` format.
- *
- * @param date - The date to check.
- * @param id - The quoted id of the transaction, for the error message.
- * @throws {@link ConfereError} `CONFERE_INVALID_DATE`.
- */
 function assertDate(date: unknown, id: string): void {
   if (isValidDate(date)) {
     return;
@@ -88,15 +61,7 @@ function assertDate(date: unknown, id: string): void {
   });
 }
 
-/**
- * Builds a key that identifies a transaction within its source.
- *
- * The source length prefix keeps keys unambiguous: `("ab", "c")` and
- * `("a", "bc")` give different keys.
- *
- * @param txn - The transaction.
- * @returns A key unique for each `(source, id)` pair.
- */
+/** The source length prefix keeps `("ab", "c")` and `("a", "bc")` from colliding. */
 function sourceKey(txn: Txn): string {
   return `${txn.source.length}:${txn.source}${txn.id}`;
 }

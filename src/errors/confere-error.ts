@@ -73,10 +73,12 @@ export class ConfereError extends Error {
     this.code = code;
     this.hint = details.hint;
     this.docsUrl = docsUrl;
+    this.#captureStackWithCode();
+  }
 
-    // Same pattern as Node.js internal errors: the stack header shows the code
-    // ("ConfereError [CODE]: ..."), while `name` stays "ConfereError".
-    this.name = `ConfereError [${code}]`;
+  /** Puts the code in the stack header while `name` stays `"ConfereError"`, like Node.js internal errors. */
+  #captureStackWithCode(): void {
+    this.name = `ConfereError [${this.code}]`;
     Error.captureStackTrace(this, ConfereError);
     const stack = this.stack;
     this.name = "ConfereError";

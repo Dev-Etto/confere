@@ -2,11 +2,6 @@ import { Rule } from "../index.js";
 import type { Match, Rejection, RuleResult, Txn } from "../index.js";
 import { applyRules } from "./apply-rules.js";
 
-/**
- * Example rule for the tests: matches 1:1 by a key, consuming the first
- * right-side transaction with the same key. Indexes one side in a Map and
- * walks the other once (O(n)).
- */
 abstract class KeyRule extends Rule {
   protected abstract key(txn: Txn<unknown>): string | undefined;
 
