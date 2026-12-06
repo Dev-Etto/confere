@@ -19,6 +19,7 @@
       "#dedupe": ["./src/dedupe/index.ts"],
       "#errors": ["./src/errors/index.ts"],
       "#model": ["./src/model/index.ts"],
+      "#reconciler": ["./src/reconciler/index.ts"],
       "#rules": ["./src/rules/index.ts"],
       "#validation": ["./src/validation/index.ts"],
       "confere": ["./src/index.ts"]

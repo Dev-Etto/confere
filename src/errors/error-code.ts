@@ -19,6 +19,8 @@ export const ErrorCode = {
   InvalidDate: "CONFERE_INVALID_DATE",
   /** Two transactions in the same source share the same `id`. */
   DuplicateId: "CONFERE_DUPLICATE_ID",
+  /** A rule lost, duplicated or invented transactions instead of placing each one exactly once. */
+  RuleContract: "CONFERE_RULE_CONTRACT",
 } as const;
 
 /** One of the values of {@link ErrorCode}, e.g. `"CONFERE_FLOAT_AMOUNT"`. */

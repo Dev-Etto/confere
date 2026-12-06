@@ -20,18 +20,18 @@ cd confere
 npm ci
 ```
 
-| Command             | What it does                                 |
-| ------------------- | -------------------------------------------- |
-| `npm run lint`      | Runs ESLint                                  |
-| `npm run typecheck` | Type-checks the code with `tsc --noEmit`     |
-| `npm test`          | Runs the Jest test suite with coverage       |
-| `npm run build`     | Compiles the library to `dist/`              |
+| Command             | What it does                             |
+| ------------------- | ---------------------------------------- |
+| `npm run lint`      | Runs ESLint                              |
+| `npm run typecheck` | Type-checks the code with `tsc --noEmit` |
+| `npm test`          | Runs the Jest test suite with coverage   |
+| `npm run build`     | Compiles the library to `dist/`          |
 
 CI runs these four commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR.
 
 ## Imports
 
-`src/` is split into modules (`dates`, `dedupe`, `errors`, `model`, `rules`, `validation`), each with an `index.ts` barrel.
+`src/` is split into modules (`dates`, `dedupe`, `errors`, `model`, `reconciler`, `rules`, `validation`), each with an `index.ts` barrel.
 
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
@@ -41,11 +41,11 @@ The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#s
 
 ## Branches (git-flow)
 
-| Branch           | Purpose                                                                 |
-| ---------------- | ----------------------------------------------------------------------- |
-| `main`           | Released code only. Every merge here is a published version.            |
-| `develop`        | Integration branch and the default branch. All work is merged here.    |
-| `feature/<name>` | New work. Created from `develop` and merged back into `develop` via PR. |
+| Branch           | Purpose                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| `main`           | Released code only. Every merge here is a published version.                |
+| `develop`        | Integration branch and the default branch. All work is merged here.         |
+| `feature/<name>` | New work. Created from `develop` and merged back into `develop` via PR.     |
 | `release/vX.Y.Z` | Release preparation. Created from `develop`, merged into `main` and tagged. |
 
 Typical flow:
@@ -69,15 +69,15 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 <type>: <short description in imperative mood>
 ```
 
-| Type       | Use it for                                  |
-| ---------- | ------------------------------------------- |
-| `feat`     | A new feature                               |
-| `fix`      | A bug fix                                   |
-| `docs`     | Documentation only                          |
-| `test`     | Adding or updating tests                    |
-| `refactor` | Code change that neither fixes nor adds     |
-| `ci`       | CI configuration and workflows              |
-| `chore`    | Tooling, dependencies, maintenance          |
+| Type       | Use it for                              |
+| ---------- | --------------------------------------- |
+| `feat`     | A new feature                           |
+| `fix`      | A bug fix                               |
+| `docs`     | Documentation only                      |
+| `test`     | Adding or updating tests                |
+| `refactor` | Code change that neither fixes nor adds |
+| `ci`       | CI configuration and workflows          |
+| `chore`    | Tooling, dependencies, maintenance      |
 
 Examples:
 
