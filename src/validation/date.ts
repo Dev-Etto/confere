@@ -12,7 +12,6 @@ const SHORT_MONTH_DAYS = 30;
 const FEBRUARY_DAYS = 28;
 const LEAP_FEBRUARY_DAYS = 29;
 
-/** Months with 30 days. */
 const SHORT_MONTHS: ReadonlySet<number> = new Set([APRIL, JUNE, SEPTEMBER, NOVEMBER]);
 
 /** Gregorian leap year cycle: every 4 years, except centuries, except every 400 years. */
@@ -20,23 +19,10 @@ const LEAP_CYCLE = 4;
 const CENTURY = 100;
 const LEAP_CENTURY_CYCLE = 400;
 
-/**
- * Checks whether a value is divisible by another.
- *
- * @param value - The dividend.
- * @param divisor - The divisor.
- * @returns `true` if `value` is a multiple of `divisor`.
- */
 function isMultipleOf(value: number, divisor: number): boolean {
   return value % divisor === 0;
 }
 
-/**
- * Checks whether a year is a leap year in the Gregorian calendar.
- *
- * @param year - The year, e.g. `2028`.
- * @returns `true` if February has 29 days in that year.
- */
 function isLeapYear(year: number): boolean {
   if (isMultipleOf(year, LEAP_CENTURY_CYCLE)) {
     return true;
@@ -45,13 +31,6 @@ function isLeapYear(year: number): boolean {
   return isMultipleOf(year, LEAP_CYCLE) && !isMultipleOf(year, CENTURY);
 }
 
-/**
- * Returns the number of days in a month.
- *
- * @param year - The year, e.g. `2026`.
- * @param month - The month, from `1` (January) to `12` (December).
- * @returns The number of days, e.g. `29` for February 2028.
- */
 function daysInMonth(year: number, month: number): number {
   if (month === FEBRUARY) {
     return isLeapYear(year) ? LEAP_FEBRUARY_DAYS : FEBRUARY_DAYS;

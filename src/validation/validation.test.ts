@@ -9,9 +9,6 @@ const valid: Txn = {
   date: "2026-12-03",
 };
 
-/**
- * Runs `fn` and returns the ConfereError it throws.
- */
 function catchConfereError(fn: () => void): ConfereError {
   try {
     fn();
@@ -24,7 +21,6 @@ function catchConfereError(fn: () => void): ConfereError {
   throw new Error("expected a ConfereError to be thrown");
 }
 
-/** Builds a transaction with an invalid value for testing, bypassing the types. */
 const withField = (field: keyof Txn, value: unknown): Txn => ({ ...valid, [field]: value }) as Txn;
 
 describe("isValidDate", () => {

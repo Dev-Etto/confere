@@ -1,9 +1,3 @@
-/**
- * How-to-fix hints used in validation errors.
- *
- * Kept apart from the validation logic so messages can be reviewed and
- * translated in one place.
- */
 export const HINTS = {
   minorUnits: "confere works in minor units: R$ 10,50 must be 1050.",
   parseAmount:
