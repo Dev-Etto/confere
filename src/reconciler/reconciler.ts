@@ -4,6 +4,7 @@ import type { Report, Txn } from "#model";
 import { applyRules, Rule } from "#rules";
 import { assertValidTxns } from "#validation";
 import { missingBreaks } from "./classify.js";
+import { canonicalOrder } from "./order.js";
 import { buildSummary } from "./summary.js";
 
 /**
@@ -36,14 +37,17 @@ function assertRules(rules: unknown): asserts rules is readonly Rule[] {
  *
  * Every run goes through the same steps:
  * 1. validate every transaction (`ConfereError` on bad data);
- * 2. set duplicates within each source aside as `duplicate` breaks;
- * 3. run the rules in order, each one on what the previous left;
- * 4. classify what is left: `missing_external` on the left,
+ * 2. sort each side by date, source and id;
+ * 3. set duplicates within each source aside as `duplicate` breaks (the
+ *    earliest copy goes on to matching);
+ * 4. run the rules in order, each one on what the previous left;
+ * 5. classify what is left: `missing_external` on the left,
  *    `missing_internal` on the right;
- * 5. build the {@link Report}.
+ * 6. build the {@link Report}.
  *
  * The configuration is validated and frozen in the constructor, and `run`
- * keeps no state between calls: the same input always gives the same report.
+ * keeps no state between calls. The report is deterministic: the same
+ * transactions give the same report, in any input order.
  *
  * @example
  * ```ts
@@ -93,8 +97,8 @@ export class Reconciler {
     assertValidTxns(left);
     assertValidTxns(right);
 
-    const uniqueLeft = dedupe(left, this.#duplicates);
-    const uniqueRight = dedupe(right, this.#duplicates);
+    const uniqueLeft = dedupe(canonicalOrder(left), this.#duplicates);
+    const uniqueRight = dedupe(canonicalOrder(right), this.#duplicates);
     const ruled = applyRules(
       this.#rules,
       uniqueLeft.unique,
