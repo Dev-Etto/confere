@@ -21,6 +21,12 @@ export const ErrorCode = {
   DuplicateId: "CONFERE_DUPLICATE_ID",
   /** A rule lost, duplicated or invented transactions instead of placing each one exactly once. */
   RuleContract: "CONFERE_RULE_CONTRACT",
+  /** A value has more decimal places than its currency allows (e.g. `10.555` in BRL). */
+  TooManyDecimals: "CONFERE_TOO_MANY_DECIMALS",
+  /** A money text cannot be read as an amount (e.g. `"R$ abc"` or `"1,2,3"`). */
+  InvalidMoneyText: "CONFERE_INVALID_MONEY_TEXT",
+  /** A money text could be read in two ways (e.g. `"1.234"`: 1234 or 1.234) and no locale was given. */
+  AmbiguousMoneyText: "CONFERE_AMBIGUOUS_MONEY_TEXT",
 } as const;
 
 /** One of the values of {@link ErrorCode}, e.g. `"CONFERE_FLOAT_AMOUNT"`. */

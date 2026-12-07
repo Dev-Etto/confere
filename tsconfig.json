@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["ES2022", "ES2023.Intl"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "rootDir": "./src",
@@ -19,6 +20,7 @@
       "#dedupe": ["./src/dedupe/index.ts"],
       "#errors": ["./src/errors/index.ts"],
       "#model": ["./src/model/index.ts"],
+      "#money": ["./src/money/index.ts"],
       "#reconciler": ["./src/reconciler/index.ts"],
       "#rules": ["./src/rules/index.ts"],
       "#validation": ["./src/validation/index.ts"],

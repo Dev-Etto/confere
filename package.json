@@ -16,6 +16,7 @@
     "#dedupe": "./dist/dedupe/index.js",
     "#errors": "./dist/errors/index.js",
     "#model": "./dist/model/index.js",
+    "#money": "./dist/money/index.js",
     "#reconciler": "./dist/reconciler/index.js",
     "#rules": "./dist/rules/index.js",
     "#validation": "./dist/validation/index.js"
