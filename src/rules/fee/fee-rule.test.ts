@@ -138,9 +138,19 @@ describe("FeeRule", () => {
       );
 
       expect(result.matches.map((match) => [match.left[0]?.id, match.right[0]?.id])).toEqual([["s2", "p1"]]);
+      expect(result.rejections.find((rejection) => rejection.txn.id === "s1")?.reason).toBe(
+        "no transaction on the other side with the same reference and the amount after the fee",
+      );
       expect(result.left.map((txn) => txn.id)).toEqual(["s1", "s3"]);
       expect(result.right.map((txn) => txn.id)).toEqual(["p2"]);
     });
+  });
+
+  it("normalizes references with sameReference", () => {
+    const rule = new FeeRule({ percent: 3.99, sameReference: true, normalize: true });
+    const result = rule.match([sale("s1", 10_000, "2026-12-01", " e1 ")], [payout("p1", 9_601, "2026-12-01", "E1")]);
+
+    expect(result.matches).toHaveLength(1);
   });
 
   it("runs before ReferenceRule to keep a referenced fee from becoming an amount mismatch", () => {
@@ -175,6 +185,7 @@ describe("FeeRule", () => {
       [{ fixed: 10, rounding: "nearest" }, '"rounding"'],
       [{ fixed: 10, sameReference: "yes" }, '"sameReference"'],
       [{ fixed: 10, toleranceDays: -1 }, '"toleranceDays"'],
+      [{ fixed: 10, normalize: "yes" }, '"normalize"'],
     ])("throws a TypeError for %p", (options, message) => {
       expect(() => new FeeRule(options as FeeRuleOptions)).toThrow(message);
     });

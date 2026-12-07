@@ -29,6 +29,8 @@ export {
 export type {
   AmountDateRuleOptions,
   FeeRuleOptions,
+  NormalizeOption,
+  ReferenceNormalizer,
   ReferenceRuleOptions,
   RuleResult,
 } from "./rules/index.js";
