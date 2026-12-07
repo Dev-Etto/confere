@@ -30,7 +30,7 @@ function placementsFor(index: ReportIndex, txn: string | TxnRef): readonly Place
  * const why = explain(report, "pay_123");
  *
  * console.log(why?.text);
- * // ✗ pay_123 (ledger · 10000 BRL · 2026-12-03) did not match
+ * // ✗ pay_123 (ledger · R$100.00 · 2026-12-03) did not match
  * //   • reference: reference "E123" not found on the other side
  * //   • amount-date: near miss with stmt_88 (bank): same amount and currency on 2026-12-06, but 1 day(s) outside the ±2 day window
  * //   → missing_external: no rule found this transaction on the external (right) side

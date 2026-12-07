@@ -45,7 +45,7 @@ describe("explain", () => {
     });
     expect(why?.text).toBe(
       [
-        "✓ pay_1 (ledger · 5000 BRL · 2026-12-01) matched",
+        "✓ pay_1 (ledger · R$50.00 · 2026-12-01) matched",
         '  → reference matched it with stmt_1 (bank): same reference "E1" and same amount',
       ].join("\n"),
     );
@@ -57,7 +57,7 @@ describe("explain", () => {
     expect(why).toMatchObject({ status: ExplanationStatus.Matched, rule: "amount-date" });
     expect(why?.text).toBe(
       [
-        "✓ pay_6 (ledger · 3000 BRL · 2026-12-07) matched",
+        "✓ pay_6 (ledger · R$30.00 · 2026-12-07) matched",
         '  • reference: reference "E6" not found on the other side',
         "  → amount-date matched it with stmt_6 (bank): same amount and currency, 0 day(s) apart (window ±2 days)",
       ].join("\n"),
@@ -71,7 +71,7 @@ describe("explain", () => {
       side: Side.Right,
       counterparts: [{ source: "ledger", id: "pay_2" }],
     });
-    expect(why?.text.split("\n")[0]).toBe("✓ stmt_2 (bank · 7000 BRL · 2026-12-03) matched");
+    expect(why?.text.split("\n")[0]).toBe("✓ stmt_2 (bank · R$70.00 · 2026-12-03) matched");
   });
 
   it("explains a break with a near miss, rule by rule", () => {
@@ -88,7 +88,7 @@ describe("explain", () => {
     });
     expect(why?.text).toBe(
       [
-        "✗ pay_123 (ledger · 10000 BRL · 2026-12-03) did not match",
+        "✗ pay_123 (ledger · R$100.00 · 2026-12-03) did not match",
         '  • reference: reference "E123" not found on the other side',
         "  • amount-date: near miss with stmt_88 (bank): same amount and currency on 2026-12-06, " +
           "but 1 day(s) outside the ±2 day window",
@@ -102,7 +102,7 @@ describe("explain", () => {
 
     expect(why?.text).toBe(
       [
-        "✗ pay_4 (ledger · 2000 BRL · 2026-12-04) did not match",
+        "✗ pay_4 (ledger · R$20.00 · 2026-12-04) did not match",
         "  • amount-date: no transaction with the same amount and currency on the other side",
         "  → missing_external: no rule found this transaction on the external (right) side",
       ].join("\n"),
