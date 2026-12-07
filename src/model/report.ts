@@ -1,5 +1,6 @@
 import type { Break, BreakType } from "./break.js";
 import type { Match } from "./match.js";
+import type { Rejection } from "./rejection.js";
 
 /**
  * Amounts per currency: ISO 4217 code → amount in the currency's minor unit.
@@ -43,6 +44,9 @@ export interface Report<TLeft = unknown, TRight = unknown> {
 
   /** Divergences left after all rules ran. */
   readonly breaks: readonly Break<TLeft, TRight>[];
+
+  /** Why each rule discarded candidates, in the order the rules ran. Used by `explain()`. */
+  readonly rejections: readonly Rejection[];
 
   /** Totals of the reconciliation. */
   readonly summary: Summary;

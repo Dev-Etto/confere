@@ -283,6 +283,7 @@ describe("Reconciler", () => {
     expect(reconciler.run([], [])).toEqual({
       matches: [],
       breaks: [],
+      rejections: [],
       summary: {
         matches: 0,
         breaks: 0,

@@ -114,6 +114,7 @@ export class Reconciler {
     return {
       matches: ruled.matches,
       breaks,
+      rejections: ruled.rejections,
       summary: buildSummary(ruled.matches, breaks),
     };
   }

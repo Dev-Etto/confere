@@ -56,6 +56,13 @@ const report: Report<LedgerRow, BankRow> = {
       reason: "not found in the statement",
     },
   ],
+  rejections: [
+    {
+      rule: "amount-date",
+      txn: { source: "ledger", id: "pay_2" },
+      reason: "no transaction with the same amount and currency on the other side",
+    },
+  ],
   summary: {
     matches: 1,
     breaks: 1,
