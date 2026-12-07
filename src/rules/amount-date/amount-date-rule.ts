@@ -1,12 +1,9 @@
-import { toDayNumber } from "#dates";
-import { BreakType } from "#model";
 import type { Txn } from "#model";
-import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
-import type { Outcome } from "../outcome.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
-import { clusterByWindow, nearestOutside, sortByDay } from "./clusters.js";
-import type { Cluster, Dated } from "./clusters.js";
+import { assertToleranceDays } from "../window/tolerance.js";
+import { matchInWindows } from "../window/window-match.js";
+import type { WindowStrategy } from "../window/window-match.js";
 import { REASONS } from "./reasons.js";
 
 const DEFAULT_TOLERANCE_DAYS = 0;
@@ -23,30 +20,22 @@ export interface AmountDateRuleOptions {
   readonly toleranceDays?: number;
 }
 
-interface Group<TLeft, TRight> {
-  readonly left: Dated<TLeft>[];
-  readonly right: Dated<TRight>[];
-}
-
 /** Currencies are always three letters, so `currency:amount` never collides. */
-function groupKey(txn: Txn<unknown>): string {
+function amountKey(txn: Txn<unknown>): string {
   return `${txn.currency}:${txn.amount}`;
 }
 
-function dated<T>(txn: Txn<T>): Dated<T> {
-  return { txn, day: toDayNumber(txn.date) };
-}
-
-function txnsOf<T>(entries: readonly Dated<T>[]): Txn<T>[] {
-  return entries.map((entry) => entry.txn);
-}
-
-function pairOf<TLeft, TRight>(cluster: Cluster<TLeft, TRight>) {
-  const [left, ...moreLeft] = cluster.left;
-  const [right, ...moreRight] = cluster.right;
-  const isPair = left !== undefined && right !== undefined && moreLeft.length === 0 && moreRight.length === 0;
-
-  return isPair ? { left, right } : undefined;
+function amountDateStrategy(name: string, toleranceDays: number): WindowStrategy {
+  return {
+    name,
+    toleranceDays,
+    leftKey: amountKey,
+    rightKey: amountKey,
+    matched: (_left, _right, daysApart) => ({ reason: REASONS.matched(daysApart, toleranceDays) }),
+    ambiguous: (leftCount, rightCount) => REASONS.ambiguous(leftCount, rightCount, toleranceDays),
+    nearMiss: (candidate, daysOutside) => REASONS.nearMiss(candidate.date, daysOutside, toleranceDays),
+    notFound: REASONS.notFound,
+  };
 }
 
 /**
@@ -75,17 +64,17 @@ export class AmountDateRule extends Rule {
   readonly name = "amount-date";
 
   readonly #toleranceDays: number;
+  readonly #strategy: WindowStrategy;
 
   /** Throws a `TypeError` if `toleranceDays` is not a non-negative integer. */
   constructor(options: AmountDateRuleOptions = {}) {
     super();
 
     const { toleranceDays = DEFAULT_TOLERANCE_DAYS } = options;
-    if (!Number.isSafeInteger(toleranceDays) || toleranceDays < 0) {
-      throw new TypeError(`AmountDateRule: "toleranceDays" must be a non-negative integer, got ${String(toleranceDays)}.`);
-    }
+    assertToleranceDays("AmountDateRule", toleranceDays);
 
     this.#toleranceDays = toleranceDays;
+    this.#strategy = amountDateStrategy(this.name, toleranceDays);
   }
 
   /** How many days apart the dates on each side may be. */
@@ -95,101 +84,6 @@ export class AmountDateRule extends Rule {
 
   /** Matches the transactions by `currency + amount` within the date window. */
   match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
-    const outcome = createOutcome<TLeft, TRight>();
-
-    for (const group of groupByAmount(left, right).values()) {
-      this.#resolve(group, outcome);
-    }
-
-    return toRuleResult(outcome, left, right);
+    return matchInWindows(this.#strategy, left, right);
   }
-
-  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, outcome: Outcome<TLeft, TRight>): void {
-    const left = sortByDay(group.left);
-    const right = sortByDay(group.right);
-    const { clusters, lonelyLeft, lonelyRight } = clusterByWindow(left, right, this.#toleranceDays);
-
-    for (const cluster of clusters) {
-      this.#settle(cluster, outcome);
-    }
-
-    for (const entry of lonelyLeft) {
-      this.#reject(entry, right, outcome);
-    }
-
-    for (const entry of lonelyRight) {
-      this.#reject(entry, left, outcome);
-    }
-  }
-
-  #settle<TLeft, TRight>(cluster: Cluster<TLeft, TRight>, outcome: Outcome<TLeft, TRight>): void {
-    const left = txnsOf(cluster.left);
-    const right = txnsOf(cluster.right);
-    const pair = pairOf(cluster);
-
-    consume(outcome, [...left, ...right]);
-
-    if (pair === undefined) {
-      outcome.breaks.push({
-        type: BreakType.Ambiguous,
-        left,
-        right,
-        reason: REASONS.ambiguous(left.length, right.length, this.#toleranceDays),
-      });
-      return;
-    }
-
-    outcome.matches.push({
-      left,
-      right,
-      rule: this.name,
-      reason: REASONS.matched(Math.abs(pair.left.day - pair.right.day), this.#toleranceDays),
-    });
-  }
-
-  #reject(entry: Dated<unknown>, otherSide: readonly Dated<unknown>[], outcome: Outcome<unknown, unknown>): void {
-    const txn = refOf(entry.txn);
-    const miss = nearestOutside(otherSide, entry.day, this.#toleranceDays);
-
-    if (miss === undefined) {
-      outcome.rejections.push({ rule: this.name, txn, reason: REASONS.notFound });
-      return;
-    }
-
-    outcome.rejections.push({
-      rule: this.name,
-      txn,
-      candidate: refOf(miss.entry.txn),
-      reason: REASONS.nearMiss(miss.entry.txn.date, miss.distance - this.#toleranceDays, this.#toleranceDays),
-    });
-  }
-}
-
-function groupByAmount<TLeft, TRight>(
-  left: readonly Txn<TLeft>[],
-  right: readonly Txn<TRight>[],
-): Map<string, Group<TLeft, TRight>> {
-  const groups = new Map<string, Group<TLeft, TRight>>();
-
-  for (const txn of left) {
-    groupFor(groups, txn).left.push(dated(txn));
-  }
-
-  for (const txn of right) {
-    groupFor(groups, txn).right.push(dated(txn));
-  }
-
-  return groups;
-}
-
-function groupFor<TLeft, TRight>(groups: Map<string, Group<TLeft, TRight>>, txn: Txn<unknown>): Group<TLeft, TRight> {
-  const key = groupKey(txn);
-  const existing = groups.get(key);
-  if (existing !== undefined) {
-    return existing;
-  }
-
-  const group: Group<TLeft, TRight> = { left: [], right: [] };
-  groups.set(key, group);
-  return group;
 }

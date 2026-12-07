@@ -19,9 +19,16 @@ export {
   assertValidTxns,
   isValidDate,
 } from "./validation/index.js";
-export { AmountDateRule, ReferenceRule, Rule } from "./rules/index.js";
+export {
+  AmountDateRule,
+  FeeRule,
+  ReferenceRule,
+  Rounding,
+  Rule,
+} from "./rules/index.js";
 export type {
   AmountDateRuleOptions,
+  FeeRuleOptions,
   ReferenceRuleOptions,
   RuleResult,
 } from "./rules/index.js";
