@@ -15,14 +15,21 @@ function accumulate<TLeft, TRight>(
   };
 }
 
+/** Called after each rule, once its result passed the contract check. */
+export type OnRuleDone = (rule: Rule, result: RuleResult<unknown, unknown>) => void;
+
 function runRule<TLeft, TRight>(
   rule: Rule,
   acc: RuleResult<TLeft, TRight>,
+  onRuleDone: OnRuleDone,
 ): RuleResult<TLeft, TRight> {
   const next = rule.match(acc.left, acc.right);
   assertConserved(rule, [...acc.left, ...acc.right], next);
+  onRuleDone(rule, next);
   return next;
 }
+
+const IGNORE: OnRuleDone = () => undefined;
 
 /**
  * Runs the rules in order, each one receiving only what the previous left.
@@ -32,6 +39,7 @@ export function applyRules<TLeft, TRight>(
   rules: readonly Rule[],
   left: readonly Txn<TLeft>[],
   right: readonly Txn<TRight>[],
+  onRuleDone: OnRuleDone = IGNORE,
 ): RuleResult<TLeft, TRight> {
   const initial: RuleResult<TLeft, TRight> = {
     matches: [],
@@ -42,7 +50,7 @@ export function applyRules<TLeft, TRight>(
   };
 
   return rules.reduce(
-    (acc, rule) => accumulate(acc, runRule(rule, acc)),
+    (acc, rule) => accumulate(acc, runRule(rule, acc, onRuleDone)),
     initial,
   );
 }
