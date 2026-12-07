@@ -8,6 +8,7 @@ export const HINTS = {
   invalidHoliday: (value: unknown) =>
     `CustomCalendar: ${quote(value)} is not a holiday; use "YYYY-MM-DD", { month, day } or a function of the year.`,
   invalidWeekend: "CustomCalendar: \"weekend\" must list weekdays from 0 (Sunday) to 6 (Saturday), and not all seven.",
+  invalidCarnival: (value: unknown) => `calendars.br: "carnival" must be a boolean, got ${typeof value}.`,
   invalidDays: (days: unknown) =>
     `addBusinessDays: "days" must be a non-negative integer, got ${quote(days)}.`,
 } as const;
