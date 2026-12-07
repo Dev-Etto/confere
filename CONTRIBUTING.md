@@ -31,7 +31,7 @@ CI runs these four commands on Node 22 and 24 for every push and pull request. R
 
 ## Imports
 
-`src/` is split into modules (`dates`, `dedupe`, `errors`, `model`, `money`, `reconciler`, `rules`, `validation`), each with an `index.ts` barrel.
+`src/` is split into modules (`dates`, `dedupe`, `errors`, `explain`, `model`, `money`, `reconciler`, `rules`, `validation`), each with an `index.ts` barrel.
 
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.

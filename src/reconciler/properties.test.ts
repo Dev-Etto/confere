@@ -1,5 +1,5 @@
 import fc from "fast-check";
-import { AmountDateRule, DuplicateField, Reconciler, ReferenceRule } from "confere";
+import { AmountDateRule, DuplicateField, explain, Reconciler, ReferenceRule } from "confere";
 import type { Report, Txn } from "confere";
 
 const MAX_SIDE_LENGTH = 30;
@@ -92,6 +92,19 @@ describe("Reconciler properties", () => {
         expect(withoutZeros(addTotals(matched, report.summary.unexplained))).toEqual(
           withoutZeros(totalsPerCurrency([...left, ...right])),
         );
+      }),
+      { numRuns: NUM_RUNS },
+    );
+  });
+
+  it("explains every input transaction as the one placed in the report", () => {
+    fc.assert(
+      fc.property(sidesArbitrary, ([left, right]) => {
+        const report = reconciler.run(left, right);
+
+        for (const txn of [...left, ...right]) {
+          expect(explain(report, txn)?.txn).toBe(txn);
+        }
       }),
       { numRuns: NUM_RUNS },
     );

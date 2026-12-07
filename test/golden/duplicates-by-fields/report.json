@@ -88,6 +88,7 @@
       "reason": "2 transaction(s) on the left and 1 on the right share the same amount and currency within ±0 days; the rule never guesses which ones go together"
     }
   ],
+  "rejections": [],
   "summary": {
     "matches": 1,
     "breaks": 3,

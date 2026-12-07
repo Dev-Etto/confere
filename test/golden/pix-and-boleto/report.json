@@ -145,6 +145,24 @@
       "reason": "no rule found this transaction on the internal (left) side"
     }
   ],
+  "rejections": [
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "ledger",
+        "id": "pay_5"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "bank",
+        "id": "stmt_5"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    }
+  ],
   "summary": {
     "matches": 2,
     "breaks": 5,

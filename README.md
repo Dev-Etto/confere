@@ -30,14 +30,14 @@ Every fintech, marketplace and SaaS that charges customers has to answer this qu
 confere compares **what your system recorded** with **what actually happened to the money** (bank statements, PSP reports), matches each transaction, and **explains every difference**.
 
 ```ts
-import { confere } from "confere";
+import { confere, explain } from "confere";
 
 const report = confere(payments, bankStatement);
 
 report.summary;
 // { matched: 1840, breaks: 12, unexplained: { BRL: 768200 } }
 
-report.explain("pay_123");
+explain(report, "pay_123")?.text;
 // ✗ pay_123 (R$ 100,00 · 2026-12-03) did not match
 //   • reference: txid "E123..." not found in the statement
 //   • amount-date: almost! stmt#88 has R$ 100,00, but on 2026-12-06 (window ±2 days, off by 1)

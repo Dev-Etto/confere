@@ -19,6 +19,7 @@
       "#dates": ["./src/dates/index.ts"],
       "#dedupe": ["./src/dedupe/index.ts"],
       "#errors": ["./src/errors/index.ts"],
+      "#explain": ["./src/explain/index.ts"],
       "#model": ["./src/model/index.ts"],
       "#money": ["./src/money/index.ts"],
       "#reconciler": ["./src/reconciler/index.ts"],

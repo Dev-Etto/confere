@@ -1,0 +1,21 @@
+import type { TxnRef } from "#model";
+
+const labelOf = (ref: TxnRef) => `${ref.id} (${ref.source})`;
+const listOf = (refs: readonly TxnRef[]) => refs.map(labelOf).join(", ");
+
+export const TEXTS = {
+  matchedHeader: (txn: string) => `✓ ${txn} matched`,
+  breakHeader: (txn: string) => `✗ ${txn} did not match`,
+  txn: (id: string, source: string, amount: string, date: string) => `${id} (${source} · ${amount} · ${date})`,
+  attempt: (rule: string, reason: string) => `  • ${rule}: ${reason}`,
+  nearMiss: (rule: string, candidate: TxnRef, reason: string) =>
+    `  • ${rule}: near miss with ${labelOf(candidate)}: ${reason}`,
+  matched: (rule: string, counterparts: readonly TxnRef[], reason: string) =>
+    `  → ${rule} matched it with ${listOf(counterparts)}: ${reason}`,
+  breakAlone: (type: string, reason: string) => `  → ${type}: ${reason}`,
+  breakWith: (type: string, counterparts: readonly TxnRef[], reason: string) =>
+    `  → ${type} with ${listOf(counterparts)}: ${reason}`,
+  ambiguousId: (id: string, sources: readonly string[]) =>
+    `explain: id ${JSON.stringify(id)} exists in more than one place (sources: ${sources.join(", ")}). ` +
+    "Pass { source, id } instead.",
+} as const;

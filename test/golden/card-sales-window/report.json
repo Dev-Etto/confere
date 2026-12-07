@@ -133,6 +133,32 @@
       "reason": "no rule found this transaction on the internal (left) side"
     }
   ],
+  "rejections": [
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "pos",
+        "id": "sale_5"
+      },
+      "candidate": {
+        "source": "acquirer",
+        "id": "acq_5"
+      },
+      "reason": "same amount and currency on 2026-12-11, but 2 day(s) outside the ±1 day window"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "acquirer",
+        "id": "acq_5"
+      },
+      "candidate": {
+        "source": "pos",
+        "id": "sale_5"
+      },
+      "reason": "same amount and currency on 2026-12-08, but 2 day(s) outside the ±1 day window"
+    }
+  ],
   "summary": {
     "matches": 3,
     "breaks": 3,
