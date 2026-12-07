@@ -32,15 +32,26 @@ confere compares **what your system recorded** with **what actually happened to 
 ```ts
 import { confere, explain } from "confere";
 
-const report = confere(payments, bankStatement);
+const payments = [
+  { id: "pay_1", source: "ledger", amount: 10000, currency: "BRL", date: "2026-12-01", reference: "E1" },
+  { id: "pay_123", source: "ledger", amount: 10000, currency: "BRL", date: "2026-12-03", reference: "E123" },
+];
 
-report.summary;
-// { matched: 1840, breaks: 12, unexplained: { BRL: 768200 } }
+const bankStatement = [
+  { id: "stmt_1", source: "bank", amount: 10000, currency: "BRL", date: "2026-12-01", reference: "E1" },
+  { id: "stmt_88", source: "bank", amount: 10000, currency: "BRL", date: "2026-12-06" },
+];
+
+const report = confere(payments, bankStatement, { toleranceDays: 2 });
+
+report.summary.matches; // 1
+report.summary.unexplained; // { BRL: 20000 }
 
 explain(report, "pay_123")?.text;
-// ✗ pay_123 (R$ 100,00 · 2026-12-03) did not match
-//   • reference: txid "E123..." not found in the statement
-//   • amount-date: almost! stmt#88 has R$ 100,00, but on 2026-12-06 (window ±2 days, off by 1)
+// ✗ pay_123 (ledger · R$100.00 · 2026-12-03) did not match
+//   • reference: reference "E123" not found on the other side
+//   • amount-date: near miss with stmt_88 (bank): same amount and currency on 2026-12-06, but 1 day(s) outside the ±2 day window
+//   → missing_external: no rule found this transaction on the external (right) side
 ```
 
 Every result falls into one of three groups:
@@ -50,6 +61,22 @@ Every result falls into one of three groups:
 | ✅ **Matched**                     | A $100 payment with the same reference on both sides                                                      |
 | 🟡 **Matched with an explanation** | $100 sold, $96.01 received: the difference is the PSP fee                                                 |
 | 🔴 **Break**                       | Paid in your system but missing from the statement, duplicated, or a different amount with no explanation |
+
+## Three ways to use it
+
+1. **Shortcut**: `confere(left, right, options?)` runs the default rules: first by reference, then by amount and date (`toleranceDays`, default `0`). One line, no setup.
+2. **Presets**: ready-made rules for a region or a provider, such as `confere/br` for Pix and boleto (planned for v0.2).
+3. **`Reconciler` with your own rules**: pick the rules and their order, starting from the defaults if you like:
+
+   ```ts
+   import { defaultRules, Reconciler } from "confere";
+
+   const reconciler = new Reconciler({
+     rules: [...defaultRules({ toleranceDays: 2 }), new MyRule()],
+   });
+
+   const report = reconciler.run(payments, bankStatement);
+   ```
 
 ## Principles
 

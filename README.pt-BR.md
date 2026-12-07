@@ -32,15 +32,26 @@ A confere compara **o que o seu sistema registrou** com **o que de fato acontece
 ```ts
 import { confere, explain } from "confere";
 
-const report = confere(pagamentos, extrato);
+const pagamentos = [
+  { id: "pay_1", source: "ledger", amount: 10000, currency: "BRL", date: "2026-12-01", reference: "E1" },
+  { id: "pay_123", source: "ledger", amount: 10000, currency: "BRL", date: "2026-12-03", reference: "E123" },
+];
 
-report.summary;
-// { matched: 1840, breaks: 12, unexplained: { BRL: 768200 } }
+const extrato = [
+  { id: "stmt_1", source: "bank", amount: 10000, currency: "BRL", date: "2026-12-01", reference: "E1" },
+  { id: "stmt_88", source: "bank", amount: 10000, currency: "BRL", date: "2026-12-06" },
+];
 
-explain(report, "pg_123")?.text;
-// ✗ pg_123 (R$ 100,00 · 03/12/2026) não casou
-//   • reference: txid "E123..." não existe no extrato
-//   • amount-date: quase! extrato#88 tem R$ 100,00, mas em 06/12/2026 (janela ±2 dias, faltou 1)
+const report = confere(pagamentos, extrato, { toleranceDays: 2 });
+
+report.summary.matches; // 1
+report.summary.unexplained; // { BRL: 20000 }
+
+explain(report, "pay_123")?.text;
+// ✗ pay_123 (ledger · R$100.00 · 2026-12-03) did not match
+//   • reference: reference "E123" not found on the other side
+//   • amount-date: near miss with stmt_88 (bank): same amount and currency on 2026-12-06, but 1 day(s) outside the ±2 day window
+//   → missing_external: no rule found this transaction on the external (right) side
 ```
 
 Todo resultado cai em um de três grupos:
@@ -50,6 +61,22 @@ Todo resultado cai em um de três grupos:
 | ✅ **Casou**                | Um Pix de R$ 100 com o mesmo txid dos dois lados                                       |
 | 🟡 **Casou com explicação** | R$ 100 vendidos, R$ 96,01 recebidos: a diferença é a taxa do PSP                       |
 | 🔴 **Divergência**          | Pago no sistema e ausente no extrato, duplicado, ou com valor diferente sem explicação |
+
+## Três jeitos de usar
+
+1. **Atalho**: `confere(left, right, options?)` roda as regras padrão: primeiro por referência, depois por valor e data (`toleranceDays`, padrão `0`). Uma linha, sem configuração.
+2. **Presets**: regras prontas para uma região ou um provedor, como `confere/br` para Pix e boleto (previsto para a v0.2).
+3. **`Reconciler` com regras próprias**: escolha as regras e a ordem, partindo das padrão se quiser:
+
+   ```ts
+   import { defaultRules, Reconciler } from "confere";
+
+   const reconciler = new Reconciler({
+     rules: [...defaultRules({ toleranceDays: 2 }), new MinhaRegra()],
+   });
+
+   const report = reconciler.run(pagamentos, extrato);
+   ```
 
 ## Princípios
 
