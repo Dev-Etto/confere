@@ -51,6 +51,12 @@ describe("dedupe", () => {
       expect(result.duplicates).toEqual([]);
     });
 
+    it("does not treat the same reference in another currency as a duplicate", () => {
+      const result = dedupe([txn("pay_1", { reference: "E1" }), { ...txn("pay_2", { reference: "E1" }), currency: "USD" }]);
+
+      expect(result.duplicates).toEqual([]);
+    });
+
     it("treats an empty reference as no reference", () => {
       const result = dedupe([txn("pay_1", { reference: "" }), txn("pay_2", { reference: "" })]);
 

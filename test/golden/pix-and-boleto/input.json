@@ -1,0 +1,20 @@
+{
+  "description": "Internal payments (Pix with txid, boletos without) against a bank statement.",
+  "rules": [{ "type": "reference" }, { "type": "amount-date", "toleranceDays": 2 }],
+  "left": [
+    { "id": "pay_1", "source": "ledger", "amount": 10000, "currency": "BRL", "date": "2026-12-01", "reference": "E1" },
+    { "id": "pay_2", "source": "ledger", "amount": 5000, "currency": "BRL", "date": "2026-12-01", "reference": "E2" },
+    { "id": "pay_3", "source": "ledger", "amount": 25000, "currency": "BRL", "date": "2026-12-02" },
+    { "id": "pay_4", "source": "ledger", "amount": 10000, "currency": "BRL", "date": "2026-12-01", "reference": "E1" },
+    { "id": "pay_5", "source": "ledger", "amount": 30000, "currency": "BRL", "date": "2026-12-05" },
+    { "id": "pay_6", "source": "ledger", "amount": 1500, "currency": "BRL", "date": "2026-12-04" },
+    { "id": "pay_7", "source": "ledger", "amount": 1500, "currency": "BRL", "date": "2026-12-04" }
+  ],
+  "right": [
+    { "id": "stmt_1", "source": "bank", "amount": 10000, "currency": "BRL", "date": "2026-12-01", "reference": "E1" },
+    { "id": "stmt_2", "source": "bank", "amount": 4990, "currency": "BRL", "date": "2026-12-01", "reference": "E2" },
+    { "id": "stmt_3", "source": "bank", "amount": 25000, "currency": "BRL", "date": "2026-12-03" },
+    { "id": "stmt_4", "source": "bank", "amount": 1500, "currency": "BRL", "date": "2026-12-04" },
+    { "id": "stmt_5", "source": "bank", "amount": 990, "currency": "BRL", "date": "2026-12-05" }
+  ]
+}

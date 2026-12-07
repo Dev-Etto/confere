@@ -1,0 +1,16 @@
+{
+  "description": "Duplicates by reference on the bank side and by amount + date + counterparty on the ledger side; the earliest copy goes on to matching.",
+  "rules": [{ "type": "reference" }, { "type": "amount-date" }],
+  "duplicates": { "fields": ["amount", "date", "counterparty"] },
+  "left": [
+    { "id": "pay_9", "source": "ledger", "amount": 800, "currency": "BRL", "date": "2026-12-02", "counterparty": "Ana" },
+    { "id": "pay_1", "source": "ledger", "amount": 800, "currency": "BRL", "date": "2026-12-02", "counterparty": "Ana" },
+    { "id": "pay_2", "source": "ledger", "amount": 800, "currency": "BRL", "date": "2026-12-02", "counterparty": "Bia" },
+    { "id": "pay_3", "source": "ledger", "amount": 1200, "currency": "BRL", "date": "2026-12-03", "reference": "E5" }
+  ],
+  "right": [
+    { "id": "stmt_1", "source": "bank", "amount": 800, "currency": "BRL", "date": "2026-12-02" },
+    { "id": "stmt_2", "source": "bank", "amount": 1200, "currency": "BRL", "date": "2026-12-03", "reference": "E5" },
+    { "id": "stmt_3", "source": "bank", "amount": 1200, "currency": "BRL", "date": "2026-12-03", "reference": "E5" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "description": "BRL and USD side by side, with refunds (negative amounts), the same reference in two currencies and an unmatched bank fee.",
+  "rules": [{ "type": "reference", "normalize": true }, { "type": "amount-date", "toleranceDays": 1 }],
+  "left": [
+    { "id": "ord_1", "source": "shop", "amount": 20000, "currency": "BRL", "date": "2026-12-01", "reference": "inv-100" },
+    { "id": "ord_2", "source": "shop", "amount": 4500, "currency": "USD", "date": "2026-12-01", "reference": "inv-100" },
+    { "id": "ref_1", "source": "shop", "amount": -2000, "currency": "BRL", "date": "2026-12-02" },
+    { "id": "ref_2", "source": "shop", "amount": -1000, "currency": "USD", "date": "2026-12-03", "reference": "rf-7" },
+    { "id": "ord_3", "source": "shop", "amount": 9900, "currency": "USD", "date": "2026-12-04" }
+  ],
+  "right": [
+    { "id": "psp_1", "source": "psp", "amount": 20000, "currency": "BRL", "date": "2026-12-01", "reference": " INV-100 " },
+    { "id": "psp_2", "source": "psp", "amount": 4500, "currency": "USD", "date": "2026-12-02", "reference": "INV-100" },
+    { "id": "psp_3", "source": "psp", "amount": -2000, "currency": "BRL", "date": "2026-12-03" },
+    { "id": "psp_4", "source": "psp", "amount": -1000, "currency": "USD", "date": "2026-12-03", "reference": "RF-7" },
+    { "id": "psp_5", "source": "psp", "amount": -350, "currency": "BRL", "date": "2026-12-04" }
+  ]
+}

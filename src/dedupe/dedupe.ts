@@ -64,7 +64,7 @@ function identify(
 ): Identity | undefined {
   if (txn.reference !== undefined && txn.reference !== "") {
     return {
-      key: JSON.stringify([txn.source, txn.reference]),
+      key: JSON.stringify([txn.source, txn.currency, txn.reference]),
       label: REASONS.sameReference(txn.reference),
     };
   }
