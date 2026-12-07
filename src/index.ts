@@ -18,6 +18,12 @@ export type {
 } from "./rules/index.js";
 export { Reconciler } from "./reconciler/index.js";
 export type { ReconcilerOptions } from "./reconciler/index.js";
+export { explain, ExplanationStatus, Side } from "./explain/index.js";
+export type {
+  BreakExplanation,
+  Explanation,
+  MatchedExplanation,
+} from "./explain/index.js";
 export { DuplicateField } from "./dedupe/index.js";
 export type { DuplicateOptions } from "./dedupe/index.js";
 export { currencyDecimals, formatMoney, toMinor } from "./money/index.js";

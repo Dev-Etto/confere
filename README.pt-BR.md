@@ -30,14 +30,14 @@ Toda fintech, marketplace e SaaS que cobra clientes precisa responder essa pergu
 A confere compara **o que o seu sistema registrou** com **o que de fato aconteceu com o dinheiro** (extratos bancários, relatórios de PSP), casa cada transação e **explica cada diferença**.
 
 ```ts
-import { confere } from "confere";
+import { confere, explain } from "confere";
 
 const report = confere(pagamentos, extrato);
 
 report.summary;
 // { matched: 1840, breaks: 12, unexplained: { BRL: 768200 } }
 
-report.explain("pg_123");
+explain(report, "pg_123")?.text;
 // ✗ pg_123 (R$ 100,00 · 03/12/2026) não casou
 //   • reference: txid "E123..." não existe no extrato
 //   • amount-date: quase! extrato#88 tem R$ 100,00, mas em 06/12/2026 (janela ±2 dias, faltou 1)

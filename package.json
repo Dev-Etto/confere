@@ -15,6 +15,7 @@
     "#dates": "./dist/dates/index.js",
     "#dedupe": "./dist/dedupe/index.js",
     "#errors": "./dist/errors/index.js",
+    "#explain": "./dist/explain/index.js",
     "#model": "./dist/model/index.js",
     "#money": "./dist/money/index.js",
     "#reconciler": "./dist/reconciler/index.js",
