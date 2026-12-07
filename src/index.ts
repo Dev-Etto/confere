@@ -3,8 +3,9 @@
  */
 export const VERSION = "0.0.0";
 
-export { CustomCalendar, Weekday } from "./calendars/index.js";
+export { calendars, CustomCalendar, Weekday } from "./calendars/index.js";
 export type {
+  BrazilCalendarOptions,
   BusinessCalendar,
   CustomCalendarOptions,
   Holiday,
