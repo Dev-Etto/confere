@@ -43,4 +43,11 @@ export interface Break<TLeft = unknown, TRight = unknown> {
 
   /** Human-readable explanation of why this is a break. */
   readonly reason: string;
+
+  /**
+   * When the transaction was expected on the external side (`YYYY-MM-DD`),
+   * for `pending_settlement` and `missing_external` breaks of a run with a
+   * settlement term.
+   */
+  readonly expectedSettlement?: string;
 }

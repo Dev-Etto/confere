@@ -3,7 +3,12 @@ import { ExplanationStatus, Side } from "./explanation.js";
 
 type Verdict =
   | { readonly status: typeof ExplanationStatus.Matched; readonly rule: string; readonly reason: string }
-  | { readonly status: typeof ExplanationStatus.Break; readonly breakType: BreakType; readonly reason: string };
+  | {
+      readonly status: typeof ExplanationStatus.Break;
+      readonly breakType: BreakType;
+      readonly reason: string;
+      readonly expectedSettlement?: string;
+    };
 
 /** Where one transaction was placed in the report. */
 export type Placement = Verdict & {
@@ -58,7 +63,12 @@ function placementsOfReport(report: Report<unknown, unknown>): Placement[] {
     placementsOf(match, { status: ExplanationStatus.Matched, rule: match.rule, reason: match.reason }),
   );
   const broken = report.breaks.flatMap((brk) =>
-    placementsOf(brk, { status: ExplanationStatus.Break, breakType: brk.type, reason: brk.reason }),
+    placementsOf(brk, {
+      status: ExplanationStatus.Break,
+      breakType: brk.type,
+      reason: brk.reason,
+      ...(brk.expectedSettlement === undefined ? {} : { expectedSettlement: brk.expectedSettlement }),
+    }),
   );
 
   return [...matched, ...broken];
