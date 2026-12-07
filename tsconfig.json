@@ -16,6 +16,7 @@
     "sourceMap": true,
     "skipLibCheck": true,
     "paths": {
+      "#calendars": ["./src/calendars/index.ts"],
       "#dates": ["./src/dates/index.ts"],
       "#dedupe": ["./src/dedupe/index.ts"],
       "#errors": ["./src/errors/index.ts"],

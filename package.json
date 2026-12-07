@@ -12,6 +12,7 @@
     }
   },
   "imports": {
+    "#calendars": "./dist/calendars/index.js",
     "#dates": "./dist/dates/index.js",
     "#dedupe": "./dist/dedupe/index.js",
     "#errors": "./dist/errors/index.js",

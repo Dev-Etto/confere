@@ -1,0 +1,13 @@
+import { quote } from "#validation";
+
+export const HINTS = {
+  invalidDate: (where: string, value: unknown) =>
+    `${where}: ${quote(value)} is not a valid date in YYYY-MM-DD format.`,
+  invalidRecurring: (value: unknown) =>
+    `CustomCalendar: ${JSON.stringify(value)} is not a valid recurring holiday; use { month: 1-12, day: 1-31 } for a day that exists.`,
+  invalidHoliday: (value: unknown) =>
+    `CustomCalendar: ${quote(value)} is not a holiday; use "YYYY-MM-DD", { month, day } or a function of the year.`,
+  invalidWeekend: "CustomCalendar: \"weekend\" must list weekdays from 0 (Sunday) to 6 (Saturday), and not all seven.",
+  invalidDays: (days: unknown) =>
+    `addBusinessDays: "days" must be a non-negative integer, got ${quote(days)}.`,
+} as const;
