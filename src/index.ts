@@ -3,6 +3,14 @@
  */
 export const VERSION = "0.0.0";
 
+export { CustomCalendar, Weekday } from "./calendars/index.js";
+export type {
+  BusinessCalendar,
+  CustomCalendarOptions,
+  Holiday,
+  MovableHoliday,
+  RecurringHoliday,
+} from "./calendars/index.js";
 export { ConfereError, ErrorCode, errorDocsUrl } from "./errors/index.js";
 export type { ConfereErrorDetails } from "./errors/index.js";
 export {

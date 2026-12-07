@@ -1,1 +1,1 @@
-export { toDayNumber } from "./day-number.js";
+export { addDays, dayOfWeek, fromDayNumber, toDayNumber } from "./day-number.js";
