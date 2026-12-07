@@ -1,62 +1,18 @@
 import { ConfereError, ErrorCode } from "#errors";
 import type { Txn } from "#model";
+import { assertAmount } from "./amount.js";
+import { assertCurrency } from "./currency.js";
 import { isValidDate } from "./date.js";
 import { HINTS } from "./hints.js";
+import { quote } from "./quote.js";
 
-const CURRENCY_FORMAT = /^[A-Z]{3}$/;
-
-function quote(value: unknown): string {
-  return typeof value === "string" ? JSON.stringify(value) : String(value);
-}
-
-function assertAmount(amount: unknown, id: string): void {
-  if (typeof amount !== "number") {
-    throw new ConfereError(ErrorCode.FloatAmount, {
-      message: `amount ${quote(amount)} (txn ${id}) is a ${typeof amount}, not a number.`,
-      hint: HINTS.parseAmount,
-    });
-  }
-
-  if (!Number.isFinite(amount)) {
-    throw new ConfereError(ErrorCode.UnsafeAmount, {
-      message: `amount ${amount} (txn ${id}) is not a finite number.`,
-      hint: HINTS.parseAmount,
-    });
-  }
-
-  if (!Number.isInteger(amount)) {
-    throw new ConfereError(ErrorCode.FloatAmount, {
-      message: `amount ${amount} (txn ${id}) is not an integer.`,
-      hint: HINTS.minorUnits,
-    });
-  }
-
-  if (!Number.isSafeInteger(amount)) {
-    throw new ConfereError(ErrorCode.UnsafeAmount, {
-      message: `amount ${amount} (txn ${id}) is outside the safe integer range.`,
-      hint: HINTS.safeRange,
-    });
-  }
-}
-
-function assertCurrency(currency: unknown, id: string): void {
-  if (typeof currency === "string" && CURRENCY_FORMAT.test(currency)) {
-    return;
-  }
-
-  throw new ConfereError(ErrorCode.InvalidCurrency, {
-    message: `currency ${quote(currency)} (txn ${id}) is not a valid ISO 4217 code.`,
-    hint: HINTS.currency,
-  });
-}
-
-function assertDate(date: unknown, id: string): void {
+function assertDate(date: unknown, where: string): void {
   if (isValidDate(date)) {
     return;
   }
 
   throw new ConfereError(ErrorCode.InvalidDate, {
-    message: `date ${quote(date)} (txn ${id}) is not a valid date in YYYY-MM-DD format.`,
+    message: `date ${quote(date)}${where} is not a valid date in YYYY-MM-DD format.`,
     hint: HINTS.date,
   });
 }
@@ -86,11 +42,11 @@ function sourceKey(txn: Txn): string {
  * ```
  */
 export function assertValidTxn(txn: Txn): void {
-  const id = quote(txn.id);
+  const where = ` (txn ${quote(txn.id)})`;
 
-  assertAmount(txn.amount, id);
-  assertCurrency(txn.currency, id);
-  assertDate(txn.date, id);
+  assertAmount(txn.amount, where);
+  assertCurrency(txn.currency, where);
+  assertDate(txn.date, where);
 }
 
 /**
