@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./br": {
+      "types": "./dist/br/index.d.ts",
+      "default": "./dist/br/index.js"
     }
   },
   "imports": {

@@ -27,7 +27,8 @@
       "#records": ["./src/records/index.ts"],
       "#rules": ["./src/rules/index.ts"],
       "#validation": ["./src/validation/index.ts"],
-      "confere": ["./src/index.ts"]
+      "confere": ["./src/index.ts"],
+      "confere/br": ["./src/br/index.ts"]
     }
   },
   "include": ["src/**/*.ts"],
