@@ -1,4 +1,6 @@
 import type { Txn } from "#model";
+import { normalizerOf, referenceOf } from "../reference/normalize.js";
+import type { NormalizeOption, ReferenceNormalizer } from "../reference/normalize.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
 import { assertToleranceDays } from "../window/tolerance.js";
@@ -32,6 +34,9 @@ export interface FeeRuleOptions {
    * the reference rule reports the fee as an `amount_mismatch`. Default: `false`.
    */
   readonly sameReference?: boolean;
+
+  /** How references are normalized with `sameReference`, as in {@link ReferenceRule}. Default: `false`. */
+  readonly normalize?: NormalizeOption;
 }
 
 const NO_FEE = 0;
@@ -94,6 +99,7 @@ export class FeeRule extends Rule {
   readonly #rounding: Rounding;
   readonly #toleranceDays: number;
   readonly #sameReference: boolean;
+  readonly #normalizer: ReferenceNormalizer;
   readonly #fraction: Fraction;
   readonly #strategy: WindowStrategy;
 
@@ -107,6 +113,7 @@ export class FeeRule extends Rule {
       rounding = Rounding.HalfUp,
       toleranceDays = DEFAULT_TOLERANCE_DAYS,
       sameReference = false,
+      normalize = false,
     } = options;
     const fraction = percent === NO_FEE ? ZERO_PERCENT : assertPercent(percent);
     assertOptions(fixed, rounding, sameReference);
@@ -120,6 +127,7 @@ export class FeeRule extends Rule {
     this.#rounding = rounding;
     this.#toleranceDays = toleranceDays;
     this.#sameReference = sameReference;
+    this.#normalizer = normalizerOf("FeeRule", normalize);
     this.#fraction = fraction;
     this.#strategy = this.#buildStrategy();
   }
@@ -172,7 +180,8 @@ export class FeeRule extends Rule {
       return `${txn.currency}:${amount}`;
     }
 
-    return txn.reference ? JSON.stringify([txn.currency, amount, txn.reference]) : undefined;
+    const reference = referenceOf(txn, this.#normalizer);
+    return reference === undefined ? undefined : JSON.stringify([txn.currency, amount, reference]);
   }
 
   #buildStrategy(): WindowStrategy {
@@ -192,7 +201,7 @@ export class FeeRule extends Rule {
       },
       ambiguous: (leftCount, rightCount) => REASONS.ambiguous(leftCount, rightCount, tolerance),
       nearMiss: (candidate, daysOutside) => REASONS.nearMiss(candidate.date, daysOutside, tolerance),
-      notFound: REASONS.notFound,
+      notFound: this.#sameReference ? REASONS.notFoundSameReference : REASONS.notFound,
     };
   }
 }

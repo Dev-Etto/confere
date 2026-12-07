@@ -11,6 +11,7 @@ export default {
     "^#(calendars|dates|dedupe|errors|explain|model|money|reconciler|records|rules|validation)$":
       "<rootDir>/src/$1/index.ts",
     "^confere$": "<rootDir>/src/index.ts",
+    "^confere/br$": "<rootDir>/src/br/index.ts",
   },
   transform: {
     "^.+\\.ts$": ["ts-jest", { useESM: true }],

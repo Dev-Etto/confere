@@ -3,6 +3,8 @@ import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
 import type { Outcome } from "../outcome.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
+import { normalizerOf, referenceOf } from "./normalize.js";
+import type { NormalizeOption, ReferenceNormalizer } from "./normalize.js";
 import { REASONS } from "./reasons.js";
 
 /**
@@ -10,10 +12,11 @@ import { REASONS } from "./reasons.js";
  */
 export interface ReferenceRuleOptions {
   /**
-   * Normalize references before comparing them: trim spaces and convert to
-   * uppercase, so `" e123 "` matches `"E123"`. Default: `false`.
+   * Normalize references before comparing them. `true` trims spaces and
+   * converts to uppercase, so `" e123 "` matches `"E123"`; a function
+   * normalizes them your way, e.g. keeping only digits. Default: `false`.
    */
-  readonly normalize?: boolean;
+  readonly normalize?: NormalizeOption;
 }
 
 interface Group<TLeft, TRight> {
@@ -53,26 +56,22 @@ function groupKey(currency: string, reference: string): string {
  * ```
  */
 export class ReferenceRule extends Rule {
-  readonly name = "reference";
+  readonly name: string = "reference";
 
-  readonly #normalize: boolean;
+  readonly #normalize: NormalizeOption;
+  readonly #normalizer: ReferenceNormalizer;
 
-  /** Throws a `TypeError` if `normalize` is not a boolean. */
+  /** Throws a `TypeError` if `normalize` is not a boolean or a function. */
   constructor(options: ReferenceRuleOptions = {}) {
     super();
 
     const { normalize = false } = options;
-    if (typeof normalize !== "boolean") {
-      throw new TypeError(
-        `ReferenceRule: "normalize" must be a boolean, got ${typeof normalize}.`,
-      );
-    }
-
+    this.#normalizer = normalizerOf("ReferenceRule", normalize);
     this.#normalize = normalize;
   }
 
-  /** Whether references are trimmed and uppercased before comparing. */
-  get normalize(): boolean {
+  /** How references are normalized before comparing, as given in the options. */
+  get normalize(): NormalizeOption {
     return this.#normalize;
   }
 
@@ -88,14 +87,6 @@ export class ReferenceRule extends Rule {
     }
 
     return toRuleResult(outcome, left, right);
-  }
-
-  /** An empty reference (also after normalization) counts as no reference. */
-  #referenceOf(txn: Txn<unknown>): string | undefined {
-    const reference = this.#normalize
-      ? txn.reference?.trim().toUpperCase()
-      : txn.reference;
-    return reference === "" ? undefined : reference;
   }
 
   #groupByReference<TLeft, TRight>(
@@ -119,7 +110,7 @@ export class ReferenceRule extends Rule {
     groups: Map<string, Group<TLeft, TRight>>,
     txn: Txn<unknown>,
   ): Group<TLeft, TRight> | undefined {
-    const reference = this.#referenceOf(txn);
+    const reference = referenceOf(txn, this.#normalizer);
     if (reference === undefined) {
       return undefined;
     }

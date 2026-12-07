@@ -36,6 +36,7 @@ CI runs these four commands on Node 22 and 24 for every push and pull request. R
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
 - **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`
+- **Regional presets** are separate entry points: `src/br/` is published as `confere/br` (`exports` in `package.json`), and tests import it as `import { presets } from "confere/br";`.
 
 The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`imports` in `package.json`), so the built code runs without any bundler. `tsconfig.json` (`paths`) and `jest.config.js` (`moduleNameMapper`) point the same aliases to `src/`. A new module needs an entry in all three.
 

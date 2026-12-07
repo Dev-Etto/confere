@@ -7,6 +7,7 @@ export const REASONS = {
   nearMiss: (date: string, daysOutside: number, tolerance: number) =>
     `amount after the fee matches on ${date}, but ${daysOutside} day(s) outside the ±${tolerance} day window`,
   notFound: "no transaction on the other side with the amount after the fee",
+  notFoundSameReference: "no transaction on the other side with the same reference and the amount after the fee",
   difference: "fee",
   invalidPercent: (percent: unknown) =>
     `FeeRule: "percent" must be a number from 0 to 100 with at most six decimals (3.99 is 3.99%), got ${String(percent)}.`,

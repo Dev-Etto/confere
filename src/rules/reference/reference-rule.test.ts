@@ -216,6 +216,15 @@ describe("ReferenceRule", () => {
       expect(ids(result.left)).toEqual(["pay_1"]);
     });
 
+    it("accepts a function, e.g. keeping only digits", () => {
+      const digits = (reference: string) => reference.replace(/\D/g, "");
+      const rule = new ReferenceRule({ normalize: digits });
+      const result = rule.match([ledger("pay_1", 1000, "123/456-7")], [bank("stmt_1", 1000, "1234567")]);
+
+      expect(rule.normalize).toBe(digits);
+      expect(result.matches).toHaveLength(1);
+    });
+
     it("throws a TypeError when it is not a boolean", () => {
       const options = { normalize: "yes" } as unknown as ReferenceRuleOptions;
 
