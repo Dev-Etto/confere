@@ -1,0 +1,106 @@
+{
+  "matches": [
+    {
+      "left": [
+        {
+          "id": "pay_3",
+          "source": "ledger",
+          "amount": 1200,
+          "currency": "BRL",
+          "date": "2026-12-03",
+          "reference": "E5"
+        }
+      ],
+      "right": [
+        {
+          "id": "stmt_2",
+          "source": "bank",
+          "amount": 1200,
+          "currency": "BRL",
+          "date": "2026-12-03",
+          "reference": "E5"
+        }
+      ],
+      "rule": "reference",
+      "reason": "same reference \"E5\" and same amount"
+    }
+  ],
+  "breaks": [
+    {
+      "type": "duplicate",
+      "left": [
+        {
+          "id": "pay_9",
+          "source": "ledger",
+          "amount": 800,
+          "currency": "BRL",
+          "date": "2026-12-02",
+          "counterparty": "Ana"
+        }
+      ],
+      "right": [],
+      "reason": "same amount, date, counterparty as txn \"pay_1\" in source \"ledger\"; the first occurrence goes on to matching"
+    },
+    {
+      "type": "duplicate",
+      "left": [],
+      "right": [
+        {
+          "id": "stmt_3",
+          "source": "bank",
+          "amount": 1200,
+          "currency": "BRL",
+          "date": "2026-12-03",
+          "reference": "E5"
+        }
+      ],
+      "reason": "same reference \"E5\" as txn \"stmt_2\" in source \"bank\"; the first occurrence goes on to matching"
+    },
+    {
+      "type": "ambiguous",
+      "left": [
+        {
+          "id": "pay_1",
+          "source": "ledger",
+          "amount": 800,
+          "currency": "BRL",
+          "date": "2026-12-02",
+          "counterparty": "Ana"
+        },
+        {
+          "id": "pay_2",
+          "source": "ledger",
+          "amount": 800,
+          "currency": "BRL",
+          "date": "2026-12-02",
+          "counterparty": "Bia"
+        }
+      ],
+      "right": [
+        {
+          "id": "stmt_1",
+          "source": "bank",
+          "amount": 800,
+          "currency": "BRL",
+          "date": "2026-12-02"
+        }
+      ],
+      "reason": "2 transaction(s) on the left and 1 on the right share the same amount and currency within ±0 days; the rule never guesses which ones go together"
+    }
+  ],
+  "summary": {
+    "matches": 1,
+    "breaks": 3,
+    "breaksByType": {
+      "missing_external": 0,
+      "missing_internal": 0,
+      "amount_mismatch": 0,
+      "duplicate": 2,
+      "ambiguous": 1,
+      "pending_settlement": 0
+    },
+    "unexplained": {
+      "BRL": 4400
+    }
+  }
+}

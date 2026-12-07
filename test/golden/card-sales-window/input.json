@@ -1,0 +1,20 @@
+{
+  "description": "Card sales without reference settled by the acquirer a day apart: clean pairs, a chain of overlapping windows and a near miss.",
+  "rules": [{ "type": "amount-date", "toleranceDays": 1 }],
+  "left": [
+    { "id": "sale_1", "source": "pos", "amount": 4990, "currency": "BRL", "date": "2026-12-01" },
+    { "id": "sale_2", "source": "pos", "amount": 4990, "currency": "BRL", "date": "2026-12-10" },
+    { "id": "sale_3", "source": "pos", "amount": 1990, "currency": "BRL", "date": "2026-12-03" },
+    { "id": "sale_4", "source": "pos", "amount": 1990, "currency": "BRL", "date": "2026-12-05" },
+    { "id": "sale_5", "source": "pos", "amount": 7500, "currency": "BRL", "date": "2026-12-08" },
+    { "id": "sale_6", "source": "pos", "amount": 3000, "currency": "BRL", "date": "2026-12-12" }
+  ],
+  "right": [
+    { "id": "acq_1", "source": "acquirer", "amount": 4990, "currency": "BRL", "date": "2026-12-02" },
+    { "id": "acq_2", "source": "acquirer", "amount": 4990, "currency": "BRL", "date": "2026-12-11" },
+    { "id": "acq_3", "source": "acquirer", "amount": 1990, "currency": "BRL", "date": "2026-12-04" },
+    { "id": "acq_4", "source": "acquirer", "amount": 1990, "currency": "BRL", "date": "2026-12-06" },
+    { "id": "acq_5", "source": "acquirer", "amount": 7500, "currency": "BRL", "date": "2026-12-11" },
+    { "id": "acq_6", "source": "acquirer", "amount": 3000, "currency": "BRL", "date": "2026-12-12" }
+  ]
+}

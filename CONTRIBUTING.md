@@ -39,6 +39,18 @@ CI runs these four commands on Node 22 and 24 for every push and pull request. R
 
 The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`imports` in `package.json`), so the built code runs without any bundler. `tsconfig.json` (`paths`) and `jest.config.js` (`moduleNameMapper`) point the same aliases to `src/`. A new module needs an entry in all three.
 
+## Determinism tests
+
+The same transactions must always give the same report, in any input order. Two kinds of tests guard this:
+
+- **Golden files** (`test/golden/<scenario>/`): `input.json` describes the rules, options and transactions; `report.json` is the expected report. To add a scenario, create its folder with an `input.json`. After an intended change in behavior, regenerate the reports and review the diff before committing:
+
+  ```bash
+  UPDATE_GOLDEN=1 npm test
+  ```
+
+- **Property tests** (`src/reconciler/properties.test.ts`, with [fast-check](https://fast-check.dev/)): random inputs check that shuffling does not change the report, that no transaction is lost or repeated, and that matched + unexplained equals the input total per currency.
+
 ## Branches (git-flow)
 
 | Branch           | Purpose                                                                     |
