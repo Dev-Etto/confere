@@ -49,6 +49,28 @@ const saoPaulo = national.add(
 );
 ```
 
+## Settlement terms (D+N)
+
+A payment that settles in D+30 and is not in the statement yet is not an error: it is pending. Give the `Reconciler` a settlement term, and the reference date of each run as `asOf`, the last day the external data covers:
+
+```ts
+import { calendars, defaultRules, Reconciler } from "confere";
+
+const reconciler = new Reconciler({
+  rules: defaultRules(),
+  settlement: { calendar: calendars.br(), days: 2 },
+});
+
+const report = reconciler.run(payments, statement, { asOf: "2026-12-04" });
+```
+
+An internal transaction with no match is then:
+
+- `pending_settlement` while its expected date, `days` business days after its own date, is after `asOf`;
+- `missing_external` once the expected date is on or before `asOf`.
+
+Both breaks carry `expectedSettlement`, and `explain()` shows it. confere never reads the clock, so the same run always gives the same report. The shortcut takes the same options: `confere(payments, statement, { settlement, asOf })`.
+
 ## Your own calendar
 
 `CustomCalendar` takes a weekend and three kinds of holiday:

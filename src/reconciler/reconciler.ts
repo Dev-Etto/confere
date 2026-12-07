@@ -7,7 +7,10 @@ import { assertValidTxns } from "#validation";
 import { missingBreaks } from "./classify.js";
 import type { ReconcilerEvents } from "./events.js";
 import { canonicalOrder } from "./order.js";
+import { REASONS } from "./reasons.js";
 import { RunProgress } from "./run-progress.js";
+import { assertAsOf, assertSettlement, SettlementTerm } from "./settlement.js";
+import type { RunOptions, SettlementOptions } from "./settlement.js";
 import { buildSummary } from "./summary.js";
 
 /**
@@ -19,6 +22,14 @@ export interface ReconcilerOptions {
 
   /** How duplicates are found within each source. See {@link DuplicateOptions}. */
   readonly duplicates?: DuplicateOptions;
+
+  /**
+   * Settlement term (D+N) of the internal transactions. With it, an
+   * internal transaction with no match that is still within its term is
+   * `pending_settlement` instead of `missing_external`. Each run then needs
+   * the reference date `asOf`. See {@link SettlementOptions}.
+   */
+  readonly settlement?: SettlementOptions;
 }
 
 function assertRules(rules: unknown): asserts rules is readonly Rule[] {
@@ -28,9 +39,7 @@ function assertRules(rules: unknown): asserts rules is readonly Rule[] {
     rules.every((rule) => rule instanceof Rule);
 
   if (!isValid) {
-    throw new TypeError(
-      'Reconciler: "rules" must be a non-empty array of Rule instances.',
-    );
+    throw new TypeError(REASONS.invalidRules);
   }
 }
 
@@ -44,7 +53,8 @@ function assertRules(rules: unknown): asserts rules is readonly Rule[] {
  * 3. set duplicates within each source aside as `duplicate` breaks (the
  *    earliest copy goes on to matching);
  * 4. run the rules in order, each one on what the previous left;
- * 5. classify what is left: `missing_external` on the left,
+ * 5. classify what is left: `missing_external` on the left (or
+ *    `pending_settlement` while within the settlement term), and
  *    `missing_internal` on the right;
  * 6. build the {@link Report}.
  *
@@ -70,6 +80,16 @@ function assertRules(rules: unknown): asserts rules is readonly Rule[] {
  *
  * @example
  * ```ts
+ * const reconciler = new Reconciler({
+ *   rules: defaultRules(),
+ *   settlement: { calendar: calendars.br(), days: 2 },
+ * });
+ *
+ * const report = reconciler.run(payments, statement, { asOf: "2026-12-07" });
+ * ```
+ *
+ * @example
+ * ```ts
  * reconciler.on(ReconcilerEvent.Progress, ({ completed, total }) => {
  *   console.log(`${completed}/${total}`);
  * });
@@ -78,18 +98,21 @@ function assertRules(rules: unknown): asserts rules is readonly Rule[] {
 export class Reconciler extends EventEmitter<ReconcilerEvents> {
   readonly #rules: readonly Rule[];
   readonly #duplicates: DuplicateOptions;
+  readonly #settlement: SettlementOptions | undefined;
 
   /** Throws a `TypeError` if `rules` is empty or `duplicates` is invalid. */
   constructor(options: ReconcilerOptions) {
     super();
 
-    const { rules, duplicates = {} } = options;
+    const { rules, duplicates = {}, settlement } = options;
     assertRules(rules);
+    assertSettlement(settlement);
 
     this.#rules = Object.freeze([...rules]);
     this.#duplicates = Object.freeze({
       fields: Object.freeze([...resolveDuplicateFields(duplicates)]),
     });
+    this.#settlement = settlement && Object.freeze({ calendar: settlement.calendar, days: settlement.days });
   }
 
   /** The rules, in the order they run. */
@@ -102,16 +125,26 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
     return this.#duplicates;
   }
 
+  /** The settlement term, when there is one. */
+  get settlement(): SettlementOptions | undefined {
+    return this.#settlement;
+  }
+
   /**
    * Reconciles `left` (internal) against `right` (external).
    *
+   * With a settlement term, pass the reference date `asOf` in `options`.
+   *
    * Throws a `ConfereError` if a transaction is invalid, or if a rule breaks
-   * its contract (`CONFERE_RULE_CONTRACT`).
+   * its contract (`CONFERE_RULE_CONTRACT`), and a `TypeError` if `asOf` is
+   * missing with a settlement term, or is not a date.
    */
   run<TLeft, TRight>(
     left: readonly Txn<TLeft>[],
     right: readonly Txn<TRight>[],
+    options: RunOptions = {},
   ): Report<TLeft, TRight> {
+    const term = this.#termOf(options.asOf);
     assertValidTxns(left);
     assertValidTxns(right);
 
@@ -126,7 +159,7 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
       progress.ruled(rule.name, result.matches, result.breaks),
     );
 
-    const missing = missingBreaks(ruled.left, ruled.right);
+    const missing = missingBreaks(ruled.left, ruled.right, term);
     progress.classified(missing);
 
     const breaks = [...duplicates, ...ruled.breaks, ...missing];
@@ -137,5 +170,16 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
       rejections: ruled.rejections,
       summary: buildSummary(ruled.matches, breaks),
     };
+  }
+
+  /** `asOf` is required with a settlement term and checked whenever it is given. */
+  #termOf(asOf: string | undefined): SettlementTerm | undefined {
+    const settlement = this.#settlement;
+    if (settlement === undefined && asOf === undefined) {
+      return undefined;
+    }
+
+    assertAsOf(asOf);
+    return settlement && new SettlementTerm(settlement, asOf);
   }
 }

@@ -3,6 +3,7 @@ import type { Report, Txn } from "#model";
 import { AmountDateRule, ReferenceRule } from "#rules";
 import type { Rule } from "#rules";
 import { Reconciler } from "./reconciler.js";
+import type { SettlementOptions } from "./settlement.js";
 
 /**
  * Options of {@link confere} and {@link defaultRules}.
@@ -16,6 +17,12 @@ export interface ConfereOptions {
 
   /** How duplicates are found within each source. See {@link DuplicateOptions}. */
   readonly duplicates?: DuplicateOptions;
+
+  /** Settlement term (D+N) of the left side. Requires `asOf`. See {@link SettlementOptions}. */
+  readonly settlement?: SettlementOptions;
+
+  /** Reference date of the reconciliation: the last day the right side covers. */
+  readonly asOf?: string;
 }
 
 /**
@@ -64,7 +71,8 @@ export function confere<TLeft, TRight>(
   right: readonly Txn<TRight>[],
   options: ConfereOptions = {},
 ): Report<TLeft, TRight> {
-  const reconciler = new Reconciler({ rules: defaultRules(options), duplicates: options.duplicates });
+  const { duplicates, settlement, asOf } = options;
+  const reconciler = new Reconciler({ rules: defaultRules(options), duplicates, settlement });
 
-  return reconciler.run(left, right);
+  return reconciler.run(left, right, { asOf });
 }

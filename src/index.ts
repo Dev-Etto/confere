@@ -37,6 +37,8 @@ export type {
   ReconcilerEvents,
   ReconcilerOptions,
   ReconcilerProgress,
+  RunOptions,
+  SettlementOptions,
 } from "./reconciler/index.js";
 export { explain, ExplanationStatus, Side } from "./explain/index.js";
 export type {

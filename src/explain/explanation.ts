@@ -79,6 +79,9 @@ export interface BreakExplanation<T = unknown> extends ExplanationBase<T> {
 
   /** Kind of break. */
   readonly breakType: BreakType;
+
+  /** When the transaction was expected on the external side, for runs with a settlement term. */
+  readonly expectedSettlement?: string;
 }
 
 /**
