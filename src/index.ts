@@ -35,6 +35,13 @@ export type {
   Explanation,
   MatchedExplanation,
 } from "./explain/index.js";
+export { fromRecords } from "./records/index.js";
+export type {
+  ColumnOf,
+  FieldSource,
+  FromRecordsOptions,
+  RecordMapping,
+} from "./records/index.js";
 export { DuplicateField } from "./dedupe/index.js";
 export type { DuplicateOptions } from "./dedupe/index.js";
 export { currencyDecimals, formatMoney, toMinor } from "./money/index.js";

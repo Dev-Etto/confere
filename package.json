@@ -19,6 +19,7 @@
     "#model": "./dist/model/index.js",
     "#money": "./dist/money/index.js",
     "#reconciler": "./dist/reconciler/index.js",
+    "#records": "./dist/records/index.js",
     "#rules": "./dist/rules/index.js",
     "#validation": "./dist/validation/index.js"
   },

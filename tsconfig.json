@@ -23,6 +23,7 @@
       "#model": ["./src/model/index.ts"],
       "#money": ["./src/money/index.ts"],
       "#reconciler": ["./src/reconciler/index.ts"],
+      "#records": ["./src/records/index.ts"],
       "#rules": ["./src/rules/index.ts"],
       "#validation": ["./src/validation/index.ts"],
       "confere": ["./src/index.ts"]
