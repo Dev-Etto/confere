@@ -16,8 +16,8 @@ export type {
   ReferenceRuleOptions,
   RuleResult,
 } from "./rules/index.js";
-export { Reconciler } from "./reconciler/index.js";
-export type { ReconcilerOptions } from "./reconciler/index.js";
+export { confere, defaultRules, Reconciler } from "./reconciler/index.js";
+export type { ConfereOptions, ReconcilerOptions } from "./reconciler/index.js";
 export { explain, ExplanationStatus, Side } from "./explain/index.js";
 export type {
   BreakExplanation,
