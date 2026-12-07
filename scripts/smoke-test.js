@@ -1,0 +1,102 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const TSC = join(ROOT, "node_modules", "typescript", "bin", "tsc");
+const TYPE_ROOTS = join(ROOT, "node_modules", "@types");
+
+const usage = (load) => `
+${load}
+
+const left = [{ id: "pay_1", source: "ledger", amount: toMinor("R$ 100,00"), currency: "BRL", date: "2026-12-01", reference: "E1" }];
+const right = [{ id: "stmt_1", source: "bank", amount: 10000, currency: "BRL", date: "2026-12-01", reference: " e1 " }];
+const report = confere(left, right, { normalizeReferences: true });
+
+assert.equal(report.summary.matches, 1);
+assert.equal(explain(report, "pay_1")?.status, "matched");
+assert.equal(new Reconciler(presets.pix()).rules.length, 2);
+`;
+
+const PROJECTS = [
+  {
+    name: "esm",
+    type: "module",
+    build: "dist/esm/",
+    code: `${usage(`import assert from "node:assert/strict";
+import { confere, explain, Reconciler } from "confere";
+import { presets, toMinor } from "confere/br";`)}
+assert.ok(import.meta.resolve("confere").includes(BUILD));
+assert.ok(import.meta.resolve("confere/br").includes(BUILD));
+`,
+  },
+  {
+    name: "cjs",
+    type: "commonjs",
+    build: "dist/cjs/",
+    code: `${usage(`const assert = require("node:assert/strict");
+const { confere, explain, Reconciler } = require("confere");
+const { presets, toMinor } = require("confere/br");`)}
+assert.ok(require.resolve("confere").includes(BUILD));
+assert.ok(require.resolve("confere/br").includes(BUILD));
+`,
+  },
+];
+
+const TYPED_USAGE = `import { confere, explain, type Report } from "confere";
+import { presets, toMinor } from "confere/br";
+
+const report: Report = confere([], [], { toleranceDays: 1 });
+const amount: number = toMinor("R$ 1,00");
+const text: string | undefined = explain(report, "pay_1")?.text;
+const days: number | undefined = presets.boleto().settlement?.days;
+
+export { amount, days, text };
+`;
+
+const TSCONFIG = {
+  compilerOptions: {
+    module: "NodeNext",
+    moduleResolution: "NodeNext",
+    strict: true,
+    noEmit: true,
+    skipLibCheck: false,
+    typeRoots: [TYPE_ROOTS],
+    types: ["node"],
+  },
+  files: ["typed.ts"],
+};
+
+const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: "utf8", stdio: "pipe" });
+const writeJson = (path, value) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+
+function check(project, tarball, workspace) {
+  const dir = join(workspace, project.name);
+  mkdirSync(dir);
+  writeJson(join(dir, "package.json"), { name: `smoke-${project.name}`, private: true, type: project.type });
+  run("npm", ["install", "--no-audit", "--no-fund", "--ignore-scripts", tarball], dir);
+
+  writeFileSync(join(dir, "index.js"), project.code.replace(/BUILD/g, JSON.stringify(project.build)));
+  run(process.execPath, ["index.js"], dir);
+
+  writeFileSync(join(dir, "typed.ts"), TYPED_USAGE);
+  writeJson(join(dir, "tsconfig.json"), TSCONFIG);
+  run(process.execPath, [TSC, "-p", "tsconfig.json"], dir);
+
+  console.log(`✓ ${project.name}: runs from ${project.build} and type-checks`);
+}
+
+const workspace = mkdtempSync(join(tmpdir(), "confere-smoke-"));
+
+try {
+  const [packed] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", workspace], ROOT));
+  const tarball = join(workspace, packed.filename);
+
+  for (const project of PROJECTS) {
+    check(project, tarball, workspace);
+  }
+} finally {
+  rmSync(workspace, { recursive: true, force: true });
+}
