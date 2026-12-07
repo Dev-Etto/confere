@@ -22,14 +22,17 @@ confere works in minor units: R$ 10,50 must be 1050.
 Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float_amount
 ```
 
-| Code                                                    | Summary                                     |
-| ------------------------------------------------------- | ------------------------------------------- |
-| [`CONFERE_FLOAT_AMOUNT`](#confere_float_amount)         | An amount is not an integer                 |
-| [`CONFERE_UNSAFE_AMOUNT`](#confere_unsafe_amount)       | An amount is outside the safe integer range |
-| [`CONFERE_INVALID_CURRENCY`](#confere_invalid_currency) | A currency is not a valid ISO 4217 code     |
-| [`CONFERE_INVALID_DATE`](#confere_invalid_date)         | A date is not a valid `YYYY-MM-DD` date     |
-| [`CONFERE_DUPLICATE_ID`](#confere_duplicate_id)         | Two transactions in a source share an `id`  |
-| [`CONFERE_RULE_CONTRACT`](#confere_rule_contract)       | A rule did not place every transaction once |
+| Code                                                            | Summary                                           |
+| --------------------------------------------------------------- | ------------------------------------------------- |
+| [`CONFERE_FLOAT_AMOUNT`](#confere_float_amount)                 | An amount is not an integer                       |
+| [`CONFERE_UNSAFE_AMOUNT`](#confere_unsafe_amount)               | An amount is outside the safe integer range       |
+| [`CONFERE_INVALID_CURRENCY`](#confere_invalid_currency)         | A currency is not a valid ISO 4217 code           |
+| [`CONFERE_INVALID_DATE`](#confere_invalid_date)                 | A date is not a valid `YYYY-MM-DD` date           |
+| [`CONFERE_DUPLICATE_ID`](#confere_duplicate_id)                 | Two transactions in a source share an `id`        |
+| [`CONFERE_RULE_CONTRACT`](#confere_rule_contract)               | A rule did not place every transaction once       |
+| [`CONFERE_TOO_MANY_DECIMALS`](#confere_too_many_decimals)       | A value has more decimals than its currency       |
+| [`CONFERE_INVALID_MONEY_TEXT`](#confere_invalid_money_text)     | A money text cannot be read as an amount          |
+| [`CONFERE_AMBIGUOUS_MONEY_TEXT`](#confere_ambiguous_money_text) | A money text can be read two ways without locale |
 
 ## CONFERE_FLOAT_AMOUNT
 
@@ -128,3 +131,62 @@ class LossyRule extends Rule {
 ```
 
 **Fix:** make the rule return every transaction it did not consume in `left` or `right`, and put each consumed one in a single match or break. A good pattern is to track consumed transactions in a `Set` and filter the input with it, keeping the input order.
+
+## CONFERE_TOO_MANY_DECIMALS
+
+**Cause:** `toMinor` received a value with more decimal places than the currency has in ISO 4217 (2 for BRL and USD, 0 for JPY, 3 for BHD). Rounding it would silently change the amount, so confere refuses. Float arithmetic is the usual source: `0.1 + 0.2` is `0.30000000000000004`.
+
+**Example:**
+
+```ts
+toMinor(0.1 + 0.2, "BRL");
+toMinor("10.555", "BRL");
+toMinor("1.5", "JPY");
+```
+
+**Fix:** convert each value before doing arithmetic, and add the minor units, which are exact integers:
+
+```ts
+toMinor(0.1, "BRL") + toMinor(0.2, "BRL"); // 30
+```
+
+If the source really has extra precision (e.g. a unit price), round it explicitly, with the rule your business uses, before calling `toMinor`. Trailing zeros are fine: `toMinor("100.00", "JPY")` is `100`.
+
+## CONFERE_INVALID_MONEY_TEXT
+
+**Cause:** `toMinor` received a text it cannot read as an amount, or a value that is neither a number nor a text. confere drops currency symbols, letters and spaces, and then expects digits with an optional sign (`-` before or after) and well-formed separators. A text that does not fit is rejected instead of guessed.
+
+**Example:**
+
+```ts
+toMinor("R$ abc", "BRL");
+toMinor("1,2,3", "BRL"); // thousands groups must have three digits
+toMinor("--10", "BRL");
+toMinor("12.5", "BRL", { locale: "pt-BR" }); // "." groups thousands in pt-BR
+```
+
+**Fix:** pass the amount as written by the source, with `{ locale }` when it follows a locale's format:
+
+```ts
+toMinor("R$ 1.234,56", "BRL", { locale: "pt-BR" }); // 123456
+toMinor("-1,234.56", "USD"); // -123456
+```
+
+## CONFERE_AMBIGUOUS_MONEY_TEXT
+
+**Cause:** `toMinor` received a text with a single `.` or `,` followed by exactly three digits, and no `locale`. `"1.234"` is 1234 in pt-BR but 1.234 in en-US, and confere does not guess.
+
+**Example:**
+
+```ts
+toMinor("1.234", "BRL");
+toMinor("1,234", "USD");
+```
+
+**Fix:** pass the locale the text is written in:
+
+```ts
+toMinor("1.234", "BRL", { locale: "pt-BR" }); // 123400
+toMinor("1,234", "USD", { locale: "en-US" }); // 123400
+toMinor("1.234", "BHD", { locale: "en-US" }); // 1234
+```

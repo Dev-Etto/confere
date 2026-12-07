@@ -20,6 +20,8 @@ export { Reconciler } from "./reconciler/index.js";
 export type { ReconcilerOptions } from "./reconciler/index.js";
 export { DuplicateField } from "./dedupe/index.js";
 export type { DuplicateOptions } from "./dedupe/index.js";
+export { currencyDecimals, formatMoney, toMinor } from "./money/index.js";
+export type { ToMinorOptions } from "./money/index.js";
 export { BreakType } from "./model/index.js";
 export type {
   AmountsByCurrency,
