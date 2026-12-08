@@ -28,7 +28,8 @@
       "#rules": ["./src/rules/index.ts"],
       "#validation": ["./src/validation/index.ts"],
       "confere": ["./src/index.ts"],
-      "confere/br": ["./src/br/index.ts"]
+      "confere/br": ["./src/br/index.ts"],
+      "confere/csv": ["./src/csv/index.ts"]
     }
   },
   "include": ["src/**/*.ts"],

@@ -33,6 +33,7 @@ Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float
 | [`CONFERE_TOO_MANY_DECIMALS`](#confere_too_many_decimals)       | A value has more decimals than its currency       |
 | [`CONFERE_INVALID_MONEY_TEXT`](#confere_invalid_money_text)     | A money text cannot be read as an amount          |
 | [`CONFERE_AMBIGUOUS_MONEY_TEXT`](#confere_ambiguous_money_text) | A money text can be read two ways without locale |
+| [`CONFERE_INVALID_CSV`](#confere_invalid_csv)                   | A CSV cannot be read                              |
 
 ## CONFERE_FLOAT_AMOUNT
 
@@ -189,4 +190,27 @@ toMinor("1,234", "USD");
 toMinor("1.234", "BRL", { locale: "pt-BR" }); // 123400
 toMinor("1,234", "USD", { locale: "en-US" }); // 123400
 toMinor("1.234", "BHD", { locale: "en-US" }); // 1234
+```
+
+## CONFERE_INVALID_CSV
+
+**Cause:** `parseCsv` or `fromCsv` (from `confere/csv`) could not read the file. The message says the line:
+
+- a line has a different number of fields than the header, usually because of the wrong delimiter or an unquoted value that contains it;
+- a quoted field is never closed, or has text after its closing quote;
+- a column name appears twice in the header;
+- the bytes are not valid UTF-8 (the file is in another encoding);
+- the mapping of `fromCsv` threw an error that is not a `ConfereError` (it is kept as the `cause`).
+
+**Example:**
+
+```ts
+parseCsv("data;valor\n01/12/2026;10,00;extra\n");
+// line 2 has 3 fields, but the header has 2.
+```
+
+**Fix:** check the line in the file. Pass the `delimiter` when the detection picks the wrong one, quote values that contain the delimiter (`"Pix; Ana"`), and write a quote inside a quoted field twice (`"say ""hi"""`). Files exported by Excel or by Brazilian banks are often Latin-1:
+
+```ts
+parseCsv(readFileSync("extrato.csv"), { encoding: "latin1", delimiter: ";" });
 ```
