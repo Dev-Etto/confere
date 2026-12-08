@@ -95,6 +95,20 @@ const reconciler = new Reconciler({ rules: [new ReferenceRule(), repasses] });
 
 Veja [docs/payouts.md](docs/payouts.md) (em inglês) para IDs de repasse, o limite de tamanho do grupo e como o `explain()` mostra cada soma.
 
+## Receitas
+
+Guias passo a passo para conciliações comuns, cada um com um exemplo em [`examples/`](examples) que roda no CI (textos em inglês):
+
+| Receita                                                        | Exemplo                                        |
+| -------------------------------------------------------------- | ---------------------------------------------- |
+| [Pix × extrato OFX](docs/recipes/pix-ofx.md)                   | [`examples/pix-ofx`](examples/pix-ofx)         |
+| [PSP com taxas](docs/recipes/psp-fees.md)                      | [`examples/psp-fees`](examples/psp-fees)       |
+| [Repasse em lote (N:1)](docs/recipes/payouts.md)               | [`examples/payouts`](examples/payouts)         |
+| [Boleto com retorno CNAB](docs/recipes/boleto-cnab.md)         | [`examples/boleto-cnab`](examples/boleto-cnab) |
+| [Escrevendo sua própria regra](docs/recipes/custom-rule.md)    | [`examples/custom-rule`](examples/custom-rule) |
+
+Rode todos com `npm run examples`. Para testar a confere no navegador, abra o [playground no StackBlitz](https://stackblitz.com/github/Dev-Etto/confere/tree/main/examples/playground) (ele instala a confere do npm, então funciona depois que a primeira versão for publicada). Veja [docs/recipes](docs/recipes/README.md).
+
 ## Princípios
 
 São garantias, não opções:
