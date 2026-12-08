@@ -24,13 +24,14 @@ npm ci
 | -------------------- | ------------------------------------------------------------------- |
 | `npm run lint`       | Runs ESLint and checks that every public export is documented       |
 | `npm run docs`       | Builds the API documentation site with TypeDoc into `site/`         |
-| `npm run typecheck`  | Type-checks the code with `tsc --noEmit`                            |
+| `npm run typecheck`  | Type-checks the code and the examples with `tsc`                    |
 | `npm test`           | Runs the Jest test suite with coverage                              |
 | `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
 | `npm run test:smoke` | Packs the library and imports it from an ESM and a CommonJS project |
 | `npm run api:check`  | Fails if the public API differs from the reports in `api/`          |
 | `npm run api:update` | Builds and rewrites the API reports in `api/`                       |
 | `npm run bench`      | Builds and times the pipeline with 10k, 100k and 1M transactions    |
+| `npm run examples`   | Builds the library and runs every example in `examples/`            |
 
 CI runs these commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR (`test:smoke` needs `build` first).
 
@@ -62,6 +63,14 @@ The library is published as ESM (`dist/esm`) and CommonJS (`dist/cjs`), each wit
 A new entry point (e.g. `confere/testing`) needs an `exports` entry with both `import` and `require`, a `paths` entry in `tsconfig.json`, a `moduleNameMapper` entry in `jest.config.js`, and a line in `scripts/smoke-test.js`.
 
 The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`imports` in `package.json`), so the built code runs without any bundler. `tsconfig.json` (`paths`) and `jest.config.js` (`moduleNameMapper`) point the same aliases to `src/`. A new module needs an entry in all three.
+
+## Examples
+
+Each [recipe](docs/recipes/README.md) has a folder in `examples/` with an `index.ts`, its input files and assertions on the result (`node:assert`), so a change that breaks a recipe fails CI. The examples import the package by name (`confere`, `confere/br`...), which Node resolves to the build through the package's own `exports`, and run with Node's type stripping: no `enum`, no parameter properties, and `import type` for types. `examples/tsconfig.json` type-checks them against `src/`.
+
+A new recipe needs a folder with an `index.ts`, a page in `docs/recipes/` and a line in the recipe tables of `docs/recipes/README.md` and both READMEs. `npm run examples` finds the folder by itself.
+
+`examples/playground` is the StackBlitz project: plain JavaScript that installs `confere` from npm. `npm run examples` links it to the local build instead.
 
 ## Determinism tests
 

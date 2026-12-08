@@ -99,6 +99,20 @@ Veja [docs/payouts.md](docs/payouts.md) (em inglês) para IDs de repasse, o limi
 
 100 mil transações de cada lado conciliam em cerca de 0,3 s, e 1 milhão em cerca de 4 s (Node.js 22, Apple M5), com as regras padrão. Rode `npm run bench` para medir na sua máquina; veja [docs/benchmark.md](docs/benchmark.md) para os dados, cada etapa e a máquina.
 
+## Receitas
+
+Guias passo a passo para conciliações comuns, cada um com um exemplo em `examples/` que roda no CI (textos em inglês):
+
+| Receita                                                        | Exemplo                                        |
+| -------------------------------------------------------------- | ---------------------------------------------- |
+| [Pix × extrato OFX](docs/recipes/pix-ofx.md)                   | [`examples/pix-ofx`](examples/pix-ofx/index.ts)         |
+| [PSP com taxas](docs/recipes/psp-fees.md)                      | [`examples/psp-fees`](examples/psp-fees/index.ts)       |
+| [Repasse em lote (N:1)](docs/recipes/payouts.md)               | [`examples/payouts`](examples/payouts/index.ts)         |
+| [Boleto com retorno CNAB](docs/recipes/boleto-cnab.md)         | [`examples/boleto-cnab`](examples/boleto-cnab/index.ts) |
+| [Escrevendo sua própria regra](docs/recipes/custom-rule.md)    | [`examples/custom-rule`](examples/custom-rule/index.ts) |
+
+Rode todos com `npm run examples`. Para testar a confere no navegador, abra o [playground no StackBlitz](https://stackblitz.com/github/Dev-Etto/confere/tree/main/examples/playground) (ele instala a confere do npm, então funciona depois que a primeira versão for publicada). Veja [docs/recipes](docs/recipes/README.md).
+
 ## Princípios
 
 São garantias, não opções:

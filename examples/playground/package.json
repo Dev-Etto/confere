@@ -1,0 +1,12 @@
+{
+  "name": "confere-playground",
+  "private": true,
+  "type": "module",
+  "description": "Try confere in the browser: edit index.js and run npm start.",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "confere": "latest"
+  }
+}
