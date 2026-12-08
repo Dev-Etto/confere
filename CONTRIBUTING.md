@@ -35,6 +35,50 @@ npm ci
 
 CI runs these commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR (`test:smoke` needs `build` first).
 
+## Architecture
+
+A reconciliation is a pipeline, run by `Reconciler.run` (`src/reconciler/`):
+
+```
+validate → canonical order → dedupe → rules, in order → classify → summary
+```
+
+1. **Validate** (`src/validation`): every transaction has an integer amount in minor units, an ISO 4217 currency, a real `YYYY-MM-DD` date, and an id unique within its source. Errors are `ConfereError`s with stable codes.
+2. **Canonical order** (`src/reconciler/order.ts`): each side is sorted by date, source and id, so the report never depends on the input order.
+3. **Dedupe** (`src/dedupe`): copies within a source become `duplicate` breaks; the first occurrence goes on.
+4. **Rules** (`src/rules`): each rule receives what the previous ones left, places some transactions in matches or breaks, records rejections (why a candidate was discarded, for `explain()`), and passes the rest on.
+5. **Classify**: what no rule placed becomes `missing_external`, `missing_internal` or, within a settlement term, `pending_settlement`.
+6. **Summary**: counts and unexplained amounts per currency.
+
+The `Report` is a plain, JSON-safe object. `explain()` (`src/explain`) and the outputs (`src/output`) only read it. Entry points other than the core (`confere/br`, `confere/csv`, `confere/ofx`, `confere/cli`, `confere/testing`) build on the core and never the other way around. Regional presets are described in [docs/regional-preset.md](docs/regional-preset.md).
+
+## Writing a rule
+
+A rule extends `Rule` (`src/rules/rule.ts`): a `name` and `match(left, right)`, which returns `{ matches, breaks, rejections, left, right }`. Look at `ReferenceRule` (by key), `AmountDateRule` (by key within a date window, through the shared engine in `src/rules/window/`) and `PayoutRule` (N:1) before writing a new one.
+
+- **Contract:** every transaction a rule receives ends up in exactly one of `matches`, `breaks`, `left` or `right`. The `Reconciler` checks it after every rule and throws `CONFERE_RULE_CONTRACT` otherwise. Use the helpers in `src/rules/outcome.ts` (`createOutcome`, `consume`, `toRuleResult`), which pass on what was not consumed, in input order.
+- **Never guess:** when more than one candidate fits, report an `ambiguous` break with all of them.
+- **Deterministic and linear:** index one side in a `Map` and look up the other; no loop inside a loop. Every rule has a performance test with 100 thousand transactions.
+- **Explainable:** every match has a `reason`, and every transaction a rule considered but did not place gets a rejection, with the closest `candidate` when there is a near miss.
+- **Validated options:** the constructor throws a `TypeError` with a message from the rule's `reasons.ts` for an invalid option, and options are read-only getters.
+- Rule names are part of the audit trail and are never translated.
+
+## Tests
+
+- Tests sit next to the code (`*.test.ts`) and use only the public API: `confere`, `confere/br`... and the builders and matchers of `confere/testing`.
+- Coverage is kept at 100% of statements, functions and lines, and as close to 100% of branches as the code allows. A branch that no input can reach is a sign the code can be simpler.
+- Behavior that must hold for any input goes into the property tests (`src/reconciler/properties.test.ts`); whole scenarios go into golden files (below).
+- Errors are tested by code (`error.code`), and the messages of every language by `src/i18n/i18n.test.ts`.
+- Performance tests set a time budget (`TIME_BUDGET_MS`) generous enough for a slow CI machine.
+
+## Code style
+
+- Zero runtime dependencies.
+- Early returns; no `if` inside an `if` and no loop inside a loop: extract a function instead.
+- No magic numbers or strings: named constants, and named groups in regular expressions.
+- No `//` comments. Public exports have full TSDoc; internal code has a one-line comment only when the reason is not obvious.
+- Messages in catalogs (see below), never inline.
+
 ## Imports
 
 `src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `errors`, `explain`, `i18n`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `testing`, `validation`), each with an `index.ts` barrel.
@@ -142,6 +186,10 @@ test: add golden files for the Reconciler
 - Add or update tests for any behavior change.
 - Add a changeset (`npm run changeset`) when the change reaches users. See [RELEASING.md](RELEASING.md).
 - CI must be green before merging.
+
+## Where to start
+
+Issues labeled [`good first issue`](https://github.com/Dev-Etto/confere/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small and self-contained, with pointers to the code to read. A new bank layout for CNAB, a holiday calendar or a translation are good first contributions too: see [docs/cnab.md](docs/cnab.md#how-to-add-a-bank), [docs/regional-preset.md](docs/regional-preset.md) and [docs/locales.md](docs/locales.md#adding-a-language).
 
 ## Reporting bugs and suggesting features
 
