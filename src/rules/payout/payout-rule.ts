@@ -57,6 +57,7 @@ import type { FeeOf } from "./totals.js";
  * ```
  */
 export class PayoutRule extends Rule {
+  /** `"payout"`, recorded in matches, breaks and rejections. */
   readonly name = "payout";
 
   readonly #options: ResolvedPayoutOptions;

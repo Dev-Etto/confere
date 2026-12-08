@@ -162,3 +162,6 @@ vite.config.ts.timestamp-*
 
 # API documentation site (npm run docs)
 site/
+
+# API Extractor work files
+temp/

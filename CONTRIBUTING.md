@@ -28,6 +28,8 @@ npm ci
 | `npm test`           | Runs the Jest test suite with coverage                              |
 | `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
 | `npm run test:smoke` | Packs the library and imports it from an ESM and a CommonJS project |
+| `npm run api:check`  | Fails if the public API differs from the reports in `api/`          |
+| `npm run api:update` | Builds and rewrites the API reports in `api/`                       |
 | `npm run bench`      | Builds and times the pipeline with 10k, 100k and 1M transactions    |
 
 CI runs these commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR (`test:smoke` needs `build` first).
@@ -44,6 +46,10 @@ CI runs these commands on Node 22 and 24 for every push and pull request. Run th
 ### Documentation
 
 Every public export has TSDoc: a description, `@param`, `@returns`, `@throws` when it throws, and an `@example` for functions and methods. `npm run lint` runs TypeDoc's validation, which fails on an undocumented export or a broken `{@link}`. Internal code keeps a one-line comment only when the reason is not obvious. The site is published to GitHub Pages on every release, with the guides in `docs/` as pages.
+
+### Public API
+
+`api/*.api.md` are [API Extractor](https://api-extractor.com/) reports: the public signatures of each entry point (`confere`, `confere/br`, `confere/csv`, `confere/ofx`, `confere/cli`, `confere/testing`). CI runs `npm run api:check`, which fails when the built types differ from the reports. When a change to the API is intended, run `npm run api:update` and commit the reports: the diff in the pull request shows exactly what changed for users. From v1.0, a breaking change in these reports needs a major version.
 
 ### Messages
 

@@ -56,6 +56,7 @@ function groupKey(currency: string, reference: string): string {
  * ```
  */
 export class ReferenceRule extends Rule {
+  /** `"reference"`, recorded in matches, breaks and rejections. */
   readonly name: string = "reference";
 
   readonly #normalize: NormalizeOption;

@@ -92,6 +92,7 @@ function assertOptions(fixed: number, rounding: unknown, sameReference: unknown)
  * ```
  */
 export class FeeRule extends Rule {
+  /** `"fee"`, recorded in matches, breaks and rejections. */
   readonly name = "fee";
 
   readonly #percent: number;
