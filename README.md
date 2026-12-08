@@ -78,6 +78,23 @@ Every result falls into one of three groups:
    const report = reconciler.run(payments, bankStatement);
    ```
 
+## Payouts in batches (N:1)
+
+A PSP deposits one credit for many sales, minus its fees. `PayoutRule` matches that credit with the sales it pays, grouped by payout id or by settlement date (D+N), and never searches for combinations that happen to add up: if more than one grouping closes the sum, it is an `ambiguous` break.
+
+```ts
+import { calendars, PayoutRule, Reconciler, ReferenceRule } from "confere";
+
+const payouts = new PayoutRule({
+  settlement: { calendar: calendars.br(), days: 1 },
+  fee: { percent: 3.99 },
+});
+
+const reconciler = new Reconciler({ rules: [new ReferenceRule(), payouts] });
+```
+
+See [docs/payouts.md](docs/payouts.md) for payout ids, the group size limit and how `explain()` shows each sum.
+
 ## Principles
 
 These are guarantees, not options:

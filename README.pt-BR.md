@@ -78,6 +78,23 @@ Todo resultado cai em um de três grupos:
    const report = reconciler.run(pagamentos, extrato);
    ```
 
+## Repasses em lote (N:1)
+
+O PSP deposita um crédito para várias vendas, já descontadas as taxas. A `PayoutRule` casa esse crédito com as vendas que ele paga, agrupadas pelo ID do repasse ou pela data de liquidação (D+N), e nunca procura combinações que por acaso fecham a soma: se mais de um agrupamento fecha, é uma divergência `ambiguous`.
+
+```ts
+import { calendars, PayoutRule, Reconciler, ReferenceRule } from "confere";
+
+const repasses = new PayoutRule({
+  settlement: { calendar: calendars.br(), days: 1 },
+  fee: { percent: 3.99 },
+});
+
+const reconciler = new Reconciler({ rules: [new ReferenceRule(), repasses] });
+```
+
+Veja [docs/payouts.md](docs/payouts.md) (em inglês) para IDs de repasse, o limite de tamanho do grupo e como o `explain()` mostra cada soma.
+
 ## Princípios
 
 São garantias, não opções:
