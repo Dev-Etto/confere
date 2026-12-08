@@ -1,33 +1,35 @@
 <h1 align="center">confere</h1>
 
 <p align="center">
-  <a href="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml"><img src="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI"></a>
+  <a href="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml"><img src="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/confere"><img src="https://img.shields.io/npm/v/confere.svg" alt="npm"></a>
+  <a href="https://github.com/Dev-Etto/confere/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/coverage-100%25%20lines-brightgreen.svg" alt="Coverage"></a>
+  <a href="https://www.npmjs.com/package/confere"><img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="Zero dependencies"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/confere.svg" alt="License: MIT"></a>
 </p>
 
 <p align="center">
   <strong>Motor de conciliação financeira determinístico e explicável para Node.js.</strong><br/>
-  O seu dinheiro bate? <code>confere</code>.
+  O dinheiro bateu? <code>confere</code>.
 </p>
 
 <p align="center">
-  <a href="./README.md">Read in English</a>
+  <a href="./README.md">Read in English</a> ·
+  <a href="https://dev-etto.github.io/confere/">Documentação da API</a> ·
+  <a href="docs/recipes/README.md">Receitas</a>
 </p>
-
-> 🚧 **Em construção.** A confere está sendo desenvolvida em público e **ainda não foi publicada no npm**.
-> A API abaixo é o desenho planejado e pode mudar antes da v1.0. Acompanhe o [roadmap](#roadmap) e as [issues](https://github.com/Dev-Etto/confere/issues).
 
 ---
 
-## O problema
+Seu sistema diz que você recebeu **R$ 480.000** este mês. O banco depositou **R$ 472.318**. Onde está a diferença? Taxas, um pagamento duplicado, um estorno, um repasse que cai em D+30 ou dinheiro que nunca chegou?
 
-O seu sistema diz que recebeu **R$ 480.000** no mês. O banco depositou **R$ 472.318**.
-Onde está a diferença? Taxas, um Pix duplicado, um estorno, um repasse que liquida em D+30 ou um dinheiro que nunca entrou?
+A confere compara **o que o seu sistema registrou** com **o que de fato aconteceu com o dinheiro** (extratos bancários, relatórios de PSP), concilia cada transação e **explica cada diferença**. Zero dependências em runtime, ESM e CommonJS, totalmente tipada.
 
-Toda fintech, marketplace e SaaS que cobra clientes precisa responder essa pergunta. A maioria dos times responde com planilha ou com um script interno frágil. Go, .NET, PHP e Elixir têm libs de conciliação; **Node.js e TypeScript não têm uma de referência**. A confere quer ser essa lib.
+## Começo rápido
 
-## O que a confere faz
-
-A confere compara **o que o seu sistema registrou** com **o que de fato aconteceu com o dinheiro** (extratos bancários, relatórios de PSP), casa cada transação e **explica cada diferença**.
+```bash
+npm install confere
+```
 
 ```ts
 import { confere, explain } from "confere";
@@ -42,123 +44,116 @@ const extrato = [
   { id: "stmt_88", source: "bank", amount: 10000, currency: "BRL", date: "2026-12-06" },
 ];
 
-const report = confere(pagamentos, extrato, { toleranceDays: 2 });
+const report = confere(pagamentos, extrato, { toleranceDays: 2, locale: "pt-BR" });
 
 report.summary.matches; // 1
 report.summary.unexplained; // { BRL: 20000 }
 
-explain(report, "pay_123")?.text;
-// ✗ pay_123 (ledger · R$100.00 · 2026-12-03) did not match
-//   • reference: reference "E123" not found on the other side
-//   • amount-date: near miss with stmt_88 (bank): same amount and currency on 2026-12-06, but 1 day(s) outside the ±2 day window
-//   → missing_external: no rule found this transaction on the external (right) side
+explain(report, "pay_123", { locale: "pt-BR" })?.text;
+// ✗ pay_123 (ledger · R$ 100,00 · 2026-12-03) não conciliou
+//   • reference: a referência "E123" não foi encontrada do outro lado
+//   • amount-date: quase conciliou com stmt_88 (bank): mesmo valor e moeda em 2026-12-06, mas 1 dia(s) fora da janela de ±2 dias
+//   → missing_external: nenhuma regra encontrou esta transação no lado externo (direita)
 ```
 
 Todo resultado cai em um de três grupos:
 
-| Resultado                   | Exemplo                                                                                |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| ✅ **Casou**                | Um Pix de R$ 100 com o mesmo txid dos dois lados                                       |
-| 🟡 **Casou com explicação** | R$ 100 vendidos, R$ 96,01 recebidos: a diferença é a taxa do PSP                       |
-| 🔴 **Divergência**          | Pago no sistema e ausente no extrato, duplicado, ou com valor diferente sem explicação |
+| Resultado                          | Exemplo                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ✅ **Conciliado**                  | Um pagamento de R$ 100 com a mesma referência nos dois lados                                      |
+| 🟡 **Conciliado com explicação**   | R$ 100 vendidos, R$ 96,01 recebidos: a diferença é a taxa do PSP                                  |
+| 🔴 **Divergência**                 | Pago no seu sistema mas ausente do extrato, duplicado, ou com valor diferente sem explicação      |
+
+<p align="center"><img src="docs/assets/explain-pt-br.svg" alt="explain() mostrando por que um pagamento conciliou e por que outro não" width="820"></p>
+
+## Sem escrever código
+
+```bash
+npx confere pagamentos.csv extrato.ofx --preset pix --format md
+```
+
+<p align="center"><img src="docs/assets/cli-pt-br.svg" alt="A linha de comando da confere conciliando dois arquivos CSV" width="820"></p>
+
+O comando lê arquivos CSV, OFX e JSON, imprime tabela, CSV, Markdown ou JSON, e sai com código `1` quando há divergências, para um job de CI falhar. `npx confere init` cria um `confere.config.ts` comentado. Veja [docs/cli.md](docs/cli.md).
 
 ## Três jeitos de usar
 
-1. **Atalho**: `confere(left, right, options?)` roda as regras padrão: primeiro por referência, depois por valor e data (`toleranceDays`, padrão `0`). Uma linha, sem configuração.
-2. **Presets**: regras prontas para uma região ou um provedor, como `confere/br` para Pix e boleto (previsto para a v0.2).
-3. **`Reconciler` com regras próprias**: escolha as regras e a ordem, partindo das padrão se quiser:
+1. **Atalho**: `confere(left, right, options?)` roda as regras padrão: primeiro por referência, depois por valor e data (`toleranceDays`, padrão `0`).
+2. **Presets**: configurações prontas para uma região ou um meio de pagamento, como `presets.pix()` e `presets.boleto()` do `confere/br`, com as regras, o prazo de liquidação e o calendário de dias úteis:
 
    ```ts
-   import { defaultRules, Reconciler } from "confere";
+   import { Reconciler } from "confere";
+   import { presets } from "confere/br";
 
-   const reconciler = new Reconciler({
-     rules: [...defaultRules({ toleranceDays: 2 }), new MinhaRegra()],
-   });
-
-   const report = reconciler.run(pagamentos, extrato);
+   const report = new Reconciler(presets.pix({ fee: { percent: 0.99 } })).run(pagamentos, extrato, { asOf: "2026-12-07" });
    ```
 
-## Repasses em lote (N:1)
+3. **`Reconciler` com suas regras**: escolha as regras e a ordem, partindo das padrão se quiser:
 
-O PSP deposita um crédito para várias vendas, já descontadas as taxas. A `PayoutRule` casa esse crédito com as vendas que ele paga, agrupadas pelo ID do repasse ou pela data de liquidação (D+N), e nunca procura combinações que por acaso fecham a soma: se mais de um agrupamento fecha, é uma divergência `ambiguous`.
+   ```ts
+   import { defaultRules, FeeRule, Reconciler } from "confere";
 
-```ts
-import { calendars, PayoutRule, Reconciler, ReferenceRule } from "confere";
+   const reconciler = new Reconciler({
+     rules: [...defaultRules({ toleranceDays: 2 }), new FeeRule({ percent: 3.99, fixed: 39 })],
+   });
+   ```
 
-const repasses = new PayoutRule({
-  settlement: { calendar: calendars.br(), days: 1 },
-  fee: { percent: 3.99 },
-});
+## Funcionalidades
 
-const reconciler = new Reconciler({ rules: [new ReferenceRule(), repasses] });
-```
-
-Veja [docs/payouts.md](docs/payouts.md) (em inglês) para IDs de repasse, o limite de tamanho do grupo e como o `explain()` mostra cada soma.
-
-## Desempenho
-
-100 mil transações de cada lado conciliam em cerca de 0,3 s, e 1 milhão em cerca de 4 s (Node.js 22, Apple M5), com as regras padrão. Rode `npm run bench` para medir na sua máquina; veja [docs/benchmark.md](docs/benchmark.md) para os dados, cada etapa e a máquina.
-
-## Receitas
-
-Guias passo a passo para conciliações comuns, cada um com um exemplo em `examples/` que roda no CI (textos em inglês):
-
-| Receita                                                        | Exemplo                                        |
-| -------------------------------------------------------------- | ---------------------------------------------- |
-| [Pix × extrato OFX](docs/recipes/pix-ofx.md)                   | [`examples/pix-ofx`](examples/pix-ofx/index.ts)         |
-| [PSP com taxas](docs/recipes/psp-fees.md)                      | [`examples/psp-fees`](examples/psp-fees/index.ts)       |
-| [Repasse em lote (N:1)](docs/recipes/payouts.md)               | [`examples/payouts`](examples/payouts/index.ts)         |
-| [Boleto com retorno CNAB](docs/recipes/boleto-cnab.md)         | [`examples/boleto-cnab`](examples/boleto-cnab/index.ts) |
-| [Escrevendo sua própria regra](docs/recipes/custom-rule.md)    | [`examples/custom-rule`](examples/custom-rule/index.ts) |
-
-Rode todos com `npm run examples`. Para testar a confere no navegador, abra o [playground no StackBlitz](https://stackblitz.com/github/Dev-Etto/confere/tree/main/examples/playground) (ele instala a confere do npm, então funciona depois que a primeira versão for publicada). Veja [docs/recipes](docs/recipes/README.md).
+- **Regras**: por referência, por valor e janela de datas, com taxas de PSP (`FeeRule`), repasses em lote N:1 (`PayoutRule`) ou [a sua](docs/recipes/custom-rule.md), estendendo `Rule`.
+- **`explain()`** para cada transação, com os "quase": veja por que algo _não_ conciliou.
+- **Prazos de liquidação** (D+N) em calendários de dias úteis imutáveis e extensíveis: `calendars.br()`, ou o seu com `CustomCalendar`. Veja [docs/calendars.md](docs/calendars.md).
+- **Arquivos**: [CSV](docs/csv.md) (`confere/csv`), [OFX](docs/ofx.md) (`confere/ofx`) e retorno [CNAB 240/400](docs/cnab.md) (`confere/br`), direto para transações.
+- **Saídas**: `toTable`, `toCSV` e `toMarkdown` para o terminal, o financeiro ou um pull request. Veja [docs/outputs.md](docs/outputs.md).
+- **Dinheiro** sem ponto flutuante: `toMinor("R$ 1.234,56")` e `formatMoney`, para qualquer moeda ISO 4217.
+- **Erros com códigos estáveis** que dizem como resolver ([docs/errors.md](docs/errors.md)), mensagens em inglês e português ([docs/locales.md](docs/locales.md)) e eventos de progresso para lotes grandes.
+- **Ferramentas de teste** (`confere/testing`): builders e matchers do Jest/Vitest. Veja [docs/testing.md](docs/testing.md).
 
 ## Princípios
 
 São garantias, não opções:
 
-1. **Dinheiro nunca é float.** Valores são inteiros na menor unidade da moeda (R$ 10,50 é `1050`; ¥1.500 é `1500`), sempre com o código da moeda.
-2. **Na dúvida, é divergência.** Se dois candidatos servem, a confere aponta os dois como `ambiguous`. Um relatório limpo e errado é pior que nenhum.
-3. **Determinística.** A mesma entrada sempre gera a mesma saída, então a conciliação do mês passado pode ser refeita e auditada.
-4. **Trilha de auditoria.** Todo casamento registra qual regra casou e por quê.
-5. **Moedas diferentes nunca casam** sem uma regra de câmbio explícita.
+1. **Dinheiro nunca é float.** Valores são inteiros na unidade menor da moeda (R$ 10,50 é `1050`; ¥1.500 é `1500`), sempre com o código da moeda.
+2. **Na dúvida, é divergência.** Se dois candidatos servem, a confere reporta os dois como `ambiguous`. Um relatório limpo e errado é pior que nenhum.
+3. **Determinística.** A mesma entrada sempre gera a mesma saída, em qualquer ordem, então a conciliação do mês passado pode ser refeita e auditada.
+4. **Trilha de auditoria.** Todo match registra qual regra conciliou e por quê.
+5. **Moedas diferentes nunca conciliam** sem uma regra de câmbio explícita.
 6. **Flexível onde você estende, rígida onde garante a correção.**
 
-## Funcionalidades planejadas
+## Desempenho
 
-- **Pipeline de casamento em várias passadas**: validar → remover duplicatas → casar → classificar → relatório.
-- **Regras plugáveis**: por referência, por valor e janela de datas, com taxas, repasses em lote (N:1) ou regras próprias estendendo `Rule`.
-- **`explain()`** com os quase-casamentos: veja por que algo _não_ casou.
-- **Calendários de dias úteis**: imutáveis e extensíveis (`.add()`, `.remove()`, feriados recorrentes e móveis, fim de semana configurável) para tratar a liquidação em D+N.
-- **Parsers**: CSV (configurável), OFX, CNAB 240/400 e, depois, ISO 20022 CAMT.053.
-- **Presets brasileiros** (`confere/br`): Pix, boleto, CNAB e o calendário de feriados do Brasil.
-- **Experiência do dev**: erros com códigos estáveis que dizem como resolver, mapeamento de colunas tipado com autocomplete, saídas prontas (`toTable`, `toCSV`, `toMarkdown`), CLI e ferramentas de teste com matchers do Jest.
-- **Zero dependências** no núcleo.
+100 mil transações de cada lado conciliam em cerca de 0,3 s, e 1 milhão em cerca de 4 s (Node.js 22, Apple M5), com as regras padrão. Rode `npm run bench` para medir na sua máquina; veja [docs/benchmark.md](docs/benchmark.md).
+
+## Receitas
+
+Guias passo a passo, cada um com um exemplo em `examples/` que roda no CI (textos em inglês):
+
+| Receita                                                     | Exemplo                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------- |
+| [Pix × extrato OFX](docs/recipes/pix-ofx.md)                | [`examples/pix-ofx`](examples/pix-ofx/index.ts)         |
+| [PSP com taxas](docs/recipes/psp-fees.md)                   | [`examples/psp-fees`](examples/psp-fees/index.ts)       |
+| [Repasse em lote (N:1)](docs/recipes/payouts.md)            | [`examples/payouts`](examples/payouts/index.ts)         |
+| [Boleto com retorno CNAB](docs/recipes/boleto-cnab.md)      | [`examples/boleto-cnab`](examples/boleto-cnab/index.ts) |
+| [Escrevendo sua própria regra](docs/recipes/custom-rule.md) | [`examples/custom-rule`](examples/custom-rule/index.ts) |
+
+Teste no navegador no [playground do StackBlitz](https://stackblitz.com/github/Dev-Etto/confere/tree/main/examples/playground).
 
 ## Foco no Brasil, global por arquitetura
 
-O núcleo não conhece nenhum país: moedas, calendários e formatos de referência são plugáveis. O Brasil é o primeiro e mais completo preset regional (Pix, boleto, CNAB) e serve de modelo para os presets de outros países.
+O núcleo não sabe nada sobre nenhum país: moedas, calendários e formatos de referência são plugáveis. O Brasil é o primeiro e mais completo preset regional (Pix, boleto, CNAB e o calendário bancário), e o modelo para presets de outros países: veja [docs/regional-preset.md](docs/regional-preset.md).
 
-## Roadmap
+## Documentação
 
-| Versão   | Escopo                                                                                                                            |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **v0.1** | Modelo de dados, validação, erros com código, `Reconciler`, regras de referência e de valor/data, `explain()`, atalho `confere()` |
-| **v0.2** | Helpers de dinheiro, mapeamento tipado, calendários de dias úteis, liquidação D+N, regra de taxas, `confere/br`                   |
-| **v0.3** | Build ESM/CJS, parsers CSV, OFX e CNAB, saídas de relatório, CLI                                                                  |
-| **v0.4** | Repasses em lote (N:1), `confere/testing`, mensagens traduzidas, benchmark                                                        |
-| **v1.0** | API estável, site de documentação, receitas e exemplos, publicação no npm                                                         |
-
-Cada etapa está registrada como issue, em ordem, no [issue tracker](https://github.com/Dev-Etto/confere/issues).
+- [Referência da API](https://dev-etto.github.io/confere/): todos os exports, com exemplos.
+- Guias (em inglês): [calendários](docs/calendars.md), [repasses](docs/payouts.md), [CSV](docs/csv.md), [OFX](docs/ofx.md), [CNAB](docs/cnab.md), [saídas](docs/outputs.md), [linha de comando](docs/cli.md), [idiomas](docs/locales.md), [testes](docs/testing.md), [erros](docs/errors.md), [benchmark](docs/benchmark.md).
+- [Changelog](CHANGELOG.md).
 
 ## Contribuindo
 
-A confere está no começo. Ideias, casos de uso e feedback são bem-vindos: abra uma [issue](https://github.com/Dev-Etto/confere/issues).
+Ideias, casos de uso e pull requests são bem-vindos. Veja o [CONTRIBUTING.md](CONTRIBUTING.md) para a arquitetura, como escrever uma regra e os padrões do projeto, e as [good first issues](https://github.com/Dev-Etto/confere/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) para começar.
 
-Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês) para saber como rodar o projeto, o fluxo de branches e o padrão de commits.
+## Licença
 
-## Autor
+[MIT](LICENSE) © [João Neto](https://github.com/Dev-Etto), autor do [surge-kit](https://github.com/Dev-Etto/surge-kit).
 
-Feita por [João Neto](https://github.com/Dev-Etto), autor da [surge-kit](https://github.com/Dev-Etto/surge-kit).
-
-> _confere_: o dinheiro bate?
+> _confere_: "o dinheiro bateu?"
