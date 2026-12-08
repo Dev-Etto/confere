@@ -99,6 +99,20 @@ See [docs/payouts.md](docs/payouts.md) for payout ids, the group size limit and 
 
 100 thousand transactions on each side reconcile in about 0.3 s, and 1 million in about 4 s (Node.js 22, Apple M5), with the default rules. Run `npm run bench` to measure on your machine; see [docs/benchmark.md](docs/benchmark.md) for the data, each stage and the machine.
 
+## Recipes
+
+Step-by-step guides for common reconciliations, each with an example in `examples/` that runs in CI:
+
+| Recipe                                                         | Example                                        |
+| -------------------------------------------------------------- | ---------------------------------------------- |
+| [Pix × OFX statement](docs/recipes/pix-ofx.md)                 | [`examples/pix-ofx`](examples/pix-ofx/index.ts)         |
+| [PSP with fees](docs/recipes/psp-fees.md)                      | [`examples/psp-fees`](examples/psp-fees/index.ts)       |
+| [Payouts in batches (N:1)](docs/recipes/payouts.md)            | [`examples/payouts`](examples/payouts/index.ts)         |
+| [Boleto with a CNAB return file](docs/recipes/boleto-cnab.md)  | [`examples/boleto-cnab`](examples/boleto-cnab/index.ts) |
+| [Writing your own rule](docs/recipes/custom-rule.md)           | [`examples/custom-rule`](examples/custom-rule/index.ts) |
+
+Run them all with `npm run examples`. To try confere in the browser, open the [playground on StackBlitz](https://stackblitz.com/github/Dev-Etto/confere/tree/main/examples/playground) (it installs confere from npm, so it works once the first version is published). See [docs/recipes](docs/recipes/README.md).
+
 ## Principles
 
 These are guarantees, not options:

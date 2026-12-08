@@ -108,9 +108,10 @@
     "api:check": "node scripts/api-report.js",
     "api:update": "npm run build && node scripts/api-report.js --update",
     "bench": "npm run build && node --max-old-space-size=8192 scripts/benchmark.js",
+    "examples": "npm run build && node scripts/run-examples.js",
     "lint": "eslint . && typedoc --emit none",
     "docs": "typedoc",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p examples",
     "changeset": "changeset",
     "release:version": "changeset version && node scripts/sync-version.js && npm install --package-lock-only --no-audit --no-fund",
     "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:smoke && npm run api:check"
