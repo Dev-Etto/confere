@@ -19,7 +19,7 @@ function exponentError(text: string, source: MoneySource): ConfereError {
 export function parseNumber(value: number, source: MoneySource): DecimalNumber {
   if (!Number.isFinite(value)) {
     throw new ConfereError(ErrorCode.UnsafeAmount, {
-      message: `value ${value} in ${source.currency} is not a finite number.`,
+      message: HINTS.notFinite(value, source.currency),
       hint: HINTS.finite,
     });
   }

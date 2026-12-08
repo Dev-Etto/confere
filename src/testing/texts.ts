@@ -1,9 +1,12 @@
+import { translated } from "#i18n";
+import { PT_BR } from "./texts.pt-br.js";
+
 const BLANK_LINE = "\n\n";
 
 const withDetails = (headline: string, details: string) => `${headline}${BLANK_LINE}${details}`;
 const counterpartOf = (counterpart: string | undefined) => (counterpart === undefined ? "" : ` with ${counterpart}`);
 
-export const TEXTS = {
+const EN = {
   notAReport: (matcher: string, received: string) =>
     `${matcher}: expected a Report returned by confere() or Reconciler.run, got ${received}.`,
   notInReport: (txn: string) => `${txn} is not in the report.`,
@@ -22,4 +25,9 @@ export const TEXTS = {
     withDetails(`expected ${txn} to have matched${counterpartOf(counterpart)}, but it did not:`, explanation),
   notMatched: (txn: string, counterpart: string | undefined, explanation: string) =>
     withDetails(`expected ${txn} not to have matched${counterpartOf(counterpart)}, but it did:`, explanation),
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const TEXTS = translated("testing.texts", { en: EN, "pt-BR": PT_BR });

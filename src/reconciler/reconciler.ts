@@ -1,3 +1,5 @@
+import { assertLocale, withLocale } from "#i18n";
+import type { Locale } from "#i18n";
 import { EventEmitter } from "node:events";
 import { dedupe, duplicateBreaks, resolveDuplicateFields } from "#dedupe";
 import type { DuplicateOptions } from "#dedupe";
@@ -30,6 +32,9 @@ export interface ReconcilerOptions {
    * the reference date `asOf`. See {@link SettlementOptions}.
    */
   readonly settlement?: SettlementOptions;
+
+  /** Language of the reasons in the reports and of the errors of a run. Default: the one set by `setLocale`. */
+  readonly locale?: Locale;
 }
 
 function assertRules(rules: unknown): asserts rules is readonly Rule[] {
@@ -99,20 +104,30 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
   readonly #rules: readonly Rule[];
   readonly #duplicates: DuplicateOptions;
   readonly #settlement: SettlementOptions | undefined;
+  readonly #locale: Locale | undefined;
 
   /** Throws a `TypeError` if `rules` is empty or `duplicates` is invalid. */
   constructor(options: ReconcilerOptions) {
     super();
 
-    const { rules, duplicates = {}, settlement } = options;
+    const { rules, duplicates = {}, settlement, locale } = options;
     assertRules(rules);
     assertSettlement(settlement);
+    if (locale !== undefined) {
+      assertLocale(locale);
+    }
 
     this.#rules = Object.freeze([...rules]);
     this.#duplicates = Object.freeze({
       fields: Object.freeze([...resolveDuplicateFields(duplicates)]),
     });
     this.#settlement = settlement && Object.freeze({ calendar: settlement.calendar, days: settlement.days });
+    this.#locale = locale;
+  }
+
+  /** The language of the reasons and errors of a run, when it is fixed. */
+  get locale(): Locale | undefined {
+    return this.#locale;
   }
 
   /** The rules, in the order they run. */
@@ -144,6 +159,10 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
     right: readonly Txn<TRight>[],
     options: RunOptions = {},
   ): Report<TLeft, TRight> {
+    return withLocale(this.#locale, () => this.#run(left, right, options));
+  }
+
+  #run<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[], options: RunOptions): Report<TLeft, TRight> {
     const term = this.#termOf(options.asOf);
     assertValidTxns(left);
     assertValidTxns(right);

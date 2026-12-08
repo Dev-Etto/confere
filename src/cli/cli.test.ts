@@ -27,14 +27,14 @@ describe("confere CLI", () => {
     const { code, stdout } = await cli(["ledger.json", "bank-br.csv", "--preset", "pix"]);
 
     expect(code).toBe(ExitCode.Ok);
-    expect(stdout).toContain("2 matched · 0 breaks");
+    expect(stdout).toContain("2 conciliadas · 0 divergências");
   });
 
   it("exits 1 when there are breaks, and renders the chosen format", async () => {
     const { code, stdout } = await cli(["ledger.json", "bank-br-breaks.csv", "--currency", "BRL", "--locale", "pt-BR", "--format", "md"]);
 
     expect(code).toBe(ExitCode.Breaks);
-    expect(stdout).toContain("## Reconciliation");
+    expect(stdout).toContain("## Conciliação");
     expect(stdout).toMatch(/R\$\s250,50/);
   });
 
@@ -77,7 +77,7 @@ describe("confere CLI", () => {
     const md = await cli(["custom-columns.csv", "bank-br-breaks.csv", "--config", "custom.config.mjs"]);
     const json = await cli(["custom-columns.csv", "bank-br-breaks.csv", "--config", "custom.config.mjs", "-f", "json"]);
 
-    expect(md.stdout).toContain("## Reconciliation");
+    expect(md.stdout).toContain("## Conciliação");
     expect(reportOf(json.stdout).matches[0]?.left[0]).toMatchObject({ id: "A-1", source: "orders" });
   });
 

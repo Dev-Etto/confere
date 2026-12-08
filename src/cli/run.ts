@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { messageLocaleOf, withLocale } from "#i18n";
 import { VERSION } from "../index.js";
 import { parseCliArgs } from "./args.js";
 import { init } from "./init.js";
@@ -91,7 +92,8 @@ export async function run(argv: readonly string[], io: CliIo): Promise<ExitCode>
     }
 
     const settings = settingsOf(args, await loadConfig(args.config, io.cwd));
-    return reconcileFiles(args.files, settings, io);
+    const messages = settings.locale === undefined ? undefined : messageLocaleOf(settings.locale);
+    return withLocale(messages, () => reconcileFiles(args.files, settings, io));
   } catch (error) {
     io.stderr(TEXTS.error(messageOf(error)));
     return ExitCode.Error;

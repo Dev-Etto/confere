@@ -124,7 +124,7 @@ export class OfxDocument {
 
   /** `toMinor` only throws `ConfereError`s. */
   #atLine(error: ConfereError, aggregate: Aggregate): ConfereError {
-    const message = `line ${this.#lineOf(aggregate)}: ${error.detail}`;
+    const message = HINTS.atLine(this.#lineOf(aggregate), error.detail);
     return new ConfereError(error.code, { message, hint: error.hint, cause: error });
   }
 

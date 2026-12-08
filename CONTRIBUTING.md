@@ -32,12 +32,16 @@ CI runs these commands on Node 22 and 24 for every push and pull request. Run th
 
 ## Imports
 
-`src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `errors`, `explain`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `testing`, `validation`), each with an `index.ts` barrel.
+`src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `errors`, `explain`, `i18n`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `testing`, `validation`), each with an `index.ts` barrel.
 
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
 - **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`. Build transactions with the builders of `confere/testing` (`txn`, `ledger`, `statement`); its matchers (`toHaveNoBreaks`, `toHaveBreak`, `toHaveMatched`) are registered for every test in `src/jest.setup.ts`. See [docs/testing.md](docs/testing.md).
 - **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, `src/ofx/` as `confere/ofx`, `src/cli/` as `confere/cli` (plus the `confere` command), `src/testing/` as `confere/testing`, and tests import them as `import { presets } from "confere/br";`.
+
+### Messages
+
+User-facing texts live in each module's `hints.ts`, `reasons.ts` or `texts.ts` (English), with the Brazilian Portuguese translation next to it (`hints.pt-br.ts`). Never write a message inline: add it to both files. See [docs/locales.md](docs/locales.md).
 
 ### Build and entry points
 

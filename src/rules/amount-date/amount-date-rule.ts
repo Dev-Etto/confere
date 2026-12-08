@@ -34,7 +34,7 @@ function amountDateStrategy(name: string, toleranceDays: number): WindowStrategy
     matched: (_left, _right, daysApart) => ({ reason: REASONS.matched(daysApart, toleranceDays) }),
     ambiguous: (leftCount, rightCount) => REASONS.ambiguous(leftCount, rightCount, toleranceDays),
     nearMiss: (candidate, daysOutside) => REASONS.nearMiss(candidate.date, daysOutside, toleranceDays),
-    notFound: REASONS.notFound,
+    notFound: () => REASONS.notFound,
   };
 }
 

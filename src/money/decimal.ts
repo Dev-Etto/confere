@@ -30,9 +30,7 @@ export function captured(
 /** Raised instead of rounding, which would silently change the amount. */
 export function tooManyDecimals(source: MoneySource): ConfereError {
   return new ConfereError(ErrorCode.TooManyDecimals, {
-    message:
-      `value ${quote(source.value)} has more decimal places than ${source.currency} ` +
-      `allows (${source.decimals}).`,
+    message: HINTS.tooManyDecimalsDetail(quote(source.value), source.currency, source.decimals),
     hint: HINTS.tooManyDecimals,
   });
 }
@@ -40,7 +38,7 @@ export function tooManyDecimals(source: MoneySource): ConfereError {
 /** Beyond `Number.MAX_SAFE_INTEGER` the digits would no longer be exact. */
 export function outsideSafeRange(source: MoneySource): ConfereError {
   return new ConfereError(ErrorCode.UnsafeAmount, {
-    message: `value ${quote(source.value)} in ${source.currency} is outside the safe integer range of minor units.`,
+    message: HINTS.outsideSafeRange(quote(source.value), source.currency),
     hint: HINTS.safeRange,
   });
 }

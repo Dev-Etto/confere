@@ -1,4 +1,7 @@
-export const HINTS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./hints.pt-br.js";
+
+const EN = {
   invalidEncoding: (encoding: unknown) =>
     `parseOfx: encoding must be "utf-8" or "latin1", got ${JSON.stringify(encoding)}.`,
   invalidReference: "fromOfx: reference must be a function, e.g. (transaction) => transaction.referenceNumber.",
@@ -11,5 +14,11 @@ export const HINTS = {
   invalidDateHint: "OFX dates start with YYYYMMDD, e.g. 20261201 or 20261201120000[-3:BRT].",
   invalidAmount: (line: number, field: string, value: string) =>
     `line ${line}: ${field} ${JSON.stringify(value)} is not an amount.`,
+  atLine: (line: number, detail: string) => `line ${line}: ${detail}`,
   invalidAmountHint: "OFX amounts are decimals with a point or a comma and no thousands separator, e.g. -12.90.",
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const HINTS = translated("ofx.hints", { en: EN, "pt-BR": PT_BR });

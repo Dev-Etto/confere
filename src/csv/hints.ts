@@ -1,4 +1,7 @@
-export const HINTS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./hints.pt-br.js";
+
+const EN = {
   invalidDelimiter: (delimiter: unknown) =>
     `parseCsv: delimiter must be one character other than the quote and line breaks, got ${JSON.stringify(delimiter)}.`,
   invalidQuote: (quote: unknown) =>
@@ -22,4 +25,9 @@ export const HINTS = {
   duplicateColumnHint: "Rename one of the columns, or pass the names with { header: [...] } and skipLines: 1.",
   atLine: (line: number, detail: string) => `line ${line}: ${detail}`,
   mappingFailedHint: "The mapping threw while reading this line. Check the value in the file.",
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const HINTS = translated("csv.hints", { en: EN, "pt-BR": PT_BR });

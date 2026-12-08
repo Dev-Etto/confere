@@ -1,4 +1,16 @@
-export const HINTS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./hints.pt-br.js";
+
+const EN = {
+  notMoney: (value: string, type: string) => `value ${value} is a ${type}, not a number or a money text.`,
+  invalidText: (value: string, currency: string) => `value ${value} is not a money amount in ${currency}.`,
+  tooManyDecimalsDetail: (value: string, currency: string, decimals: number) =>
+    `value ${value} has more decimal places than ${currency} allows (${decimals}).`,
+  outsideSafeRange: (value: string, currency: string) =>
+    `value ${value} in ${currency} is outside the safe integer range of minor units.`,
+  ambiguousDetail: (value: string, separator: string) =>
+    `value ${value} is ambiguous: ${separator} can be a thousands or a decimal separator.`,
+  notFinite: (value: number, currency: string) => `value ${value} in ${currency} is not a finite number.`,
   finite: 'Pass a finite number, or a money text such as "R$ 1.234,56".',
   tooManyDecimals:
     "Round the value to the currency's decimal places before converting. Float arithmetic adds " +
@@ -12,4 +24,9 @@ export const HINTS = {
   ambiguous:
     'A single "." or "," followed by three digits can be a thousands or a decimal separator. ' +
     'Pass { locale } to tell which, e.g. toMinor("1.234", "BRL", { locale: "pt-BR" }).',
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const HINTS = translated("money.hints", { en: EN, "pt-BR": PT_BR });

@@ -30,7 +30,7 @@ export interface WindowStrategy {
   matched(left: Txn<unknown>, right: Txn<unknown>, daysApart: number): PairVerdict;
   ambiguous(leftCount: number, rightCount: number): string;
   nearMiss(candidate: Txn<unknown>, daysOutside: number): string;
-  readonly notFound: string;
+  notFound(): string;
 }
 
 interface Group<TLeft, TRight> {
@@ -124,7 +124,7 @@ function reject(
   const miss = nearestOutside(otherSide, entry.day, strategy.toleranceDays);
 
   if (miss === undefined) {
-    outcome.rejections.push({ rule: strategy.name, txn, reason: strategy.notFound });
+    outcome.rejections.push({ rule: strategy.name, txn, reason: strategy.notFound() });
     return;
   }
 

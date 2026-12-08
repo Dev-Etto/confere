@@ -1,10 +1,7 @@
 import { ConfereError, ErrorCode } from "#errors";
 import type { Txn } from "#model";
+import { HINTS } from "./hints.js";
 import type { Rule, RuleResult } from "./rule.js";
-
-const HINT =
-  "Every transaction a rule receives must end up in exactly one of matches, breaks, left or right. " +
-  "Track consumed transactions in a Set and filter the input with it.";
 
 function placedTxns(result: RuleResult<unknown, unknown>): Txn<unknown>[] {
   const groups = [...result.matches, ...result.breaks];
@@ -31,9 +28,7 @@ export function assertConserved(
   }
 
   throw new ConfereError(ErrorCode.RuleContract, {
-    message:
-      `rule ${JSON.stringify(rule.name)} received ${received.length} transactions ` +
-      `but returned ${placed.length} (${distinct.size} distinct).`,
-    hint: HINT,
+    message: HINTS.contractBroken(rule.name, received.length, placed.length, distinct.size),
+    hint: HINTS.contract,
   });
 }

@@ -201,7 +201,7 @@ export class FeeRule extends Rule {
       },
       ambiguous: (leftCount, rightCount) => REASONS.ambiguous(leftCount, rightCount, tolerance),
       nearMiss: (candidate, daysOutside) => REASONS.nearMiss(candidate.date, daysOutside, tolerance),
-      notFound: this.#sameReference ? REASONS.notFoundSameReference : REASONS.notFound,
+      notFound: () => (this.#sameReference ? REASONS.notFoundSameReference : REASONS.notFound),
     };
   }
 }

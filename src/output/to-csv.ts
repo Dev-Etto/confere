@@ -1,3 +1,4 @@
+import { messageLocaleOf, withLocale } from "#i18n";
 import type { Report } from "#model";
 import type { CsvOutputOptions } from "./options.js";
 import { breakRows, localeOf } from "./rows.js";
@@ -68,7 +69,10 @@ export function toCSV(report: Report<unknown, unknown>, options: CsvOutputOption
   const { delimiter = DEFAULT_DELIMITER } = options;
   assertDelimiter(delimiter);
   const locale = localeOf(options);
+  return withLocale(messageLocaleOf(locale), () => renderCsv(report, locale, delimiter));
+}
 
+function renderCsv(report: Report<unknown, unknown>, locale: string, delimiter: string): string {
   const lines = [TEXTS.csvColumns, ...breakRows(report, locale).map(cellsOf)].map((cells) =>
     cells.map((cell) => quoted(cell, delimiter)).join(delimiter),
   );
