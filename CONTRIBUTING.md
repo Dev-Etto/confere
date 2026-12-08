@@ -140,6 +140,7 @@ test: add golden files for the Reconciler
 - Use a Conventional Commits title (e.g. `feat: add AmountDateRule`).
 - Fill in the pull request template checklist.
 - Add or update tests for any behavior change.
+- Add a changeset (`npm run changeset`) when the change reaches users. See [RELEASING.md](RELEASING.md).
 - CI must be green before merging.
 
 ## Reporting bugs and suggesting features
