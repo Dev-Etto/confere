@@ -4,6 +4,7 @@ import "confere/br";
 import "confere/cli";
 import { parseCsv } from "confere/csv";
 import "confere/ofx";
+import "confere/testing";
 import { formattingLocaleOf, messageLocaleOf, registeredCatalogs, withLocale } from "#i18n";
 
 const ANY_LOCALE = Object.values(Locale);
@@ -193,6 +194,13 @@ describe("Portuguese messages with plural and optional parts", () => {
 
     expect(run({ payoutId }).matches[0]?.reason).toContain("somam 10000 (unidades menores)");
     expect(run({ payoutId, fee: { fixed: 100 } }).breaks[0]?.reason).toContain("10000 menos taxas de 100 = 9900");
+  });
+
+  it("leaves out a missing counterpart in the matcher messages", () => {
+    const testing = registeredCatalogs().find((catalog) => catalog.name === "testing.texts");
+    const matched = testing?.translations["pt-BR"].matched as (txn: string, counterpart: undefined, details: string) => string;
+
+    expect(matched("pay_1", undefined, "…")).toBe("esperava que pay_1 conciliasse, mas não conciliou:\n\n…");
   });
 
   it("names a null fee", () => {
