@@ -1,0 +1,29 @@
+{
+  "description": "PSP payouts in batches (N:1) with a 2% fee: by payout id, read from the original record of the sales and the reference of the credits (match with a refund netted, amount mismatch), by D+1 settlement window (weekend sales paid on Monday, two credits closing the same sum, a group that misses by 50) and a credit with an unknown payout id.",
+  "rules": [
+    { "type": "payout", "byPayoutId": true, "settlementDays": 1, "fee": { "percent": 2 } },
+    { "type": "reference" },
+    { "type": "amount-date", "toleranceDays": 1 }
+  ],
+  "left": [
+    { "id": "sale_1", "source": "psp", "amount": 10000, "currency": "BRL", "date": "2026-12-01", "original": { "payoutId": "PO-1" } },
+    { "id": "sale_2", "source": "psp", "amount": 5000, "currency": "BRL", "date": "2026-12-01", "original": { "payoutId": "PO-1" } },
+    { "id": "refund_1", "source": "psp", "amount": -2000, "currency": "BRL", "date": "2026-12-02", "original": { "payoutId": "PO-1" } },
+    { "id": "sale_3", "source": "psp", "amount": 8000, "currency": "BRL", "date": "2026-12-02", "original": { "payoutId": "PO-2" } },
+    { "id": "sale_fri", "source": "psp", "amount": 10000, "currency": "BRL", "date": "2026-12-04" },
+    { "id": "sale_sat", "source": "psp", "amount": 5000, "currency": "BRL", "date": "2026-12-05" },
+    { "id": "sale_sun", "source": "psp", "amount": 2500, "currency": "BRL", "date": "2026-12-06" },
+    { "id": "sale_tue", "source": "psp", "amount": 4000, "currency": "BRL", "date": "2026-12-08" },
+    { "id": "sale_wed_1", "source": "psp", "amount": 6000, "currency": "BRL", "date": "2026-12-09" },
+    { "id": "sale_wed_2", "source": "psp", "amount": 1500, "currency": "BRL", "date": "2026-12-09" }
+  ],
+  "right": [
+    { "id": "bank_1", "source": "bank", "amount": 12700, "currency": "BRL", "date": "2026-12-03", "reference": "PO-1" },
+    { "id": "bank_2", "source": "bank", "amount": 7800, "currency": "BRL", "date": "2026-12-04", "reference": "PO-2" },
+    { "id": "bank_3", "source": "bank", "amount": 17150, "currency": "BRL", "date": "2026-12-07" },
+    { "id": "bank_4", "source": "bank", "amount": 3920, "currency": "BRL", "date": "2026-12-09" },
+    { "id": "bank_5", "source": "bank", "amount": 3920, "currency": "BRL", "date": "2026-12-09" },
+    { "id": "bank_6", "source": "bank", "amount": 7300, "currency": "BRL", "date": "2026-12-10" },
+    { "id": "bank_7", "source": "bank", "amount": 999, "currency": "BRL", "date": "2026-12-10", "reference": "TED-1" }
+  ]
+}

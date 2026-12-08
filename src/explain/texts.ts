@@ -1,7 +1,13 @@
 import type { TxnRef } from "#model";
 
+/** A payout can pay thousands of transactions: the text names the first ones and counts the rest. */
+const MAX_LISTED = 10;
+
 const labelOf = (ref: TxnRef) => `${ref.id} (${ref.source})`;
-const listOf = (refs: readonly TxnRef[]) => refs.map(labelOf).join(", ");
+const listOf = (refs: readonly TxnRef[]) => {
+  const listed = refs.slice(0, MAX_LISTED).map(labelOf).join(", ");
+  return refs.length > MAX_LISTED ? `${listed} and ${refs.length - MAX_LISTED} more` : listed;
+};
 
 export const TEXTS = {
   matchedHeader: (txn: string) => `✓ ${txn} matched`,
