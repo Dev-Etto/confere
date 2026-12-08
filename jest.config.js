@@ -8,7 +8,7 @@ export default {
   coverageReporters: ["text", "lcov"],
   moduleNameMapper: {
     "^(\\.{1,2}/.*)\\.js$": "$1",
-    "^#(calendars|dates|dedupe|errors|explain|model|money|reconciler|records|rules|validation)$":
+    "^#(calendars|dates|dedupe|errors|explain|model|money|output|reconciler|records|rules|validation)$":
       "<rootDir>/src/$1/index.ts",
     "^confere$": "<rootDir>/src/index.ts",
     "^confere/br$": "<rootDir>/src/br/index.ts",

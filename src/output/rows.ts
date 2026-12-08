@@ -1,0 +1,57 @@
+import type { Break, BreakType, Report, Txn } from "#model";
+import { formatMoney } from "#money";
+import { DEFAULT_LOCALE } from "./options.js";
+import type { OutputOptions } from "./options.js";
+import { TEXTS } from "./texts.js";
+
+/** One transaction of a break, flattened for a table. */
+export interface BreakRow {
+  readonly type: BreakType;
+  readonly txn: Txn<unknown>;
+  readonly amount: string;
+  readonly reason: string;
+  readonly expectedSettlement?: string;
+}
+
+const SEPARATOR = " · ";
+
+/** Throws a `TypeError` for a locale that is not a non-empty string, and returns it. */
+export function localeOf(options: OutputOptions): string {
+  const { locale = DEFAULT_LOCALE } = options;
+  if (typeof locale !== "string" || locale === "") {
+    throw new TypeError(TEXTS.invalidLocale(locale));
+  }
+
+  return locale;
+}
+
+function rowsOfBreak(item: Break<unknown, unknown>, locale: string): BreakRow[] {
+  return [...item.left, ...item.right].map((txn) => ({
+    type: item.type,
+    txn,
+    amount: formatMoney(txn.amount, txn.currency, locale),
+    reason: item.reason,
+    ...(item.expectedSettlement === undefined ? {} : { expectedSettlement: item.expectedSettlement }),
+  }));
+}
+
+/** One row per transaction of every break, in the order of the report. */
+export function breakRows(report: Report<unknown, unknown>, locale: string): BreakRow[] {
+  return report.breaks.flatMap((item) => rowsOfBreak(item, locale));
+}
+
+/** The unexplained amounts per currency, e.g. `"R$ 200,00 · US$ 10,00"`, or `undefined` when there are none. */
+export function unexplainedAmounts(report: Report<unknown, unknown>, locale: string): string | undefined {
+  const amounts = Object.entries(report.summary.unexplained).map(([currency, amount]) =>
+    formatMoney(amount, currency, locale),
+  );
+  return amounts.length === 0 ? undefined : amounts.join(SEPARATOR);
+}
+
+/** `"12 matched · 3 breaks · unexplained: $200.00"`. */
+export function summaryLine(report: Report<unknown, unknown>, locale: string): string {
+  const { matches, breaks } = report.summary;
+  const amounts = unexplainedAmounts(report, locale);
+  const unexplained = amounts === undefined ? TEXTS.allExplained : TEXTS.unexplained(amounts);
+  return [TEXTS.matched(matches), TEXTS.breaks(breaks), unexplained].join(SEPARATOR);
+}
