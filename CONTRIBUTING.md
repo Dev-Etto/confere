@@ -32,18 +32,18 @@ CI runs these commands on Node 22 and 24 for every push and pull request. Run th
 
 ## Imports
 
-`src/` is split into modules (`calendars`, `dates`, `dedupe`, `errors`, `explain`, `model`, `money`, `reconciler`, `records`, `rules`, `validation`), each with an `index.ts` barrel.
+`src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `errors`, `explain`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `validation`), each with an `index.ts` barrel.
 
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
 - **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`
-- **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, and tests import them as `import { presets } from "confere/br";`.
+- **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, `src/ofx/` as `confere/ofx`, `src/cli/` as `confere/cli` (plus the `confere` command), and tests import them as `import { presets } from "confere/br";`.
 
 ### Build and entry points
 
 The library is published as ESM (`dist/esm`) and CommonJS (`dist/cjs`), each with its own types. `exports` in `package.json` picks the right one for `import` and `require`. The `#` aliases point to the ESM build; `scripts/write-cjs-package.js` writes `dist/cjs/package.json`, which marks the CommonJS build and maps the same aliases to its files.
 
-A new entry point (e.g. `confere/ofx`) needs an `exports` entry with both `import` and `require`, a `paths` entry in `tsconfig.json`, a `moduleNameMapper` entry in `jest.config.js`, and a line in `scripts/smoke-test.js`.
+A new entry point (e.g. `confere/testing`) needs an `exports` entry with both `import` and `require`, a `paths` entry in `tsconfig.json`, a `moduleNameMapper` entry in `jest.config.js`, and a line in `scripts/smoke-test.js`.
 
 The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`imports` in `package.json`), so the built code runs without any bundler. `tsconfig.json` (`paths`) and `jest.config.js` (`moduleNameMapper`) point the same aliases to `src/`. A new module needs an entry in all three.
 

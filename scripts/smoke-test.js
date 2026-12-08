@@ -23,6 +23,7 @@ const retorno = [cnabLine([[1, "02"], [77, "341"]]), cnabLine([[1, "1"], [63, "0
 assert.equal(parseCnab(retorno)[0].layout, "itau-400");
 assert.equal(fromCnab(retorno, { source: "bank" })[0].amount, 15000);
 assert.equal(fromCsv("id;valor\\n1;1,50", { id: "id", amount: (row) => toMinor(row.valor), date: () => "2026-12-01" }, { source: "bank", currency: "BRL" })[0].amount, 150);
+assert.equal(parseOfx("<OFX><STMTRS><CURDEF>BRL<BANKTRANLIST></BANKTRANLIST></STMTRS></OFX>")[0].currency, "BRL");
 `;
 
 const PROJECTS = [
@@ -33,10 +34,12 @@ const PROJECTS = [
     code: `${usage(`import assert from "node:assert/strict";
 import { confere, explain, Reconciler } from "confere";
 import { fromCnab, parseCnab, presets, toMinor } from "confere/br";
-import { fromCsv } from "confere/csv";`)}
+import { fromCsv } from "confere/csv";
+import { parseOfx } from "confere/ofx";`)}
 assert.ok(import.meta.resolve("confere").includes(BUILD));
 assert.ok(import.meta.resolve("confere/br").includes(BUILD));
 assert.ok(import.meta.resolve("confere/csv").includes(BUILD));
+assert.ok(import.meta.resolve("confere/ofx").includes(BUILD));
 `,
   },
   {
@@ -46,10 +49,12 @@ assert.ok(import.meta.resolve("confere/csv").includes(BUILD));
     code: `${usage(`const assert = require("node:assert/strict");
 const { confere, explain, Reconciler } = require("confere");
 const { fromCnab, parseCnab, presets, toMinor } = require("confere/br");
-const { fromCsv } = require("confere/csv");`)}
+const { fromCsv } = require("confere/csv");
+const { parseOfx } = require("confere/ofx");`)}
 assert.ok(require.resolve("confere").includes(BUILD));
 assert.ok(require.resolve("confere/br").includes(BUILD));
 assert.ok(require.resolve("confere/csv").includes(BUILD));
+assert.ok(require.resolve("confere/ofx").includes(BUILD));
 `,
   },
 ];
@@ -57,15 +62,19 @@ assert.ok(require.resolve("confere/csv").includes(BUILD));
 const TYPED_USAGE = `import { confere, explain, type Report } from "confere";
 import { cnabLayouts, presets, toMinor, type CnabLayout } from "confere/br";
 import { parseCsv, type CsvRecord } from "confere/csv";
+import { fromOfx, type OfxTransaction } from "confere/ofx";
+import type { ConfereConfig } from "confere/cli";
 
 const rows: CsvRecord<"id" | "valor">[] = parseCsv<"id" | "valor">("id,valor\\n1,2");
+const ofx: OfxTransaction[] = fromOfx("", { source: "bank" }).map((txn) => txn.original as OfxTransaction);
+const config: ConfereConfig = { preset: "pix", internal: { columns: { reference: "txid" } } };
 const report: Report = confere([], [], { toleranceDays: 1 });
 const amount: number = toMinor("R$ 1,00");
 const text: string | undefined = explain(report, "pay_1")?.text;
 const days: number | undefined = presets.boleto().settlement?.days;
 const layout: CnabLayout = { ...cnabLayouts.febraban240, name: "inter-240", banks: ["077"] };
 
-export { amount, days, layout, rows, text };
+export { amount, config, days, layout, ofx, rows, text };
 `;
 
 const TSCONFIG = {
@@ -92,12 +101,17 @@ function check(project, tarball, workspace) {
 
   writeFileSync(join(dir, "index.js"), project.code.replace(/BUILD/g, JSON.stringify(project.build)));
   run(process.execPath, ["index.js"], dir);
+  writeFileSync(join(dir, "a.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+  const cliOutput = run(join(dir, "node_modules", ".bin", "confere"), ["a.csv", "a.csv", "--currency", "BRL"], dir);
+  if (!cliOutput.startsWith("1 matched · 0 breaks")) {
+    throw new Error(`unexpected CLI output: ${cliOutput}`);
+  }
 
   writeFileSync(join(dir, "typed.ts"), TYPED_USAGE);
   writeJson(join(dir, "tsconfig.json"), TSCONFIG);
   run(process.execPath, [TSC, "-p", "tsconfig.json"], dir);
 
-  console.log(`✓ ${project.name}: runs from ${project.build} and type-checks`);
+  console.log(`✓ ${project.name}: runs from ${project.build}, type-checks and runs the CLI`);
 }
 
 const workspace = mkdtempSync(join(tmpdir(), "confere-smoke-"));
