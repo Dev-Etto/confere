@@ -46,7 +46,7 @@ function txnsOf<T>(entries: readonly Dated<T>[]): Txn<T>[] {
   return entries.map((entry) => entry.txn);
 }
 
-function pairOf<TLeft, TRight>(cluster: Cluster<TLeft, TRight>) {
+function pairOf<TLeft, TRight>(cluster: Cluster<Dated<TLeft>, Dated<TRight>>) {
   const [left, ...moreLeft] = cluster.left;
   const [right, ...moreRight] = cluster.right;
   const isPair = left !== undefined && right !== undefined && moreLeft.length === 0 && moreRight.length === 0;
@@ -91,7 +91,7 @@ function groupByKey<TLeft, TRight>(
 
 function settle<TLeft, TRight>(
   strategy: WindowStrategy,
-  cluster: Cluster<TLeft, TRight>,
+  cluster: Cluster<Dated<TLeft>, Dated<TRight>>,
   outcome: Outcome<TLeft, TRight>,
 ): void {
   const left = txnsOf(cluster.left);
