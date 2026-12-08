@@ -20,6 +20,7 @@ assert.equal(explain(report, "pay_1")?.status, "matched");
 assert.equal(new Reconciler(presets.pix()).rules.length, 2);
 assert.equal(fromCsv("id;valor\\n1;1,50", { id: "id", amount: (row) => toMinor(row.valor), date: () => "2026-12-01" }, { source: "bank", currency: "BRL" })[0].amount, 150);
 assert.equal(parseOfx("<OFX><STMTRS><CURDEF>BRL<BANKTRANLIST></BANKTRANLIST></STMTRS></OFX>")[0].currency, "BRL");
+assert.equal(confereMatchers.toHaveMatched(confere(ledger([1000]), statement([1000])), "ledger_1", "bank_1").pass, true);
 `;
 
 const PROJECTS = [
@@ -31,11 +32,13 @@ const PROJECTS = [
 import { confere, explain, Reconciler } from "confere";
 import { presets, toMinor } from "confere/br";
 import { fromCsv } from "confere/csv";
-import { parseOfx } from "confere/ofx";`)}
+import { parseOfx } from "confere/ofx";
+import { confereMatchers, ledger, statement } from "confere/testing";`)}
 assert.ok(import.meta.resolve("confere").includes(BUILD));
 assert.ok(import.meta.resolve("confere/br").includes(BUILD));
 assert.ok(import.meta.resolve("confere/csv").includes(BUILD));
 assert.ok(import.meta.resolve("confere/ofx").includes(BUILD));
+assert.ok(import.meta.resolve("confere/testing").includes(BUILD));
 `,
   },
   {
@@ -46,11 +49,13 @@ assert.ok(import.meta.resolve("confere/ofx").includes(BUILD));
 const { confere, explain, Reconciler } = require("confere");
 const { presets, toMinor } = require("confere/br");
 const { fromCsv } = require("confere/csv");
-const { parseOfx } = require("confere/ofx");`)}
+const { parseOfx } = require("confere/ofx");
+const { confereMatchers, ledger, statement } = require("confere/testing");`)}
 assert.ok(require.resolve("confere").includes(BUILD));
 assert.ok(require.resolve("confere/br").includes(BUILD));
 assert.ok(require.resolve("confere/csv").includes(BUILD));
 assert.ok(require.resolve("confere/ofx").includes(BUILD));
+assert.ok(require.resolve("confere/testing").includes(BUILD));
 `,
   },
 ];
@@ -60,6 +65,7 @@ import { presets, toMinor } from "confere/br";
 import { parseCsv, type CsvRecord } from "confere/csv";
 import { fromOfx, type OfxTransaction } from "confere/ofx";
 import type { ConfereConfig } from "confere/cli";
+import { txn, type ConfereMatchers } from "confere/testing";
 
 const rows: CsvRecord<"id" | "valor">[] = parseCsv<"id" | "valor">("id,valor\\n1,2");
 const ofx: OfxTransaction[] = fromOfx("", { source: "bank" }).map((txn) => txn.original as OfxTransaction);
@@ -68,8 +74,10 @@ const report: Report = confere([], [], { toleranceDays: 1 });
 const amount: number = toMinor("R$ 1,00");
 const text: string | undefined = explain(report, "pay_1")?.text;
 const days: number | undefined = presets.boleto().settlement?.days;
+const built: Report = confere([txn({ amount: 1000 })], []);
+const matchers: ConfereMatchers<void> | undefined = undefined;
 
-export { amount, config, days, ofx, rows, text };
+export { amount, built, config, days, matchers, ofx, rows, text };
 `;
 
 const TSCONFIG = {

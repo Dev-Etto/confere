@@ -35,7 +35,8 @@
       "confere/br": ["./src/br/index.ts"],
       "confere/csv": ["./src/csv/index.ts"],
       "confere/ofx": ["./src/ofx/index.ts"],
-      "confere/cli": ["./src/cli/index.ts"]
+      "confere/cli": ["./src/cli/index.ts"],
+      "confere/testing": ["./src/testing/index.ts"]
     }
   },
   "include": ["src/**/*.ts"],
