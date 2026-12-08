@@ -27,6 +27,7 @@ npm ci
 | `npm test`           | Runs the Jest test suite with coverage                              |
 | `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
 | `npm run test:smoke` | Packs the library and imports it from an ESM and a CommonJS project |
+| `npm run bench`      | Builds and times the pipeline with 10k, 100k and 1M transactions    |
 
 CI runs these commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR (`test:smoke` needs `build` first).
 

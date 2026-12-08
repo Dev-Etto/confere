@@ -95,6 +95,10 @@ const reconciler = new Reconciler({ rules: [new ReferenceRule(), repasses] });
 
 Veja [docs/payouts.md](docs/payouts.md) (em inglês) para IDs de repasse, o limite de tamanho do grupo e como o `explain()` mostra cada soma.
 
+## Desempenho
+
+100 mil transações de cada lado conciliam em cerca de 0,3 s, e 1 milhão em cerca de 4 s (Node.js 22, Apple M5), com as regras padrão. Rode `npm run bench` para medir na sua máquina; veja [docs/benchmark.md](docs/benchmark.md) para os dados, cada etapa e a máquina.
+
 ## Princípios
 
 São garantias, não opções:

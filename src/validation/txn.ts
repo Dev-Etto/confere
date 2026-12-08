@@ -6,13 +6,13 @@ import { isValidDate } from "./date.js";
 import { HINTS } from "./hints.js";
 import { quote } from "./quote.js";
 
-function assertDate(date: unknown, where: string): void {
+function assertDate(date: unknown, where: () => string): void {
   if (isValidDate(date)) {
     return;
   }
 
   throw new ConfereError(ErrorCode.InvalidDate, {
-    message: HINTS.invalidDate(quote(date), where),
+    message: HINTS.invalidDate(quote(date), where()),
     hint: HINTS.date,
   });
 }
@@ -42,7 +42,7 @@ function sourceKey(txn: Txn): string {
  * ```
  */
 export function assertValidTxn(txn: Txn): void {
-  const where = HINTS.txnWhere(quote(txn.id));
+  const where = () => HINTS.txnWhere(quote(txn.id));
 
   assertAmount(txn.amount, where);
   assertCurrency(txn.currency, where);
