@@ -26,6 +26,16 @@
         "default": "./dist/cjs/br/index.js"
       }
     },
+    "./csv": {
+      "import": {
+        "types": "./dist/esm/csv/index.d.ts",
+        "default": "./dist/esm/csv/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/csv/index.d.ts",
+        "default": "./dist/cjs/csv/index.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "imports": {

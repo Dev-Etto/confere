@@ -12,6 +12,7 @@ export default {
       "<rootDir>/src/$1/index.ts",
     "^confere$": "<rootDir>/src/index.ts",
     "^confere/br$": "<rootDir>/src/br/index.ts",
+    "^confere/csv$": "<rootDir>/src/csv/index.ts",
   },
   transform: {
     "^.+\\.ts$": ["ts-jest", { useESM: true }],

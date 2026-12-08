@@ -30,6 +30,7 @@ describe("ConfereError", () => {
 
     expect(error.name).toBe("ConfereError");
     expect(error.code).toBe("CONFERE_FLOAT_AMOUNT");
+    expect(error.detail).toBe('amount 10.5 (txn "pay_123") is not an integer.');
     expect(error.hint).toBe("confere works in minor units: R$ 10,50 must be 1050.");
     expect(error.docsUrl).toBe(
       "https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float_amount",
