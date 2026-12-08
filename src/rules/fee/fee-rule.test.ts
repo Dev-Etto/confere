@@ -1,19 +1,13 @@
 import { BreakType, explain, FeeRule, Reconciler, ReferenceRule, Rounding } from "confere";
-import type { FeeRuleOptions, Txn } from "confere";
+import type { FeeRuleOptions } from "confere";
+import { createBuilders } from "confere/testing";
 
-const sale = (id: string, amount: number, date = "2026-12-01", reference?: string): Txn => ({
-  id,
-  source: "shop",
-  amount,
-  currency: "BRL",
-  date,
-  ...(reference === undefined ? {} : { reference }),
-});
+const { txn } = createBuilders({ date: "2026-12-01" });
 
-const payout = (id: string, amount: number, date = "2026-12-01", reference?: string): Txn => ({
-  ...sale(id, amount, date, reference),
-  source: "psp",
-});
+const sale = (id: string, amount: number, date?: string, reference?: string) =>
+  txn({ source: "shop", id, amount, date, reference });
+const payout = (id: string, amount: number, date?: string, reference?: string) =>
+  txn({ source: "psp", id, amount, date, reference });
 
 describe("FeeRule", () => {
   describe("fee", () => {

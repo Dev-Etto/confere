@@ -1,33 +1,13 @@
 import { BreakType, ReferenceRule, Rule } from "confere";
 import type { ReferenceRuleOptions, Txn } from "confere";
+import { createBuilders } from "confere/testing";
 
-const txn = (
-  source: string,
-  id: string,
-  amount: number,
-  reference?: string,
-  currency = "BRL",
-): Txn => ({
-  id,
-  source,
-  amount,
-  currency,
-  date: "2026-12-03",
-  ...(reference === undefined ? {} : { reference }),
-});
+const { txn } = createBuilders({ date: "2026-12-03" });
 
-const ledger = (
-  id: string,
-  amount: number,
-  reference?: string,
-  currency?: string,
-) => txn("ledger", id, amount, reference, currency);
-const bank = (
-  id: string,
-  amount: number,
-  reference?: string,
-  currency?: string,
-) => txn("bank", id, amount, reference, currency);
+const ledger = (id: string, amount: number, reference?: string, currency?: string) =>
+  txn({ id, amount, reference, currency });
+const bank = (id: string, amount: number, reference?: string, currency?: string) =>
+  txn({ source: "bank", id, amount, reference, currency });
 
 const ids = (list: readonly Txn[]) => list.map((t) => t.id);
 
