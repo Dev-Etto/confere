@@ -1,4 +1,5 @@
 import type { Txn } from "#model";
+import { HINTS } from "../hints.js";
 
 /**
  * Turns a reference into the form both sides are compared in, e.g. trimmed
@@ -19,7 +20,7 @@ export function normalizerOf(rule: string, normalize: unknown): ReferenceNormali
   }
 
   if (typeof normalize !== "boolean") {
-    throw new TypeError(`${rule}: "normalize" must be a boolean or a function, got ${typeof normalize}.`);
+    throw new TypeError(HINTS.invalidNormalize(rule, normalize));
   }
 
   return normalize ? trimAndUppercase : unchanged;

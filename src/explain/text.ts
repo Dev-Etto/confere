@@ -1,14 +1,13 @@
+import { formattingLocaleOf, getLocale } from "#i18n";
 import type { Rejection, Txn } from "#model";
 import { formatMoney } from "#money";
 import { ExplanationStatus } from "./explanation.js";
 import type { Placement } from "./report-index.js";
 import { TEXTS } from "./texts.js";
 
-/** Fixed, so the text is the same on every machine whatever its default locale. */
-const TEXT_LOCALE = "en-US";
 
 function describeTxn(txn: Txn<unknown>): string {
-  return TEXTS.txn(txn.id, txn.source, formatMoney(txn.amount, txn.currency, TEXT_LOCALE), txn.date);
+  return TEXTS.txn(txn.id, txn.source, formatMoney(txn.amount, txn.currency, formattingLocaleOf(getLocale())), txn.date);
 }
 
 function describeAttempt(rejection: Rejection): string {

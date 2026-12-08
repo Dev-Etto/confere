@@ -1,4 +1,7 @@
-export const REASONS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./reasons.pt-br.js";
+
+const EN = {
   missingExternal: "no rule found this transaction on the external (right) side",
   missingInternal: "no rule found this transaction on the internal (left) side",
   overdue: (expected: string, days: number, asOf: string) =>
@@ -14,4 +17,9 @@ export const REASONS = {
   invalidAsOf: (asOf: string) =>
     `Reconciler.run: "asOf" must be a date in YYYY-MM-DD format, got ${asOf}. ` +
     "With settlement, pass the last day the external data covers, e.g. run(left, right, { asOf: \"2026-12-07\" }).",
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const REASONS = translated("reconciler.reasons", { en: EN, "pt-BR": PT_BR });

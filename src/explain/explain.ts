@@ -1,9 +1,17 @@
+import { withLocale } from "#i18n";
+import type { Locale } from "#i18n";
 import type { Report, TxnRef } from "#model";
 import type { Explanation } from "./explanation.js";
 import { indexOf, keyOf } from "./report-index.js";
 import type { Placement, ReportIndex } from "./report-index.js";
 import { renderText } from "./text.js";
 import { TEXTS } from "./texts.js";
+
+/** Options of {@link explain}. */
+export interface ExplainOptions {
+  /** Language of the text, with amounts formatted to match. Default: the one set by `setLocale`. */
+  readonly locale?: Locale;
+}
 
 function placementsFor(index: ReportIndex, txn: string | TxnRef): readonly Placement[] {
   const found = typeof txn === "string" ? index.byId.get(txn) : index.byKey.get(keyOf(txn));
@@ -21,6 +29,7 @@ function placementsFor(index: ReportIndex, txn: string | TxnRef): readonly Place
  * @param report - A report returned by `Reconciler.run` (or parsed from its JSON).
  * @param txn - The transaction's `id`, or `{ source, id }` when the same id
  * exists in more than one source.
+ * @param options - The language of the text. The reasons come from the report, in the language of its run.
  * @returns The explanation, or `undefined` if the transaction is not in the report.
  * @throws TypeError if `txn` is an id found in more than one source.
  *
@@ -39,7 +48,12 @@ function placementsFor(index: ReportIndex, txn: string | TxnRef): readonly Place
 export function explain<TLeft, TRight>(
   report: Report<TLeft, TRight>,
   txn: string | TxnRef,
+  options: ExplainOptions = {},
 ): Explanation<TLeft | TRight> | undefined {
+  return withLocale(options.locale, () => explainIn(report, txn));
+}
+
+function explainIn<TLeft, TRight>(report: Report<TLeft, TRight>, txn: string | TxnRef): Explanation<TLeft | TRight> | undefined {
   const index = indexOf(report);
   const [placement, ...others] = placementsFor(index, txn);
 

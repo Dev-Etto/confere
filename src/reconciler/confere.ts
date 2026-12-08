@@ -1,3 +1,4 @@
+import type { Locale } from "#i18n";
 import type { DuplicateOptions } from "#dedupe";
 import type { Report, Txn } from "#model";
 import { AmountDateRule, ReferenceRule } from "#rules";
@@ -23,6 +24,9 @@ export interface ConfereOptions {
 
   /** Reference date of the reconciliation: the last day the right side covers. */
   readonly asOf?: string;
+
+  /** Language of the reasons in the report. Default: the one set by `setLocale`. */
+  readonly locale?: Locale;
 }
 
 /**
@@ -71,8 +75,8 @@ export function confere<TLeft, TRight>(
   right: readonly Txn<TRight>[],
   options: ConfereOptions = {},
 ): Report<TLeft, TRight> {
-  const { duplicates, settlement, asOf } = options;
-  const reconciler = new Reconciler({ rules: defaultRules(options), duplicates, settlement });
+  const { duplicates, settlement, asOf, locale } = options;
+  const reconciler = new Reconciler({ rules: defaultRules(options), duplicates, settlement, locale });
 
   return reconciler.run(left, right, { asOf });
 }

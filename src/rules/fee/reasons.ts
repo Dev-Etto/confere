@@ -1,4 +1,7 @@
-export const REASONS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./reasons.pt-br.js";
+
+const EN = {
   matched: (fee: number, daysApart: number, tolerance: number) =>
     `amount minus a fee of ${fee} (minor units) matches, ${daysApart} day(s) apart (window ±${tolerance} days)`,
   ambiguous: (leftCount: number, rightCount: number, tolerance: number) =>
@@ -17,4 +20,9 @@ export const REASONS = {
   invalidRounding: (rounding: unknown) =>
     `FeeRule: "rounding" must be one of "half-up", "half-even", "down" or "up", got ${String(rounding)}.`,
   invalidSameReference: (value: unknown) => `FeeRule: "sameReference" must be a boolean, got ${typeof value}.`,
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const REASONS = translated("rules.fee", { en: EN, "pt-BR": PT_BR });

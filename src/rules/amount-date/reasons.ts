@@ -1,4 +1,7 @@
-export const REASONS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./reasons.pt-br.js";
+
+const EN = {
   matched: (daysApart: number, tolerance: number) =>
     `same amount and currency, ${daysApart} day(s) apart (window ±${tolerance} days)`,
   ambiguous: (leftCount: number, rightCount: number, tolerance: number) =>
@@ -7,4 +10,9 @@ export const REASONS = {
   nearMiss: (date: string, daysOutside: number, tolerance: number) =>
     `same amount and currency on ${date}, but ${daysOutside} day(s) outside the ±${tolerance} day window`,
   notFound: "no transaction with the same amount and currency on the other side",
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const REASONS = translated("rules.amount-date", { en: EN, "pt-BR": PT_BR });

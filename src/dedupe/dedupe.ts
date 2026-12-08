@@ -39,9 +39,7 @@ export function resolveDuplicateFields(
     return KNOWN_FIELDS.filter((field) => requested.includes(field));
   }
 
-  throw new TypeError(
-    `dedupe: "fields" must be an array of ${KNOWN_FIELDS.join(", ")}.`,
-  );
+  throw new TypeError(REASONS.invalidFields(KNOWN_FIELDS));
 }
 
 function fieldValue(

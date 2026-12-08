@@ -1,4 +1,7 @@
-export const TEXTS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./texts.pt-br.js";
+
+const EN = {
   columns: {
     type: "Type",
     source: "Source",
@@ -35,4 +38,9 @@ export const TEXTS = {
   invalidLocale: (locale: unknown) => `report outputs: locale must be a non-empty string, got ${JSON.stringify(locale)}.`,
   invalidDelimiter: (delimiter: unknown) =>
     `toCSV: delimiter must be one character other than a quote or a line break, got ${JSON.stringify(delimiter)}.`,
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const TEXTS = translated("output.texts", { en: EN, "pt-BR": PT_BR });

@@ -64,9 +64,9 @@ No breaks: every transaction matched.
 `;
 
 exports[`toTable formats amounts in the given locale 1`] = `
-"1 matched · 4 breaks · unexplained: R$ 560,40 · US$ 1.234,56
+"1 conciliada · 4 divergências · sem explicação: R$ 560,40 · US$ 1.234,56
 
-Type              Source  ID             Date              Amount  Reason
+Tipo              Origem  ID             Data               Valor  Motivo
 ────────────────  ──────  ─────────────  ──────────  ────────────  ─────────────────────────────────────────────────────────────────────────
 amount_mismatch   ledger  pay_2          2026-12-02     R$ 250,50  same reference "E2", but amounts differ: 25050 vs 25000 BRL (minor units)
 amount_mismatch   bank    stmt_2         2026-12-02     R$ 250,00  same reference "E2", but amounts differ: 25050 vs 25000 BRL (minor units)

@@ -1,4 +1,6 @@
 import type { TxnRef } from "#model";
+import { translated } from "#i18n";
+import { PT_BR } from "./texts.pt-br.js";
 
 /** A payout can pay thousands of transactions: the text names the first ones and counts the rest. */
 const MAX_LISTED = 10;
@@ -9,7 +11,7 @@ const listOf = (refs: readonly TxnRef[]) => {
   return refs.length > MAX_LISTED ? `${listed} and ${refs.length - MAX_LISTED} more` : listed;
 };
 
-export const TEXTS = {
+const EN = {
   matchedHeader: (txn: string) => `✓ ${txn} matched`,
   breakHeader: (txn: string) => `✗ ${txn} did not match`,
   txn: (id: string, source: string, amount: string, date: string) => `${id} (${source} · ${amount} · ${date})`,
@@ -24,4 +26,9 @@ export const TEXTS = {
   ambiguousId: (id: string, sources: readonly string[]) =>
     `explain: id ${JSON.stringify(id)} exists in more than one place (sources: ${sources.join(", ")}). ` +
     "Pass { source, id } instead.",
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const TEXTS = translated("explain.texts", { en: EN, "pt-BR": PT_BR });

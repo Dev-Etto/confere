@@ -6,28 +6,28 @@ import { quote } from "./quote.js";
 export function assertAmount(amount: unknown, where = ""): asserts amount is number {
   if (typeof amount !== "number") {
     throw new ConfereError(ErrorCode.FloatAmount, {
-      message: `amount ${quote(amount)}${where} is a ${typeof amount}, not a number.`,
+      message: HINTS.notANumber(quote(amount), where, typeof amount),
       hint: HINTS.parseAmount,
     });
   }
 
   if (!Number.isFinite(amount)) {
     throw new ConfereError(ErrorCode.UnsafeAmount, {
-      message: `amount ${amount}${where} is not a finite number.`,
+      message: HINTS.notFinite(amount, where),
       hint: HINTS.parseAmount,
     });
   }
 
   if (!Number.isInteger(amount)) {
     throw new ConfereError(ErrorCode.FloatAmount, {
-      message: `amount ${amount}${where} is not an integer.`,
+      message: HINTS.notInteger(amount, where),
       hint: HINTS.minorUnits,
     });
   }
 
   if (!Number.isSafeInteger(amount)) {
     throw new ConfereError(ErrorCode.UnsafeAmount, {
-      message: `amount ${amount}${where} is outside the safe integer range.`,
+      message: HINTS.notSafe(amount, where),
       hint: HINTS.safeRange,
     });
   }

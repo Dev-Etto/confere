@@ -69,6 +69,7 @@
     "#dedupe": "./dist/esm/dedupe/index.js",
     "#errors": "./dist/esm/errors/index.js",
     "#explain": "./dist/esm/explain/index.js",
+    "#i18n": "./dist/esm/i18n/index.js",
     "#model": "./dist/esm/model/index.js",
     "#money": "./dist/esm/money/index.js",
     "#ofx": "./dist/esm/ofx/index.js",

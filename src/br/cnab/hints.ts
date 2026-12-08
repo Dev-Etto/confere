@@ -1,6 +1,9 @@
+import { translated } from "#i18n";
+import { PT_BR } from "./hints.pt-br.js";
+
 const ADD_A_BANK = "https://github.com/Dev-Etto/confere/blob/main/docs/cnab.md#how-to-add-a-bank";
 
-export const HINTS = {
+const EN = {
   invalidEncoding: (encoding: unknown) =>
     `parseCnab: encoding must be "latin1" or "utf-8", got ${JSON.stringify(encoding)}.`,
   invalidLayouts: "parseCnab: layouts must be a list of CNAB layouts.",
@@ -43,4 +46,9 @@ export const HINTS = {
   noPaidAmountHint: "Check the occurrence code and that the layout reads paidAmount.",
   noDate: (line: number) => `line ${line}: the boleto is settled, but the record has no credit or occurrence date.`,
   noDateHint: "Check that the layout reads creditDate or occurrenceDate.",
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const HINTS = translated("br.cnab", { en: EN, "pt-BR": PT_BR });

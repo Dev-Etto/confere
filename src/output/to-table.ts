@@ -1,3 +1,4 @@
+import { messageLocaleOf, withLocale } from "#i18n";
 import type { Report } from "#model";
 import type { OutputOptions } from "./options.js";
 import { breakRows, localeOf, summaryLine } from "./rows.js";
@@ -12,14 +13,10 @@ const SPACE = " ";
 
 type Cells = readonly string[];
 
-const HEADER: Cells = [
-  TEXTS.columns.type,
-  TEXTS.columns.source,
-  TEXTS.columns.id,
-  TEXTS.columns.date,
-  TEXTS.columns.amount,
-  TEXTS.columns.reason,
-];
+function headerOf(): Cells {
+  const { type, source, id, date, amount, reason } = TEXTS.columns;
+  return [type, source, id, date, amount, reason];
+}
 
 function cellsOf(row: BreakRow): Cells {
   return [row.type, row.txn.source, row.txn.id, row.txn.date, row.amount, row.reason].map((cell) =>
@@ -28,7 +25,7 @@ function cellsOf(row: BreakRow): Cells {
 }
 
 function widthsOf(lines: readonly Cells[]): number[] {
-  return HEADER.map((_, column) => Math.max(...lines.map((cells) => (cells[column] as string).length)));
+  return (lines[0] as Cells).map((_, column) => Math.max(...lines.map((cells) => (cells[column] as string).length)));
 }
 
 /** Pads every cell but the last to its column's width; amounts align to the right. */
@@ -68,15 +65,20 @@ function lineOf(cells: Cells, widths: readonly number[]): string {
  */
 export function toTable(report: Report<unknown, unknown>, options: OutputOptions = {}): string {
   const locale = localeOf(options);
+  return withLocale(messageLocaleOf(locale), () => renderTable(report, locale));
+}
+
+function renderTable(report: Report<unknown, unknown>, locale: string): string {
   const summary = summaryLine(report, locale);
   const rows = breakRows(report, locale).map(cellsOf);
   if (rows.length === 0) {
     return `${summary}\n\n${TEXTS.noBreaks}`;
   }
 
-  const widths = widthsOf([HEADER, ...rows]);
+  const header = headerOf();
+  const widths = widthsOf([header, ...rows]);
   const rule = widths.map((width) => RULE.repeat(width));
-  const lines = [HEADER, rule, ...rows].map((cells) => lineOf(cells, widths).trimEnd());
+  const lines = [header, rule, ...rows].map((cells) => lineOf(cells, widths).trimEnd());
 
   return [summary, "", ...lines].join("\n");
 }

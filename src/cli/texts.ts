@@ -1,4 +1,6 @@
-export const TEXTS = {
+import { translated } from "#i18n";
+import { PT_BR } from "./texts.pt-br.js";
+const EN = {
   usage: `Usage:
   confere <internal> <external> [options]   reconcile two files (.csv, .ofx or .json)
   confere init [--force]                    write a commented confere.config.ts
@@ -36,4 +38,9 @@ Exit codes: 0 no breaks, 1 breaks found, 2 error.`,
     `cannot load "${path}". A .ts config needs Node.js 22.18 or newer; on older versions, rename it to .mjs.`,
   configExists: (path: string) => `"${path}" already exists. Use --force to overwrite it.`,
   configWritten: (path: string) => `Wrote ${path}. Edit it, then run: npx confere <internal> <external>`,
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const TEXTS = translated("cli.texts", { en: EN, "pt-BR": PT_BR });

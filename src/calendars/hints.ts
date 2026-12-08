@@ -1,6 +1,8 @@
 import { quote } from "#validation";
+import { translated } from "#i18n";
+import { PT_BR } from "./hints.pt-br.js";
 
-export const HINTS = {
+const EN = {
   invalidDate: (where: string, value: unknown) =>
     `${where}: ${quote(value)} is not a valid date in YYYY-MM-DD format.`,
   invalidRecurring: (value: unknown) =>
@@ -11,4 +13,9 @@ export const HINTS = {
   invalidCarnival: (value: unknown) => `calendars.br: "carnival" must be a boolean, got ${typeof value}.`,
   invalidDays: (days: unknown) =>
     `addBusinessDays: "days" must be a non-negative integer, got ${quote(days)}.`,
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const HINTS = translated("calendars.hints", { en: EN, "pt-BR": PT_BR });

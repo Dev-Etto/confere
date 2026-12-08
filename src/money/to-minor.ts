@@ -28,7 +28,7 @@ function parseValue(value: unknown, source: MoneySource, locale?: string): Decim
   }
 
   throw new ConfereError(ErrorCode.InvalidMoneyText, {
-    message: `value ${quote(value)} is a ${typeof value}, not a number or a money text.`,
+    message: HINTS.notMoney(quote(value), typeof value),
     hint: HINTS.moneyText,
   });
 }

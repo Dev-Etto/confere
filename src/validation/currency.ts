@@ -11,7 +11,7 @@ export function assertCurrency(currency: unknown, where = ""): asserts currency 
   }
 
   throw new ConfereError(ErrorCode.InvalidCurrency, {
-    message: `currency ${quote(currency)}${where} is not a valid ISO 4217 code.`,
+    message: HINTS.invalidCurrency(quote(currency), where),
     hint: HINTS.currency,
   });
 }

@@ -1,6 +1,6 @@
+import { formattingLocaleOf, getLocale } from "#i18n";
 import type { Break, BreakType, Report, Txn } from "#model";
 import { formatMoney } from "#money";
-import { DEFAULT_LOCALE } from "./options.js";
 import type { OutputOptions } from "./options.js";
 import { TEXTS } from "./texts.js";
 
@@ -17,7 +17,7 @@ const SEPARATOR = " · ";
 
 /** Throws a `TypeError` for a locale that is not a non-empty string, and returns it. */
 export function localeOf(options: OutputOptions): string {
-  const { locale = DEFAULT_LOCALE } = options;
+  const { locale = formattingLocaleOf(getLocale()) } = options;
   if (typeof locale !== "string" || locale === "") {
     throw new TypeError(TEXTS.invalidLocale(locale));
   }

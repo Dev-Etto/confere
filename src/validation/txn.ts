@@ -12,7 +12,7 @@ function assertDate(date: unknown, where: string): void {
   }
 
   throw new ConfereError(ErrorCode.InvalidDate, {
-    message: `date ${quote(date)}${where} is not a valid date in YYYY-MM-DD format.`,
+    message: HINTS.invalidDate(quote(date), where),
     hint: HINTS.date,
   });
 }
@@ -42,7 +42,7 @@ function sourceKey(txn: Txn): string {
  * ```
  */
 export function assertValidTxn(txn: Txn): void {
-  const where = ` (txn ${quote(txn.id)})`;
+  const where = HINTS.txnWhere(quote(txn.id));
 
   assertAmount(txn.amount, where);
   assertCurrency(txn.currency, where);
@@ -75,7 +75,7 @@ export function assertValidTxns(txns: readonly Txn[]): void {
     const key = sourceKey(txn);
     if (seen.has(key)) {
       throw new ConfereError(ErrorCode.DuplicateId, {
-        message: `txn ${quote(txn.id)} appears more than once in source ${quote(txn.source)}.`,
+        message: HINTS.duplicateId(quote(txn.id), quote(txn.source)),
         hint: HINTS.uniqueId,
       });
     }

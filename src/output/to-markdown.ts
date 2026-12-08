@@ -1,3 +1,4 @@
+import { messageLocaleOf, withLocale } from "#i18n";
 import { BreakType } from "#model";
 import type { Report } from "#model";
 import type { OutputOptions } from "./options.js";
@@ -66,6 +67,10 @@ function breaksSection(rows: readonly BreakRow[]): string[] {
  */
 export function toMarkdown(report: Report<unknown, unknown>, options: OutputOptions = {}): string {
   const locale = localeOf(options);
+  return withLocale(messageLocaleOf(locale), () => renderMarkdown(report, locale));
+}
+
+function renderMarkdown(report: Report<unknown, unknown>, locale: string): string {
   const sections = [
     [`## ${TEXTS.title}`],
     summaryTable(report),

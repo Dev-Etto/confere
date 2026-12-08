@@ -13,6 +13,7 @@ export type {
   RecurringHoliday,
 } from "./calendars/index.js";
 export { ConfereError, ErrorCode, errorDocsUrl } from "./errors/index.js";
+export { getLocale, Locale, setLocale } from "./i18n/index.js";
 export type { ConfereErrorDetails } from "./errors/index.js";
 export {
   assertValidTxn,
@@ -57,6 +58,7 @@ export type {
 } from "./reconciler/index.js";
 export { explain, ExplanationStatus, Side } from "./explain/index.js";
 export type {
+  ExplainOptions,
   BreakExplanation,
   Explanation,
   MatchedExplanation,

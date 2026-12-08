@@ -1,4 +1,6 @@
 import type { PayoutTotals } from "./totals.js";
+import { translated } from "#i18n";
+import { PT_BR } from "./reasons.pt-br.js";
 
 const sumOf = (totals: PayoutTotals) =>
   totals.fees === 0 ? `${totals.net}` : `${totals.gross} minus fees of ${totals.fees} = ${totals.net}`;
@@ -8,7 +10,7 @@ const payoutOf = (payoutId: string) => `payout ${JSON.stringify(payoutId)}`;
 const groupOf = (count: number, expected: string, totals: PayoutTotals) =>
   `the ${count} transaction(s) expected on ${expected} add up to ${sumOf(totals)} (minor units)`;
 
-export const REASONS = {
+const EN = {
   matchedById: (payoutId: string, count: number, totals: PayoutTotals) =>
     `${payoutOf(payoutId)}: ${count} transaction(s) add up to ${sumOf(totals)} (minor units), the amount of the credit`,
   mismatchById: (payoutId: string, count: number, totals: PayoutTotals, credit: number, currency: string) =>
@@ -65,4 +67,9 @@ export const REASONS = {
   invalidMaxGroupSize: (value: unknown) => `PayoutRule: "maxGroupSize" must be a positive integer, got ${String(value)}.`,
   invalidFee: (value: unknown) =>
     `PayoutRule: "fee" must be a FeeRule or { percent, fixed, rounding }, got ${value === null ? "null" : typeof value}.`,
-} as const;
+};
+
+/** The messages of this module, in English. */
+export type Messages = typeof EN;
+
+export const REASONS = translated("rules.payout", { en: EN, "pt-BR": PT_BR });

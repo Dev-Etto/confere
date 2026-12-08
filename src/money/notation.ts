@@ -55,9 +55,7 @@ export function inferNotation(number: string, source: MoneySource): MoneyNotatio
   const ambiguous = AMBIGUOUS_SEPARATOR.exec(number)?.groups;
   if (ambiguous !== undefined) {
     throw new ConfereError(ErrorCode.AmbiguousMoneyText, {
-      message:
-        `value ${quote(source.value)} is ambiguous: ${quote(ambiguous.separator)} can be ` +
-        "a thousands or a decimal separator.",
+      message: HINTS.ambiguousDetail(quote(source.value), quote(ambiguous.separator)),
       hint: HINTS.ambiguous,
     });
   }

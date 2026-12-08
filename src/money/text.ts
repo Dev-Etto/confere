@@ -24,7 +24,7 @@ const NOT_FOUND = -1;
 
 function invalidText(source: MoneySource): ConfereError {
   return new ConfereError(ErrorCode.InvalidMoneyText, {
-    message: `value ${quote(source.value)} is not a money amount in ${source.currency}.`,
+    message: HINTS.invalidText(quote(source.value), source.currency),
     hint: HINTS.moneyText,
   });
 }
