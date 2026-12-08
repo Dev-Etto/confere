@@ -53,6 +53,9 @@ export class ConfereError extends Error {
   /** Stable error code. Match on it instead of on the message. */
   readonly code: ErrorCode;
 
+  /** What happened, without the hint and the docs link. */
+  readonly detail: string;
+
   /** How to fix the problem (also part of the message). */
   readonly hint: string;
 
@@ -71,6 +74,7 @@ export class ConfereError extends Error {
     super(message, details.cause === undefined ? undefined : { cause: details.cause });
 
     this.code = code;
+    this.detail = details.message;
     this.hint = details.hint;
     this.docsUrl = docsUrl;
     this.#captureStackWithCode();

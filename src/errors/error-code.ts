@@ -27,6 +27,8 @@ export const ErrorCode = {
   InvalidMoneyText: "CONFERE_INVALID_MONEY_TEXT",
   /** A money text could be read in two ways (e.g. `"1.234"`: 1234 or 1.234) and no locale was given. */
   AmbiguousMoneyText: "CONFERE_AMBIGUOUS_MONEY_TEXT",
+  /** A CSV cannot be read: an unclosed quote, a row with the wrong number of fields, or bytes in the wrong encoding. */
+  InvalidCsv: "CONFERE_INVALID_CSV",
 } as const;
 
 /** One of the values of {@link ErrorCode}, e.g. `"CONFERE_FLOAT_AMOUNT"`. */
