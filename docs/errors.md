@@ -34,6 +34,7 @@ Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float
 | [`CONFERE_INVALID_MONEY_TEXT`](#confere_invalid_money_text)     | A money text cannot be read as an amount          |
 | [`CONFERE_AMBIGUOUS_MONEY_TEXT`](#confere_ambiguous_money_text) | A money text can be read two ways without locale |
 | [`CONFERE_INVALID_CSV`](#confere_invalid_csv)                   | A CSV cannot be read                              |
+| [`CONFERE_INVALID_CNAB`](#confere_invalid_cnab)                 | A CNAB return file cannot be read                 |
 
 ## CONFERE_FLOAT_AMOUNT
 
@@ -214,3 +215,30 @@ parseCsv("data;valor\n01/12/2026;10,00;extra\n");
 ```ts
 parseCsv(readFileSync("extrato.csv"), { encoding: "latin1", delimiter: ";" });
 ```
+
+## CONFERE_INVALID_CNAB
+
+**Cause:** `parseCnab` or `fromCnab` (from `confere/br`) could not read a CNAB return file. The message says the line:
+
+- the file is empty;
+- a line is not 240 or 400 characters wide, or has a different width from the first line (a cut or hand-edited file, or a UTF-8 file read as Latin-1);
+- the first line is not the header of a return file ("retorno"), e.g. it is a remessa file;
+- no layout reads the bank code of the header;
+- a segment U comes with no segment T before it;
+- an amount has something other than digits, or a date does not exist;
+- `fromCnab` found a paid boleto with no amount paid, or with no credit or occurrence date.
+
+**Example:**
+
+```ts
+parseCnab(readFileSync("retorno.ret"));
+// no CNAB 400 layout reads bank "748". Layouts for CNAB 400: itau-400, bradesco-400.
+```
+
+**Fix:** check the line in the file. For a bank confere does not ship, pass a layout with its positions, as in [How to add a bank](./cnab.md#how-to-add-a-bank):
+
+```ts
+parseCnab(readFileSync("retorno.ret"), { layouts: [sicredi400] });
+```
+
+A file saved as UTF-8 needs `{ encoding: "utf-8" }`: accented letters take two bytes there, and the lines come out too wide when read as Latin-1.
