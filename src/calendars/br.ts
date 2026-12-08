@@ -5,7 +5,7 @@ import { HINTS } from "./hints.js";
 import type { Holiday, MovableHoliday } from "./holiday.js";
 
 /**
- * Options of {@link br}.
+ * Options of `calendars.br()`.
  */
 export interface BrazilCalendarOptions {
   /**
@@ -107,4 +107,7 @@ export function br(options: BrazilCalendarOptions = {}): CustomCalendar {
  * calendar.isBusinessDay("2026-11-20"); // false
  * ```
  */
-export const calendars = Object.freeze({ br });
+export const calendars = Object.freeze({
+  /** The Brazilian national banking calendar, with Carnival as a holiday by default. */
+  br,
+});

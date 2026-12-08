@@ -160,6 +160,9 @@ export class FeeRule extends Rule {
   /**
    * The fee on a gross amount in minor units.
    *
+   * @param amount - The gross amount, in minor units.
+   * @returns The percentage part, rounded, plus the fixed fee.
+   *
    * @example
    * ```ts
    * new FeeRule({ percent: 3.99 }).feeOf(10_000); // 399
@@ -169,7 +172,13 @@ export class FeeRule extends Rule {
     return multiplyRounded(amount, this.#fraction, this.#rounding) + this.#fixed;
   }
 
-  /** Matches sales with what was received after the fee, within the date window. */
+  /**
+   * Matches sales with what was received after the fee, within the date window.
+   *
+   * @param left - Remaining transactions from the left (internal) side.
+   * @param right - Remaining transactions from the right (external) side.
+   * @returns The matches, breaks and rejections, and what is left for the next rule.
+   */
   match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
     return matchInWindows(this.#strategy, left, right);
   }

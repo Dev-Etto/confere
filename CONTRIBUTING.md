@@ -22,7 +22,8 @@ npm ci
 
 | Command              | What it does                                                        |
 | -------------------- | ------------------------------------------------------------------- |
-| `npm run lint`       | Runs ESLint                                                         |
+| `npm run lint`       | Runs ESLint and checks that every public export is documented       |
+| `npm run docs`       | Builds the API documentation site with TypeDoc into `site/`         |
 | `npm run typecheck`  | Type-checks the code with `tsc --noEmit`                            |
 | `npm test`           | Runs the Jest test suite with coverage                              |
 | `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
@@ -39,6 +40,10 @@ CI runs these commands on Node 22 and 24 for every push and pull request. Run th
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
 - **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`. Build transactions with the builders of `confere/testing` (`txn`, `ledger`, `statement`); its matchers (`toHaveNoBreaks`, `toHaveBreak`, `toHaveMatched`) are registered for every test in `src/jest.setup.ts`. See [docs/testing.md](docs/testing.md).
 - **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, `src/ofx/` as `confere/ofx`, `src/cli/` as `confere/cli` (plus the `confere` command), `src/testing/` as `confere/testing`, and tests import them as `import { presets } from "confere/br";`.
+
+### Documentation
+
+Every public export has TSDoc: a description, `@param`, `@returns`, `@throws` when it throws, and an `@example` for functions and methods. `npm run lint` runs TypeDoc's validation, which fails on an undocumented export or a broken `{@link}`. Internal code keeps a one-line comment only when the reason is not obvious. The site is published to GitHub Pages on every release, with the guides in `docs/` as pages.
 
 ### Messages
 

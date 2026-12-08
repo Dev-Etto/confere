@@ -62,7 +62,7 @@ function withLines<Column extends string>(
  * @param options - How to read the CSV, the source name and the currency.
  * @returns One transaction per line, in the order of the file.
  * @throws TypeError if an option is invalid.
- * @throws {@link ConfereError} `CONFERE_INVALID_CSV` if the file cannot be read, or the error of the mapping, at its line.
+ * @throws `ConfereError` `CONFERE_INVALID_CSV` if the file cannot be read, or the error of the mapping, at its line.
  *
  * @example
  * ```ts

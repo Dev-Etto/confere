@@ -82,7 +82,13 @@ export class AmountDateRule extends Rule {
     return this.#toleranceDays;
   }
 
-  /** Matches the transactions by `currency + amount` within the date window. */
+  /**
+   * Matches the transactions by `currency + amount` within the date window.
+   *
+   * @param left - Remaining transactions from the left (internal) side.
+   * @param right - Remaining transactions from the right (external) side.
+   * @returns The matches, breaks and rejections, and what is left for the next rule.
+   */
   match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
     return matchInWindows(this.#strategy, left, right);
   }

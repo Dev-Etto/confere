@@ -106,7 +106,8 @@
     "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
     "test:smoke": "node scripts/smoke-test.js",
     "bench": "npm run build && node --max-old-space-size=8192 scripts/benchmark.js",
-    "lint": "eslint .",
+    "lint": "eslint . && typedoc --emit none",
+    "docs": "typedoc",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
@@ -140,6 +141,7 @@
     "jest": "^30.5.2",
     "rimraf": "^6.1.4",
     "ts-jest": "^29.4.15",
+    "typedoc": "^0.28.20",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   }

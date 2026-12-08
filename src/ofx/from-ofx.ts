@@ -17,7 +17,7 @@ const byFitId = (transaction: OfxTransaction): string => transaction.fitId;
  * @param options - The source name, the reference and the encoding.
  * @returns The transactions, in the order of the file.
  * @throws TypeError if the source, the reference or the encoding is invalid.
- * @throws {@link ConfereError} as {@link parseOfx}, or if two transactions share a `FITID`.
+ * @throws `ConfereError` as {@link parseOfx}, or if two transactions share a `FITID`.
  *
  * @example
  * ```ts

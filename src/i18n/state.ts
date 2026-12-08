@@ -21,6 +21,11 @@ let current: Locale = Locale.En;
  * The language of the messages, set by {@link setLocale}.
  *
  * @returns The current locale. Default: `"en"`.
+ *
+ * @example
+ * ```ts
+ * getLocale(); // "en"
+ * ```
  */
 export function getLocale(): Locale {
   return current;

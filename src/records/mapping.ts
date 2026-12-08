@@ -12,8 +12,6 @@ export type ColumnOf<Row, Value> = {
  */
 export type FieldSource<Row, Value> = ColumnOf<Row, Value> | ((row: Row) => Value);
 
-type Optional<Value> = Value | null | undefined;
-
 /**
  * How to build a transaction from one record.
  *
@@ -47,10 +45,10 @@ export interface RecordMapping<Row> {
   readonly currency?: FieldSource<Row, string>;
 
   /** Shared reference, e.g. a Pix `txid`. `null` and `undefined` mean no reference. */
-  readonly reference?: FieldSource<Row, Optional<string>>;
+  readonly reference?: FieldSource<Row, string | null | undefined>;
 
   /** Other party of the transaction. `null` and `undefined` mean unknown. */
-  readonly counterparty?: FieldSource<Row, Optional<string>>;
+  readonly counterparty?: FieldSource<Row, string | null | undefined>;
 }
 
 /**

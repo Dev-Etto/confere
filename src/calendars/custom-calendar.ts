@@ -102,13 +102,25 @@ export class CustomCalendar implements BusinessCalendar {
     return this.#exceptions;
   }
 
-  /** Whether `date` is a holiday (weekends aside). Throws a `TypeError` for an invalid date. */
+  /**
+   * Whether `date` is a holiday (weekends aside).
+   *
+   * @param date - A date as `YYYY-MM-DD`.
+   * @returns `true` on a holiday that no exception removes.
+   * @throws TypeError for an invalid date.
+   */
   isHoliday(date: string): boolean {
     assertDate("isHoliday", date);
     return this.#holidaySet.has(date);
   }
 
-  /** Whether money moves on `date`. Throws a `TypeError` for an invalid date. */
+  /**
+   * Whether money moves on `date`.
+   *
+   * @param date - A date as `YYYY-MM-DD`.
+   * @returns `false` on the weekend and on holidays.
+   * @throws TypeError for an invalid date.
+   */
   isBusinessDay(date: string): boolean {
     assertDate("isBusinessDay", date);
     return this.#isBusinessDay(date);
@@ -117,8 +129,17 @@ export class CustomCalendar implements BusinessCalendar {
   /**
    * The date `days` business days after `date` (D+N): Friday plus one is
    * Monday. With `0`, `date` itself if it is a business day, otherwise the
-   * next one. Throws a `TypeError` for an invalid date or a negative or
-   * fractional `days`.
+   * next one.
+   *
+   * @param date - The start date, as `YYYY-MM-DD`.
+   * @param days - How many business days to add, a non-negative integer.
+   * @returns The resulting date, as `YYYY-MM-DD`.
+   * @throws TypeError for an invalid date, or a negative or fractional `days`.
+   *
+   * @example
+   * ```ts
+   * calendars.br().addBusinessDays("2026-12-24", 1); // "2026-12-28"
+   * ```
    */
   addBusinessDays(date: string, days: number): string {
     assertDate("addBusinessDays", date);
@@ -143,6 +164,9 @@ export class CustomCalendar implements BusinessCalendar {
    * A new calendar with more holidays. A date that was an exception becomes
    * a holiday again.
    *
+   * @param holidays - Dates, recurring `{ month, day }` or movable rules.
+   * @returns A new calendar; this one does not change.
+   *
    * @example
    * ```ts
    * const saoPaulo = national.add({ month: 1, day: 25 }, { month: 7, day: 9 });
@@ -160,6 +184,9 @@ export class CustomCalendar implements BusinessCalendar {
    * A new calendar without the given holidays. A date that is not one of the
    * holidays (e.g. a day a recurring holiday falls on) becomes an exception:
    * no holiday applies on it.
+   *
+   * @param holidays - The holidays to remove, or dates on which no holiday applies.
+   * @returns A new calendar; this one does not change.
    *
    * @example
    * ```ts

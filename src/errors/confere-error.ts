@@ -7,6 +7,12 @@ const DOCS_URL = "https://github.com/Dev-Etto/confere/blob/main/docs/errors.md";
  *
  * @param code - The error code.
  * @returns The URL of the code's section in `docs/errors.md`.
+ *
+ * @example
+ * ```ts
+ * errorDocsUrl(ErrorCode.FloatAmount);
+ * // "https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float_amount"
+ * ```
  */
 export function errorDocsUrl(code: ErrorCode): string {
   return `${DOCS_URL}#${code.toLowerCase()}`;

@@ -43,7 +43,7 @@ function dateOf(record: CnabRecord): string {
  * @param options - The source name, the reference, more layouts and the encoding.
  * @returns One transaction per paid boleto, in the order of the file.
  * @throws TypeError if the source, the reference, a layout or the encoding is invalid.
- * @throws {@link ConfereError} as {@link parseCnab}, or if a paid boleto has no amount paid or no date.
+ * @throws `ConfereError` as {@link parseCnab}, or if a paid boleto has no amount paid or no date.
  *
  * @example
  * ```ts

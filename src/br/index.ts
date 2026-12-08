@@ -1,3 +1,8 @@
+/**
+ * Brazil: Pix and boleto presets, `toMinor`/`formatMoney` in BRL, reference normalizers and CNAB 240/400 return files.
+ *
+ * @module confere/br
+ */
 export { cnabLayouts, fromCnab, parseCnab } from "./cnab/index.js";
 export type {
   CnabDateField,

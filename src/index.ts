@@ -1,4 +1,9 @@
 /**
+ * The core: transactions, the `Reconciler` and its rules, `explain()`, money helpers, calendars, report outputs and errors.
+ *
+ * @module confere
+ */
+/**
  * Current version of the library.
  */
 export const VERSION = "0.0.0";
