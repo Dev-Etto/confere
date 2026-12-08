@@ -29,7 +29,8 @@
       "#validation": ["./src/validation/index.ts"],
       "confere": ["./src/index.ts"],
       "confere/br": ["./src/br/index.ts"],
-      "confere/csv": ["./src/csv/index.ts"]
+      "confere/csv": ["./src/csv/index.ts"],
+      "confere/ofx": ["./src/ofx/index.ts"]
     }
   },
   "include": ["src/**/*.ts"],

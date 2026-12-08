@@ -36,6 +36,16 @@
         "default": "./dist/cjs/csv/index.js"
       }
     },
+    "./ofx": {
+      "import": {
+        "types": "./dist/esm/ofx/index.d.ts",
+        "default": "./dist/esm/ofx/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/ofx/index.d.ts",
+        "default": "./dist/cjs/ofx/index.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "imports": {

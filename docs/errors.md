@@ -34,6 +34,7 @@ Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float
 | [`CONFERE_INVALID_MONEY_TEXT`](#confere_invalid_money_text)     | A money text cannot be read as an amount          |
 | [`CONFERE_AMBIGUOUS_MONEY_TEXT`](#confere_ambiguous_money_text) | A money text can be read two ways without locale |
 | [`CONFERE_INVALID_CSV`](#confere_invalid_csv)                   | A CSV cannot be read                              |
+| [`CONFERE_INVALID_OFX`](#confere_invalid_ofx)                   | An OFX file cannot be read                        |
 
 ## CONFERE_FLOAT_AMOUNT
 
@@ -214,3 +215,21 @@ parseCsv("data;valor\n01/12/2026;10,00;extra\n");
 ```ts
 parseCsv(readFileSync("extrato.csv"), { encoding: "latin1", delimiter: ";" });
 ```
+
+## CONFERE_INVALID_OFX
+
+**Cause:** `parseOfx` or `fromOfx` (from `confere/ofx`) could not read the file. The message says the line:
+
+- the file has no bank (`STMTRS`) or credit card (`CCSTMTRS`) statement, e.g. it is an HTML error page;
+- a statement has no `CURDEF`, or a transaction (`STMTTRN`) has no `FITID`, `TRNTYPE`, `DTPOSTED` or `TRNAMT`;
+- a date does not start with `YYYYMMDD`, or an amount is not a decimal like `-12.90` or `-12,90`.
+
+**Example:**
+
+```
+<STMTTRN>
+<TRNTYPE>DEBIT
+<DTPOSTED>02/12/2026
+```
+
+**Fix:** export the file again from the bank. When the bank's file is wrong, report it to the bank, or fix the line before reading it. An amount with more decimals than the currency allows keeps its own code, [`CONFERE_TOO_MANY_DECIMALS`](#confere_too_many_decimals), with the line in the message.
