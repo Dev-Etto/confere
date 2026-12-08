@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
+  "bin": {
+    "confere": "./dist/esm/cli/bin.js"
+  },
   "exports": {
     ".": {
       "import": {
@@ -46,16 +49,29 @@
         "default": "./dist/cjs/ofx/index.js"
       }
     },
+    "./cli": {
+      "import": {
+        "types": "./dist/esm/cli/index.d.ts",
+        "default": "./dist/esm/cli/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/cli/index.d.ts",
+        "default": "./dist/cjs/cli/index.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "imports": {
+    "#br": "./dist/esm/br/index.js",
     "#calendars": "./dist/esm/calendars/index.js",
+    "#csv": "./dist/esm/csv/index.js",
     "#dates": "./dist/esm/dates/index.js",
     "#dedupe": "./dist/esm/dedupe/index.js",
     "#errors": "./dist/esm/errors/index.js",
     "#explain": "./dist/esm/explain/index.js",
     "#model": "./dist/esm/model/index.js",
     "#money": "./dist/esm/money/index.js",
+    "#ofx": "./dist/esm/ofx/index.js",
     "#output": "./dist/esm/output/index.js",
     "#reconciler": "./dist/esm/reconciler/index.js",
     "#records": "./dist/esm/records/index.js",

@@ -32,12 +32,12 @@ CI runs these commands on Node 22 and 24 for every push and pull request. Run th
 
 ## Imports
 
-`src/` is split into modules (`calendars`, `dates`, `dedupe`, `errors`, `explain`, `model`, `money`, `output`, `reconciler`, `records`, `rules`, `validation`), each with an `index.ts` barrel.
+`src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `errors`, `explain`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `validation`), each with an `index.ts` barrel.
 
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
 - **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`
-- **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, `src/ofx/` as `confere/ofx`, and tests import them as `import { presets } from "confere/br";`.
+- **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, `src/ofx/` as `confere/ofx`, `src/cli/` as `confere/cli` (plus the `confere` command), and tests import them as `import { presets } from "confere/br";`.
 
 ### Build and entry points
 

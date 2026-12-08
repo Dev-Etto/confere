@@ -35,6 +35,10 @@ describe("toTable", () => {
     expect(toTable(report, { locale: "pt-BR" })).toMatchSnapshot();
   });
 
+  it("counts a single break in the singular", () => {
+    expect(toTable(confere([txn("ledger", "pay_1", 100, "2026-12-01")], []))).toMatch(/^0 matched · 1 break · /);
+  });
+
   it("says when there are no breaks", () => {
     expect(toTable(clean)).toBe("1 matched · 0 breaks · everything explained\n\nNo breaks: every transaction matched.");
   });

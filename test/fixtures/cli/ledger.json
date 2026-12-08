@@ -1,0 +1,4 @@
+[
+  { "id": "pay_1", "amount": 10000, "currency": "BRL", "date": "2026-12-01", "reference": "E1" },
+  { "id": "pay_2", "amount": 25050, "currency": "BRL", "date": "2026-12-02", "reference": "E2" }
+]
