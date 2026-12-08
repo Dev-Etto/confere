@@ -32,4 +32,12 @@ export default tseslint.config(
       'jsdoc/require-jsdoc': 'off',
     },
   },
+  {
+    files: ['src/jest.setup.ts'],
+    rules: {
+      '@typescript-eslint/no-namespace': 'off',
+      '@typescript-eslint/no-empty-object-type': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
 );

@@ -1,17 +1,16 @@
 import { AmountDateRule, BreakType, confere, defaultRules, DuplicateField, Reconciler, ReferenceRule } from "confere";
-import type { Txn } from "confere";
+import { createBuilders } from "confere/testing";
 
-const txn = (source: string, id: string, date: string, extra: Partial<Txn> = {}): Txn => ({
-  id,
-  source,
-  amount: 10_000,
-  currency: "BRL",
-  date,
-  ...extra,
-});
+const { ledger: ledgerOf, statement, txn } = createBuilders({ amount: 10_000 });
 
-const ledger = [txn("ledger", "pay_1", "2026-12-01", { reference: "e1" }), txn("ledger", "pay_2", "2026-12-03")];
-const bank = [txn("bank", "stmt_1", "2026-12-02", { reference: "E1 " }), txn("bank", "stmt_2", "2026-12-04")];
+const ledger = ledgerOf([
+  { id: "pay_1", date: "2026-12-01", reference: "e1" },
+  { id: "pay_2", date: "2026-12-03" },
+]);
+const bank = statement([
+  { id: "stmt_1", date: "2026-12-02", reference: "E1 " },
+  { id: "stmt_2", date: "2026-12-04" },
+]);
 
 describe("defaultRules", () => {
   it("runs by reference first, then by amount and date on the same day", () => {
@@ -60,8 +59,8 @@ describe("confere", () => {
 
   it("finds duplicates by the configured fields", () => {
     const copies = [
-      txn("ledger", "pay_1", "2026-12-01", { counterparty: "Ana" }),
-      txn("ledger", "pay_2", "2026-12-01", { counterparty: "Ana" }),
+      txn({ id: "pay_1", date: "2026-12-01", counterparty: "Ana" }),
+      txn({ id: "pay_2", date: "2026-12-01", counterparty: "Ana" }),
     ];
     const report = confere(copies, [], {
       duplicates: { fields: [DuplicateField.Amount, DuplicateField.Date, DuplicateField.Counterparty] },

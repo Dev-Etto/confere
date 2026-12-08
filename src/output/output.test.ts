@@ -1,30 +1,24 @@
 import { confere, toCSV, toMarkdown, toTable } from "confere";
-import type { Txn } from "confere";
+import { ledger, statement } from "confere/testing";
 
-const txn = (source: string, id: string, amount: number, date: string, reference?: string, currency = "BRL"): Txn => ({
-  id,
-  source,
-  amount,
-  currency,
-  date,
-  ...(reference === undefined ? {} : { reference }),
-});
-
-const ledger = [
-  txn("ledger", "pay_1", 10000, "2026-12-01", "E1"),
-  txn("ledger", "pay_2", 25050, "2026-12-02", "E2"),
-  txn("ledger", "=HYPERLINK(1)", 990, "2026-12-03", "E3|x"),
-  txn("ledger", "pay_4", 123456, "2026-12-04", undefined, "USD"),
-];
-
-const bank = [
-  txn("bank", "stmt_1", 10000, "2026-12-01", "E1"),
-  txn("bank", "stmt_2", 25000, "2026-12-02", "E2"),
-  txn("bank", 'stmt "9"|\nx', 5000, "2026-12-05"),
-];
-
-const report = confere(ledger, bank);
-const clean = confere([txn("ledger", "pay_1", 100, "2026-12-01", "E1")], [txn("bank", "stmt_1", 100, "2026-12-01", "E1")]);
+const report = confere(
+  ledger([
+    { id: "pay_1", amount: 10000, date: "2026-12-01", reference: "E1" },
+    { id: "pay_2", amount: 25050, date: "2026-12-02", reference: "E2" },
+    { id: "=HYPERLINK(1)", amount: 990, date: "2026-12-03", reference: "E3|x" },
+    { id: "pay_4", amount: 123456, date: "2026-12-04", currency: "USD" },
+  ]),
+  statement([
+    { id: "stmt_1", amount: 10000, date: "2026-12-01", reference: "E1" },
+    { id: "stmt_2", amount: 25000, date: "2026-12-02", reference: "E2" },
+    { id: 'stmt "9"|\nx', amount: 5000, date: "2026-12-05" },
+  ]),
+);
+const clean = confere(
+  ledger([{ id: "pay_1", amount: 100, date: "2026-12-01", reference: "E1" }]),
+  statement([{ id: "stmt_1", amount: 100, date: "2026-12-01", reference: "E1" }]),
+);
+const single = ledger([{ id: "pay_1", amount: 100, date: "2026-12-01" }]);
 
 describe("toTable", () => {
   it("renders the summary and the breaks", () => {
@@ -36,7 +30,7 @@ describe("toTable", () => {
   });
 
   it("counts a single break in the singular", () => {
-    expect(toTable(confere([txn("ledger", "pay_1", 100, "2026-12-01")], []))).toMatch(/^0 matched · 1 break · /);
+    expect(toTable(confere(single, []))).toMatch(/^0 matched · 1 break · /);
   });
 
   it("says when there are no breaks", () => {
@@ -74,7 +68,7 @@ describe("toMarkdown", () => {
   });
 
   it("writes the expected settlement of pending breaks in the CSV", () => {
-    const pending = confere([txn("ledger", "pay_1", 100, "2026-12-01")], [], {
+    const pending = confere(single, [], {
       settlement: { calendar: { isBusinessDay: () => true, addBusinessDays: () => "2026-12-31" }, days: 30 },
       asOf: "2026-12-10",
     });
