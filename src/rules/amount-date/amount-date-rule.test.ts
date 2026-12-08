@@ -1,24 +1,11 @@
 import { AmountDateRule, BreakType, Rule } from "confere";
 import type { AmountDateRuleOptions, Txn } from "confere";
-
-const txn = (
-  source: string,
-  id: string,
-  amount: number,
-  date: string,
-  currency = "BRL",
-): Txn => ({
-  id,
-  source,
-  amount,
-  currency,
-  date,
-});
+import { txn } from "confere/testing";
 
 const ledger = (id: string, amount: number, date: string, currency?: string) =>
-  txn("ledger", id, amount, date, currency);
+  txn({ id, amount, date, currency });
 const bank = (id: string, amount: number, date: string, currency?: string) =>
-  txn("bank", id, amount, date, currency);
+  txn({ source: "bank", id, amount, date, currency });
 
 const ids = (list: readonly Txn[]) => list.map((t) => t.id);
 const pairs = (rule: AmountDateRule, left: Txn[], right: Txn[]) =>

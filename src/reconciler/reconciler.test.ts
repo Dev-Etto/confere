@@ -9,6 +9,7 @@ import {
   Rule,
 } from "confere";
 import type { Report, RuleResult, Txn } from "confere";
+import { txn } from "confere/testing";
 
 interface Payment {
   readonly orderId: string;
@@ -18,35 +19,18 @@ interface StatementLine {
   readonly line: number;
 }
 
-const payment = (
-  id: string,
-  amount: number,
-  date: string,
-  reference?: string,
-): Txn<Payment> => ({
-  id,
-  source: "ledger",
-  amount,
-  currency: "BRL",
-  date,
-  original: { orderId: `ord_${id}` },
-  ...(reference === undefined ? {} : { reference }),
-});
+const payment = (id: string, amount: number, date: string, reference?: string) =>
+  txn<Payment>({ id, amount, date, reference, original: { orderId: `ord_${id}` } });
 
-const line = (
-  id: string,
-  amount: number,
-  date: string,
-  reference?: string,
-): Txn<StatementLine> => ({
-  id,
-  source: "bank",
-  amount,
-  currency: "BRL",
-  date,
-  original: { line: Number(id.replace("stmt_", "")) },
-  ...(reference === undefined ? {} : { reference }),
-});
+const line = (id: string, amount: number, date: string, reference?: string) =>
+  txn<StatementLine>({
+    source: "bank",
+    id,
+    amount,
+    date,
+    reference,
+    original: { line: Number(id.replace("stmt_", "")) },
+  });
 
 const payments = [
   payment("pay_1", 10_000, "2026-12-01", "E1"),
@@ -267,13 +251,7 @@ describe("Reconciler", () => {
   });
 
   it("counts the unexplained amount per currency, using absolute values", () => {
-    const refund: Txn = {
-      id: "ref_1",
-      source: "ledger",
-      amount: -500,
-      currency: "USD",
-      date: "2026-12-01",
-    };
+    const refund = txn({ id: "ref_1", amount: -500, currency: "USD", date: "2026-12-01" });
     const report = reconciler.run([refund], []);
 
     expect(report.summary.unexplained).toEqual({ USD: 500 });

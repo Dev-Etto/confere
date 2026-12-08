@@ -1,27 +1,19 @@
 import { AmountDateRule, Reconciler, ReconcilerEvent, ReconcilerStage, ReferenceRule } from "confere";
-import type { Break, Match, ReconcilerProgress, Txn } from "confere";
+import type { Break, Match, ReconcilerProgress } from "confere";
+import { ledger, statement } from "confere/testing";
 
-const txn = (source: string, id: string, amount: number, date: string, reference?: string): Txn => ({
-  id,
-  source,
-  amount,
-  currency: "BRL",
-  date,
-  ...(reference === undefined ? {} : { reference }),
-});
+const left = ledger([
+  { id: "pay_1", amount: 5_000, date: "2026-12-01", reference: "E1" },
+  { id: "pay_2", amount: 5_000, date: "2026-12-01", reference: "E1" },
+  { id: "pay_3", amount: 7_000, date: "2026-12-02" },
+  { id: "pay_4", amount: 2_000, date: "2026-12-04" },
+]);
 
-const left = [
-  txn("ledger", "pay_1", 5_000, "2026-12-01", "E1"),
-  txn("ledger", "pay_2", 5_000, "2026-12-01", "E1"),
-  txn("ledger", "pay_3", 7_000, "2026-12-02"),
-  txn("ledger", "pay_4", 2_000, "2026-12-04"),
-];
-
-const right = [
-  txn("bank", "stmt_1", 5_000, "2026-12-01", "E1"),
-  txn("bank", "stmt_3", 7_000, "2026-12-03"),
-  txn("bank", "stmt_9", 9_900, "2026-12-05"),
-];
+const right = statement([
+  { id: "stmt_1", amount: 5_000, date: "2026-12-01", reference: "E1" },
+  { id: "stmt_3", amount: 7_000, date: "2026-12-03" },
+  { id: "stmt_9", amount: 9_900, date: "2026-12-05" },
+]);
 
 const newReconciler = () => new Reconciler({ rules: [new ReferenceRule(), new AmountDateRule({ toleranceDays: 1 })] });
 

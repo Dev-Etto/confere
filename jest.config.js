@@ -4,7 +4,8 @@ export default {
   roots: ["<rootDir>/src"],
   extensionsToTreatAsEsm: [".ts"],
   collectCoverage: true,
-  collectCoverageFrom: ["src/**/*.ts", "!src/**/*.test.ts", "!src/cli/bin.ts"],
+  collectCoverageFrom: ["src/**/*.ts", "!src/**/*.test.ts", "!src/cli/bin.ts", "!src/jest.setup.ts"],
+  setupFilesAfterEnv: ["<rootDir>/src/jest.setup.ts"],
   coverageReporters: ["text", "lcov"],
   moduleNameMapper: {
     "^(\\.{1,2}/.*)\\.js$": "$1",
@@ -15,6 +16,7 @@ export default {
     "^confere/csv$": "<rootDir>/src/csv/index.ts",
     "^confere/ofx$": "<rootDir>/src/ofx/index.ts",
     "^confere/cli$": "<rootDir>/src/cli/index.ts",
+    "^confere/testing$": "<rootDir>/src/testing/index.ts",
   },
   transform: {
     "^.+\\.ts$": ["ts-jest", { useESM: true }],

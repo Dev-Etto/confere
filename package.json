@@ -59,6 +59,16 @@
         "default": "./dist/cjs/cli/index.js"
       }
     },
+    "./testing": {
+      "import": {
+        "types": "./dist/esm/testing/index.d.ts",
+        "default": "./dist/esm/testing/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/testing/index.d.ts",
+        "default": "./dist/cjs/testing/index.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "imports": {
@@ -82,7 +92,8 @@
   "files": [
     "dist",
     "src",
-    "!src/**/*.test.ts"
+    "!src/**/*.test.ts",
+    "!src/jest.setup.ts"
   ],
   "engines": {
     "node": ">=22"

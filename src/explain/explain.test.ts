@@ -1,35 +1,26 @@
 import { AmountDateRule, BreakType, explain, ExplanationStatus, Reconciler, ReferenceRule, Side } from "confere";
-import type { Txn } from "confere";
-
-const txn = (source: string, id: string, amount: number, date: string, reference?: string): Txn => ({
-  id,
-  source,
-  amount,
-  currency: "BRL",
-  date,
-  ...(reference === undefined ? {} : { reference }),
-});
+import { ledger, statement, txn } from "confere/testing";
 
 const reconciler = new Reconciler({
   rules: [new ReferenceRule(), new AmountDateRule({ toleranceDays: 2 })],
 });
 
 const report = reconciler.run(
-  [
-    txn("ledger", "pay_1", 5_000, "2026-12-01", "E1"),
-    txn("ledger", "pay_2", 7_000, "2026-12-02"),
-    txn("ledger", "pay_123", 10_000, "2026-12-03", "E123"),
-    txn("ledger", "pay_4", 2_000, "2026-12-04"),
-    txn("ledger", "pay_5", 9_000, "2026-12-05", "E5"),
-    txn("ledger", "pay_6", 3_000, "2026-12-07", "E6"),
-  ],
-  [
-    txn("bank", "stmt_1", 5_000, "2026-12-01", "E1"),
-    txn("bank", "stmt_2", 7_000, "2026-12-03"),
-    txn("bank", "stmt_88", 10_000, "2026-12-06"),
-    txn("bank", "stmt_5", 9_500, "2026-12-05", "E5"),
-    txn("bank", "stmt_6", 3_000, "2026-12-07"),
-  ],
+  ledger([
+    { id: "pay_1", amount: 5_000, date: "2026-12-01", reference: "E1" },
+    { id: "pay_2", amount: 7_000, date: "2026-12-02" },
+    { id: "pay_123", amount: 10_000, date: "2026-12-03", reference: "E123" },
+    { id: "pay_4", amount: 2_000, date: "2026-12-04" },
+    { id: "pay_5", amount: 9_000, date: "2026-12-05", reference: "E5" },
+    { id: "pay_6", amount: 3_000, date: "2026-12-07", reference: "E6" },
+  ]),
+  statement([
+    { id: "stmt_1", amount: 5_000, date: "2026-12-01", reference: "E1" },
+    { id: "stmt_2", amount: 7_000, date: "2026-12-03" },
+    { id: "stmt_88", amount: 10_000, date: "2026-12-06" },
+    { id: "stmt_5", amount: 9_500, date: "2026-12-05", reference: "E5" },
+    { id: "stmt_6", amount: 3_000, date: "2026-12-07" },
+  ]),
 );
 
 describe("explain", () => {
@@ -123,7 +114,9 @@ describe("explain", () => {
   });
 
   it("returns the transaction with its original record", () => {
-    expect(explain(report, "pay_1")?.txn).toEqual(txn("ledger", "pay_1", 5_000, "2026-12-01", "E1"));
+    expect(explain(report, "pay_1")?.txn).toEqual(
+      txn({ id: "pay_1", amount: 5_000, date: "2026-12-01", reference: "E1" }),
+    );
   });
 
   it("returns undefined for a transaction that is not in the report", () => {
@@ -139,8 +132,8 @@ describe("explain", () => {
 
   describe("when the same id exists in two sources", () => {
     const shared = reconciler.run(
-      [txn("ledger", "tx_1", 1_000, "2026-12-01")],
-      [txn("bank", "tx_1", 3_000, "2026-12-01")],
+      [txn({ id: "tx_1", amount: 1_000, date: "2026-12-01" })],
+      [txn({ source: "bank", id: "tx_1", amount: 3_000, date: "2026-12-01" })],
     );
 
     it("throws a TypeError for the bare id", () => {
