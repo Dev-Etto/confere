@@ -61,6 +61,7 @@ function amountDateStrategy(name: string, toleranceDays: number): WindowStrategy
  * ```
  */
 export class AmountDateRule extends Rule {
+  /** `"amount-date"`, recorded in matches, breaks and rejections. */
   readonly name = "amount-date";
 
   readonly #toleranceDays: number;
