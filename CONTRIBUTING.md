@@ -22,11 +22,15 @@ npm ci
 
 | Command              | What it does                                                        |
 | -------------------- | ------------------------------------------------------------------- |
-| `npm run lint`       | Runs ESLint                                                         |
+| `npm run lint`       | Runs ESLint and checks that every public export is documented       |
+| `npm run docs`       | Builds the API documentation site with TypeDoc into `site/`         |
 | `npm run typecheck`  | Type-checks the code and the examples with `tsc`                    |
 | `npm test`           | Runs the Jest test suite with coverage                              |
 | `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
 | `npm run test:smoke` | Packs the library and imports it from an ESM and a CommonJS project |
+| `npm run api:check`  | Fails if the public API differs from the reports in `api/`          |
+| `npm run api:update` | Builds and rewrites the API reports in `api/`                       |
+| `npm run bench`      | Builds and times the pipeline with 10k, 100k and 1M transactions    |
 | `npm run examples`   | Builds the library and runs every example in `examples/`            |
 
 CI runs these commands on Node 22 and 24 for every push and pull request. Run them locally before opening a PR (`test:smoke` needs `build` first).
@@ -39,6 +43,14 @@ CI runs these commands on Node 22 and 24 for every push and pull request. Run th
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
 - **In tests**, import the public API from the package name: `import { ReferenceRule } from "confere";`. Build transactions with the builders of `confere/testing` (`txn`, `ledger`, `statement`); its matchers (`toHaveNoBreaks`, `toHaveBreak`, `toHaveMatched`) are registered for every test in `src/jest.setup.ts`. See [docs/testing.md](docs/testing.md).
 - **Entry points** other than the core are separate: `src/br/` is published as `confere/br` and `src/csv/` as `confere/csv`, `src/ofx/` as `confere/ofx`, `src/cli/` as `confere/cli` (plus the `confere` command), `src/testing/` as `confere/testing`, and tests import them as `import { presets } from "confere/br";`.
+
+### Documentation
+
+Every public export has TSDoc: a description, `@param`, `@returns`, `@throws` when it throws, and an `@example` for functions and methods. `npm run lint` runs TypeDoc's validation, which fails on an undocumented export or a broken `{@link}`. Internal code keeps a one-line comment only when the reason is not obvious. The site is published to GitHub Pages on every release, with the guides in `docs/` as pages.
+
+### Public API
+
+`api/*.api.md` are [API Extractor](https://api-extractor.com/) reports: the public signatures of each entry point (`confere`, `confere/br`, `confere/csv`, `confere/ofx`, `confere/cli`, `confere/testing`). CI runs `npm run api:check`, which fails when the built types differ from the reports. When a change to the API is intended, run `npm run api:update` and commit the reports: the diff in the pull request shows exactly what changed for users. From v1.0, a breaking change in these reports needs a major version.
 
 ### Messages
 

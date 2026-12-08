@@ -24,7 +24,7 @@ export interface PresetOptions {
 }
 
 /**
- * Options of {@link presets.pix}.
+ * Options of `presets.pix`.
  */
 export interface PixPresetOptions extends PresetOptions {
   /** Days apart the dates may be when a Pix has no id on one side. Default: `0`. */
@@ -100,4 +100,9 @@ function boleto(options: PresetOptions = {}): ReconcilerOptions {
 /**
  * Ready-made reconciliation setups for Brazilian payment methods.
  */
-export const presets = Object.freeze({ pix, boleto });
+export const presets = Object.freeze({
+  /** Pix: by `txid` or end-to-end ID, then by amount and date; D+0. See {@link pix}. */
+  pix,
+  /** Boleto: by "nosso número"; D+1. See {@link boleto}. */
+  boleto,
+});

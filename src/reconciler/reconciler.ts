@@ -150,9 +150,17 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
    *
    * With a settlement term, pass the reference date `asOf` in `options`.
    *
-   * Throws a `ConfereError` if a transaction is invalid, or if a rule breaks
-   * its contract (`CONFERE_RULE_CONTRACT`), and a `TypeError` if `asOf` is
-   * missing with a settlement term, or is not a date.
+   * @param left - The internal transactions, e.g. from your database.
+   * @param right - The external transactions, e.g. from a bank statement.
+   * @param options - The reference date `asOf`, required with a settlement term.
+   * @returns The report: matches, breaks, rejections and summary. The same input always gives the same report.
+   * @throws {@link ConfereError} if a transaction is invalid, or a rule breaks its contract (`CONFERE_RULE_CONTRACT`).
+   * @throws TypeError if `asOf` is missing with a settlement term, or is not a date.
+   *
+   * @example
+   * ```ts
+   * const report = reconciler.run(payments, statement, { asOf: "2026-12-07" });
+   * ```
    */
   run<TLeft, TRight>(
     left: readonly Txn<TLeft>[],

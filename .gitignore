@@ -159,3 +159,9 @@ vite.config.ts.timestamp-*
 # vscode settings
 .vscode*
 .vscode/settings.json
+
+# API documentation site (npm run docs)
+site/
+
+# API Extractor work files
+temp/

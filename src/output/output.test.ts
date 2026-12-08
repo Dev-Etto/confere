@@ -38,6 +38,25 @@ describe("toTable", () => {
   });
 });
 
+describe("toTable with many breaks", () => {
+  const ROWS = 150_000;
+
+  it(`renders ${ROWS} rows without running out of stack`, () => {
+    const many = confere(
+      Array.from({ length: ROWS }, (_, index) => ({
+        id: `pay_${index}`,
+        source: "ledger",
+        amount: 100,
+        currency: "BRL",
+        date: "2026-12-01",
+      })),
+      [],
+    );
+
+    expect(toTable(many).split("\n")).toHaveLength(ROWS + 4);
+  });
+});
+
 describe("toCSV", () => {
   it("renders one line per transaction of each break, guarding formulas and quoting", () => {
     expect(toCSV(report)).toMatchSnapshot();

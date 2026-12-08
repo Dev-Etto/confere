@@ -19,7 +19,8 @@ export interface DedupeResult<T> {
 
 interface Identity {
   readonly key: string;
-  readonly label: string;
+  /** Built only for a duplicate, since most transactions have none. */
+  readonly label: () => string;
 }
 
 const KNOWN_FIELDS: readonly DuplicateField[] = Object.values(DuplicateField);
@@ -63,7 +64,7 @@ function identify(
   if (txn.reference !== undefined && txn.reference !== "") {
     return {
       key: JSON.stringify([txn.source, txn.currency, txn.reference]),
-      label: REASONS.sameReference(txn.reference),
+      label: () => REASONS.sameReference(txn.reference as string),
     };
   }
 
@@ -74,7 +75,7 @@ function identify(
 
   return {
     key: JSON.stringify([txn.source, ...fields, ...values]),
-    label: REASONS.sameFields(fields),
+    label: () => REASONS.sameFields(fields),
   };
 }
 
@@ -113,7 +114,7 @@ export function dedupe<T>(
     result.duplicates.push({
       txn,
       original,
-      reason: REASONS.duplicateOf(identity.label, original),
+      reason: REASONS.duplicateOf(identity.label(), original),
     });
   }
 

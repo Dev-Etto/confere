@@ -95,6 +95,10 @@ const reconciler = new Reconciler({ rules: [new ReferenceRule(), payouts] });
 
 See [docs/payouts.md](docs/payouts.md) for payout ids, the group size limit and how `explain()` shows each sum.
 
+## Performance
+
+100 thousand transactions on each side reconcile in about 0.3 s, and 1 million in about 4 s (Node.js 22, Apple M5), with the default rules. Run `npm run bench` to measure on your machine; see [docs/benchmark.md](docs/benchmark.md) for the data, each stage and the machine.
+
 ## Recipes
 
 Step-by-step guides for common reconciliations, each with an example in [`examples/`](examples) that runs in CI:
