@@ -30,7 +30,11 @@ export interface ConfereMatcherResult {
  * ```
  */
 export interface ConfereMatchers<R = unknown> {
-  /** Passes when the report has no breaks; otherwise shows them as a table. */
+  /**
+   * Passes when the report has no breaks; otherwise shows them as a table.
+   *
+   * @returns The test runner's assertion result.
+   */
   toHaveNoBreaks(): R;
 
   /**
@@ -38,6 +42,7 @@ export interface ConfereMatchers<R = unknown> {
    *
    * @param type - The break type, e.g. `BreakType.MissingExternal`.
    * @param txn - The id of a transaction in the break, or `{ source, id }`.
+   * @returns The test runner's assertion result.
    */
   toHaveBreak(type: BreakType, txn?: TxnLookup): R;
 
@@ -46,6 +51,7 @@ export interface ConfereMatchers<R = unknown> {
    *
    * @param txn - The id of the transaction, or `{ source, id }`.
    * @param counterpart - The id of a transaction in the same match, or `{ source, id }`.
+   * @returns The test runner's assertion result.
    */
   toHaveMatched(txn: TxnLookup, counterpart?: TxnLookup): R;
 }
@@ -129,7 +135,10 @@ function toHaveMatched(received: unknown, txn: TxnLookup, counterpart?: TxnLooku
  * ```
  */
 export const confereMatchers = {
+  /** Passes when the report has no breaks. */
   toHaveNoBreaks,
+  /** Passes when the report has a break of the type, with the transaction when one is given. */
   toHaveBreak,
+  /** Passes when the transaction matched, with the counterpart when one is given. */
   toHaveMatched,
 } as const;

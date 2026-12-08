@@ -9,6 +9,12 @@ const PT_BR = "pt-BR";
  * `"R$ 1.234,56"` and `"1.234"` (one thousand two hundred and thirty-four
  * reais) read the Brazilian way.
  *
+ * @param value - A number or a money text in major units (reais).
+ * @param currency - ISO 4217 code. Default: `"BRL"`.
+ * @param options - How the text is written. Default: `{ locale: "pt-BR" }`.
+ * @returns The amount in minor units (centavos).
+ * @throws `ConfereError` as `toMinor` of `confere`.
+ *
  * @example
  * ```ts
  * toMinor("R$ 1.234,56"); // 123456
@@ -21,6 +27,11 @@ export function toMinor(value: number | string, currency = BRL, options: ToMinor
 
 /**
  * `formatMoney` with Brazilian defaults: currency `BRL` and locale `pt-BR`.
+ *
+ * @param minor - The amount in minor units (centavos).
+ * @param currency - ISO 4217 code. Default: `"BRL"`.
+ * @param locale - BCP 47 locale. Default: `"pt-BR"`.
+ * @returns The formatted amount, e.g. `"R$ 1.234,56"`.
  *
  * @example
  * ```ts

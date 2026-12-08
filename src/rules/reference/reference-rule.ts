@@ -75,7 +75,13 @@ export class ReferenceRule extends Rule {
     return this.#normalize;
   }
 
-  /** Matches the transactions by `currency + reference`. */
+  /**
+   * Matches the transactions by `currency + reference`.
+   *
+   * @param left - Remaining transactions from the left (internal) side.
+   * @param right - Remaining transactions from the right (external) side.
+   * @returns The matches, breaks and rejections, and what is left for the next rule.
+   */
   match<TLeft, TRight>(
     left: readonly Txn<TLeft>[],
     right: readonly Txn<TRight>[],

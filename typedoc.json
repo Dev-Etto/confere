@@ -1,0 +1,31 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "confere",
+  "entryPoints": [
+    "src/index.ts",
+    "src/br/index.ts",
+    "src/csv/index.ts",
+    "src/ofx/index.ts",
+    "src/cli/index.ts",
+    "src/testing/index.ts"
+  ],
+  "tsconfig": "tsconfig.build.json",
+  "out": "site",
+  "readme": "README.md",
+  "projectDocuments": [
+    "docs/*.md"
+  ],
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "treatWarningsAsErrors": true,
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": true
+  },
+  "sort": [
+    "kind",
+    "alphabetical"
+  ],
+  "excludeExternals": true
+}

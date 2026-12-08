@@ -75,7 +75,7 @@ export function readCsv<Column extends string>(input: string | Uint8Array, optio
  * @param options - Delimiter, quote, header, encoding and lines to skip. See {@link CsvOptions}.
  * @returns The records, in the order of the file.
  * @throws TypeError if an option is invalid.
- * @throws {@link ConfereError} `CONFERE_INVALID_CSV` if the file cannot be read.
+ * @throws `ConfereError` `CONFERE_INVALID_CSV` if the file cannot be read.
  *
  * @example
  * ```ts

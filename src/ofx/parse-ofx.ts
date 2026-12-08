@@ -15,7 +15,7 @@ const ENCODINGS: ReadonlySet<unknown> = new Set([undefined, "utf-8", "latin1"]);
  * @param options - The encoding of the bytes, when the header does not say it right.
  * @returns The bank (`STMTRS`) and credit card (`CCSTMTRS`) statements, in the order of the file.
  * @throws TypeError if the encoding is invalid.
- * @throws {@link ConfereError} `CONFERE_INVALID_OFX` if the file has no statement, or a transaction lacks a field or has an invalid date or amount.
+ * @throws `ConfereError` `CONFERE_INVALID_OFX` if the file has no statement, or a transaction lacks a field or has an invalid date or amount.
  *
  * @example
  * ```ts

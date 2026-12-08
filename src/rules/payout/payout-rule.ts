@@ -101,7 +101,13 @@ export class PayoutRule extends Rule {
     return this.#options.maxGroupSize;
   }
 
-  /** Groups by payout id, then the rest by settlement window, and checks each group's sum. */
+  /**
+   * Groups by payout id, then the rest by settlement window, and checks each group's sum.
+   *
+   * @param left - Remaining transactions from the left (internal) side.
+   * @param right - Remaining transactions from the right (external) side.
+   * @returns The matches, breaks and rejections, and what is left for the next rule.
+   */
   match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
     const outcome = createOutcome<TLeft, TRight>();
     const leftSplit = splitByPayoutId(left, this.#options.payoutId?.left);

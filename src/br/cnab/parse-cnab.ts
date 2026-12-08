@@ -122,7 +122,7 @@ function readRecords(lines: readonly CnabLine[], layout: CnabLayout, bank: strin
  * @param options - More layouts and the encoding. See {@link CnabOptions}.
  * @returns One record per boleto, in the order of the file.
  * @throws TypeError if a layout or the encoding is invalid.
- * @throws {@link ConfereError} `CONFERE_INVALID_CNAB` if the file is empty, a line has the wrong width, the header is not a return file's, no layout reads the bank, or a date or amount is invalid.
+ * @throws `ConfereError` `CONFERE_INVALID_CNAB` if the file is empty, a line has the wrong width, the header is not a return file's, no layout reads the bank, or a date or amount is invalid.
  *
  * @example
  * ```ts

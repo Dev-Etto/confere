@@ -36,6 +36,9 @@ export interface ConfereOptions {
  * Use it to start a {@link Reconciler} from the defaults and add your own
  * rules after them.
  *
+ * @param options - `toleranceDays` and `normalizeReferences`; the other options are ignored.
+ * @returns A new list of rules.
+ *
  * @example
  * ```ts
  * const reconciler = new Reconciler({
@@ -59,8 +62,12 @@ export function defaultRules(options: ConfereOptions = {}): Rule[] {
  *
  * The one-line way in. For your own rules, use a {@link Reconciler}.
  *
- * Throws a `ConfereError` if a transaction is invalid, and a `TypeError` if
- * an option is invalid.
+ * @param left - The internal transactions, e.g. from your database.
+ * @param right - The external transactions, e.g. from a bank statement.
+ * @param options - Date tolerance, reference normalization, duplicates, settlement, `asOf` and `locale`.
+ * @returns The report of the reconciliation.
+ * @throws {@link ConfereError} if a transaction is invalid.
+ * @throws TypeError if an option is invalid.
  *
  * @example
  * ```ts

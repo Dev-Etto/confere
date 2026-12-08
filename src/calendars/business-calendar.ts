@@ -9,12 +9,21 @@
  * Dates are `YYYY-MM-DD` strings, with no time or time zone.
  */
 export interface BusinessCalendar {
-  /** Whether money moves on `date`: not a weekend day and not a holiday. */
+  /**
+   * Whether money moves on `date`: not a weekend day and not a holiday.
+   *
+   * @param date - A date as `YYYY-MM-DD`.
+   * @returns `true` on a business day.
+   */
   isBusinessDay(date: string): boolean;
 
   /**
    * The date `days` business days after `date` (D+N). With `0`, `date`
    * itself if it is a business day, otherwise the next business day.
+   *
+   * @param date - The start date, as `YYYY-MM-DD`.
+   * @param days - How many business days to add.
+   * @returns The resulting date, as `YYYY-MM-DD`.
    */
   addBusinessDays(date: string, days: number): string;
 }
