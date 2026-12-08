@@ -1,3 +1,19 @@
+export { cnabLayouts, fromCnab, parseCnab } from "./cnab/index.js";
+export type {
+  CnabDateField,
+  CnabEncoding,
+  CnabFieldName,
+  CnabFields,
+  CnabFormat,
+  CnabLayout,
+  CnabMoneyField,
+  CnabOptions,
+  CnabPosition,
+  CnabRecord,
+  CnabSegment,
+  CnabTextField,
+  FromCnabOptions,
+} from "./cnab/index.js";
 export { formatMoney, toMinor } from "./money.js";
 export { normalizeNossoNumero, normalizePixId } from "./normalize.js";
 export { presets } from "./presets.js";

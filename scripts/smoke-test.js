@@ -18,6 +18,10 @@ const report = confere(left, right, { normalizeReferences: true });
 assert.equal(report.summary.matches, 1);
 assert.equal(explain(report, "pay_1")?.status, "matched");
 assert.equal(new Reconciler(presets.pix()).rules.length, 2);
+const cnabLine = (fields) => fields.reduce((text, [at, value]) => text.slice(0, at - 1) + value + text.slice(at - 1 + value.length), " ".repeat(400));
+const retorno = [cnabLine([[1, "02"], [77, "341"]]), cnabLine([[1, "1"], [63, "00001001"], [109, "06"], [254, "0000000015000"], [296, "021226"]])].join("\\r\\n");
+assert.equal(parseCnab(retorno)[0].layout, "itau-400");
+assert.equal(fromCnab(retorno, { source: "bank" })[0].amount, 15000);
 assert.equal(fromCsv("id;valor\\n1;1,50", { id: "id", amount: (row) => toMinor(row.valor), date: () => "2026-12-01" }, { source: "bank", currency: "BRL" })[0].amount, 150);
 assert.equal(parseOfx("<OFX><STMTRS><CURDEF>BRL<BANKTRANLIST></BANKTRANLIST></STMTRS></OFX>")[0].currency, "BRL");
 assert.equal(confereMatchers.toHaveMatched(confere(ledger([1000]), statement([1000])), "ledger_1", "bank_1").pass, true);
@@ -30,7 +34,7 @@ const PROJECTS = [
     build: "dist/esm/",
     code: `${usage(`import assert from "node:assert/strict";
 import { confere, explain, Reconciler } from "confere";
-import { presets, toMinor } from "confere/br";
+import { fromCnab, parseCnab, presets, toMinor } from "confere/br";
 import { fromCsv } from "confere/csv";
 import { parseOfx } from "confere/ofx";
 import { confereMatchers, ledger, statement } from "confere/testing";`)}
@@ -47,7 +51,7 @@ assert.ok(import.meta.resolve("confere/testing").includes(BUILD));
     build: "dist/cjs/",
     code: `${usage(`const assert = require("node:assert/strict");
 const { confere, explain, Reconciler } = require("confere");
-const { presets, toMinor } = require("confere/br");
+const { fromCnab, parseCnab, presets, toMinor } = require("confere/br");
 const { fromCsv } = require("confere/csv");
 const { parseOfx } = require("confere/ofx");
 const { confereMatchers, ledger, statement } = require("confere/testing");`)}
@@ -61,7 +65,7 @@ assert.ok(require.resolve("confere/testing").includes(BUILD));
 ];
 
 const TYPED_USAGE = `import { confere, explain, type Report } from "confere";
-import { presets, toMinor } from "confere/br";
+import { cnabLayouts, presets, toMinor, type CnabLayout } from "confere/br";
 import { parseCsv, type CsvRecord } from "confere/csv";
 import { fromOfx, type OfxTransaction } from "confere/ofx";
 import type { ConfereConfig } from "confere/cli";
@@ -76,8 +80,9 @@ const text: string | undefined = explain(report, "pay_1")?.text;
 const days: number | undefined = presets.boleto().settlement?.days;
 const built: Report = confere([txn({ amount: 1000 })], []);
 const matchers: ConfereMatchers<void> | undefined = undefined;
+const layout: CnabLayout = { ...cnabLayouts.febraban240, name: "inter-240", banks: ["077"] };
 
-export { amount, built, config, days, matchers, ofx, rows, text };
+export { amount, built, config, days, layout, matchers, ofx, rows, text };
 `;
 
 const TSCONFIG = {
