@@ -1,0 +1,6 @@
+[
+  { "pedido": "ped-101", "cobranca": "ch_0001", "valor": 10000, "data": "2026-12-01" },
+  { "pedido": "ped-102", "cobranca": "ch_0002", "valor": 25000, "data": "2026-12-01" },
+  { "pedido": "ped-103", "cobranca": "ch_0003", "valor": 8000, "data": "2026-12-02" },
+  { "pedido": "ped-104", "cobranca": "ch_0004", "valor": 5990, "data": "2026-12-02" }
+]
