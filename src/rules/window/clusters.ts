@@ -1,38 +1,42 @@
 import type { Txn } from "#model";
 
-/** A transaction with its date as a day number, for window arithmetic. */
-export interface Dated<T> {
-  readonly txn: Txn<T>;
+/** Anything placed on a day number, for window arithmetic. */
+export interface DayEntry {
   readonly day: number;
 }
 
-/** Transactions connected by overlapping date windows: every one has a candidate in it. */
-export interface Cluster<TLeft, TRight> {
-  readonly left: readonly Dated<TLeft>[];
-  readonly right: readonly Dated<TRight>[];
+/** A transaction with its date as a day number. */
+export interface Dated<T> extends DayEntry {
+  readonly txn: Txn<T>;
 }
 
-/** How the transactions of one `currency + amount` group split up. */
-export interface Clustering<TLeft, TRight> {
+/** Entries connected by overlapping date windows: every one has a candidate in it. */
+export interface Cluster<TLeft extends DayEntry, TRight extends DayEntry> {
+  readonly left: readonly TLeft[];
+  readonly right: readonly TRight[];
+}
+
+/** How the entries of one key split up. */
+export interface Clustering<TLeft extends DayEntry, TRight extends DayEntry> {
   readonly clusters: readonly Cluster<TLeft, TRight>[];
-  readonly lonelyLeft: readonly Dated<TLeft>[];
-  readonly lonelyRight: readonly Dated<TRight>[];
+  readonly lonelyLeft: readonly TLeft[];
+  readonly lonelyRight: readonly TRight[];
 }
 
-/** The closest transaction outside the window, and how far it is. */
-export interface NearMiss<T> {
-  readonly entry: Dated<T>;
+/** The closest entry outside the window, and how far it is. */
+export interface NearMiss<T extends DayEntry> {
+  readonly entry: T;
   readonly distance: number;
 }
 
 interface OpenCluster<TLeft> {
-  readonly left: Dated<TLeft>[];
+  readonly left: TLeft[];
   readonly start: number;
   end: number;
 }
 
 /** Sorts by date; the sort is stable, so ties keep their input order. */
-export function sortByDay<T>(entries: readonly Dated<T>[]): Dated<T>[] {
+export function sortByDay<T extends DayEntry>(entries: readonly T[]): T[] {
   return [...entries].sort((a, b) => a.day - b.day);
 }
 
@@ -41,7 +45,7 @@ function midpoint(low: number, high: number): number {
 }
 
 /** Binary search over entries sorted by day: index of the first one for which `isPast` holds. */
-function firstIndex(entries: readonly Dated<unknown>[], isPast: (day: number) => boolean): number {
+function firstIndex(entries: readonly DayEntry[], isPast: (day: number) => boolean): number {
   let low = 0;
   let high = entries.length;
 
@@ -56,7 +60,7 @@ function firstIndex(entries: readonly Dated<unknown>[], isPast: (day: number) =>
 }
 
 /** Index range `[start, end)` of the sorted entries within `tolerance` days of `day`. */
-function windowOf(entries: readonly Dated<unknown>[], day: number, tolerance: number) {
+export function windowOf(entries: readonly DayEntry[], day: number, tolerance: number) {
   return {
     start: firstIndex(entries, (other) => other >= day - tolerance),
     end: firstIndex(entries, (other) => other > day + tolerance),
@@ -70,13 +74,13 @@ function windowOf(entries: readonly Dated<unknown>[], day: number, tolerance: nu
  * pass is enough: a window that starts before the current cluster ends shares
  * a candidate with it. O(n log n), never all against all.
  */
-export function clusterByWindow<TLeft, TRight>(
-  left: readonly Dated<TLeft>[],
-  right: readonly Dated<TRight>[],
+export function clusterByWindow<TLeft extends DayEntry, TRight extends DayEntry>(
+  left: readonly TLeft[],
+  right: readonly TRight[],
   tolerance: number,
 ): Clustering<TLeft, TRight> {
   const open: OpenCluster<TLeft>[] = [];
-  const lonelyLeft: Dated<TLeft>[] = [];
+  const lonelyLeft: TLeft[] = [];
 
   for (const entry of left) {
     const { start, end } = windowOf(right, entry.day, tolerance);
@@ -103,13 +107,13 @@ export function clusterByWindow<TLeft, TRight>(
   };
 }
 
-function uncovered<T>(entries: readonly Dated<T>[], clusters: readonly OpenCluster<unknown>[]): Dated<T>[] {
+function uncovered<T>(entries: readonly T[], clusters: readonly OpenCluster<unknown>[]): T[] {
   const gaps = clusters.map((cluster, index) => entries.slice(clusters[index - 1]?.end ?? 0, cluster.start));
   return gaps.flat().concat(entries.slice(clusters.at(-1)?.end ?? 0));
 }
 
 /** For an entry with no candidate, the closest one on the other side; ties go to the earlier date. */
-export function nearestOutside<T>(entries: readonly Dated<T>[], day: number, tolerance: number): NearMiss<T> | undefined {
+export function nearestOutside<T extends DayEntry>(entries: readonly T[], day: number, tolerance: number): NearMiss<T> | undefined {
   const { start } = windowOf(entries, day, tolerance);
   const before = entries[start - 1];
   const after = entries[start];

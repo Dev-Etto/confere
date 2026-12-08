@@ -1,0 +1,305 @@
+{
+  "matches": [
+    {
+      "left": [
+        {
+          "id": "sale_1",
+          "source": "psp",
+          "amount": 10000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "original": {
+            "payoutId": "PO-1"
+          }
+        },
+        {
+          "id": "sale_2",
+          "source": "psp",
+          "amount": 5000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "original": {
+            "payoutId": "PO-1"
+          }
+        },
+        {
+          "id": "refund_1",
+          "source": "psp",
+          "amount": -2000,
+          "currency": "BRL",
+          "date": "2026-12-02",
+          "original": {
+            "payoutId": "PO-1"
+          }
+        }
+      ],
+      "right": [
+        {
+          "id": "bank_1",
+          "source": "bank",
+          "amount": 12700,
+          "currency": "BRL",
+          "date": "2026-12-03",
+          "reference": "PO-1"
+        }
+      ],
+      "rule": "payout",
+      "reason": "payout \"PO-1\": 3 transaction(s) add up to 13000 minus fees of 300 = 12700 (minor units), the amount of the credit",
+      "explainedDifference": {
+        "amount": 300,
+        "reason": "fees"
+      }
+    },
+    {
+      "left": [
+        {
+          "id": "sale_fri",
+          "source": "psp",
+          "amount": 10000,
+          "currency": "BRL",
+          "date": "2026-12-04"
+        },
+        {
+          "id": "sale_sat",
+          "source": "psp",
+          "amount": 5000,
+          "currency": "BRL",
+          "date": "2026-12-05"
+        },
+        {
+          "id": "sale_sun",
+          "source": "psp",
+          "amount": 2500,
+          "currency": "BRL",
+          "date": "2026-12-06"
+        }
+      ],
+      "right": [
+        {
+          "id": "bank_3",
+          "source": "bank",
+          "amount": 17150,
+          "currency": "BRL",
+          "date": "2026-12-07"
+        }
+      ],
+      "rule": "payout",
+      "reason": "3 transaction(s) expected on 2026-12-07 (D+1) add up to 17500 minus fees of 350 = 17150 (minor units), the amount of the credit, 0 day(s) apart (window ±0 days)",
+      "explainedDifference": {
+        "amount": 350,
+        "reason": "fees"
+      }
+    }
+  ],
+  "breaks": [
+    {
+      "type": "amount_mismatch",
+      "left": [
+        {
+          "id": "sale_3",
+          "source": "psp",
+          "amount": 8000,
+          "currency": "BRL",
+          "date": "2026-12-02",
+          "original": {
+            "payoutId": "PO-2"
+          }
+        }
+      ],
+      "right": [
+        {
+          "id": "bank_2",
+          "source": "bank",
+          "amount": 7800,
+          "currency": "BRL",
+          "date": "2026-12-04",
+          "reference": "PO-2"
+        }
+      ],
+      "reason": "payout \"PO-2\": 1 transaction(s) add up to 8000 minus fees of 160 = 7840, but the credit is 7800 BRL (minor units), a difference of 40"
+    },
+    {
+      "type": "ambiguous",
+      "left": [
+        {
+          "id": "sale_tue",
+          "source": "psp",
+          "amount": 4000,
+          "currency": "BRL",
+          "date": "2026-12-08"
+        }
+      ],
+      "right": [
+        {
+          "id": "bank_4",
+          "source": "bank",
+          "amount": 3920,
+          "currency": "BRL",
+          "date": "2026-12-09"
+        },
+        {
+          "id": "bank_5",
+          "source": "bank",
+          "amount": 3920,
+          "currency": "BRL",
+          "date": "2026-12-09"
+        }
+      ],
+      "reason": "1 group(s) of transactions and 2 credit(s) close the same sum of 3920 BRL (minor units) within ±0 days; the rule never guesses which ones go together"
+    },
+    {
+      "type": "missing_external",
+      "left": [
+        {
+          "id": "sale_wed_1",
+          "source": "psp",
+          "amount": 6000,
+          "currency": "BRL",
+          "date": "2026-12-09"
+        }
+      ],
+      "right": [],
+      "reason": "no rule found this transaction on the external (right) side"
+    },
+    {
+      "type": "missing_external",
+      "left": [
+        {
+          "id": "sale_wed_2",
+          "source": "psp",
+          "amount": 1500,
+          "currency": "BRL",
+          "date": "2026-12-09"
+        }
+      ],
+      "right": [],
+      "reason": "no rule found this transaction on the external (right) side"
+    },
+    {
+      "type": "missing_internal",
+      "left": [],
+      "right": [
+        {
+          "id": "bank_6",
+          "source": "bank",
+          "amount": 7300,
+          "currency": "BRL",
+          "date": "2026-12-10"
+        }
+      ],
+      "reason": "no rule found this transaction on the internal (left) side"
+    },
+    {
+      "type": "missing_internal",
+      "left": [],
+      "right": [
+        {
+          "id": "bank_7",
+          "source": "bank",
+          "amount": 999,
+          "currency": "BRL",
+          "date": "2026-12-10",
+          "reference": "TED-1"
+        }
+      ],
+      "reason": "no rule found this transaction on the internal (left) side"
+    }
+  ],
+  "rejections": [
+    {
+      "rule": "payout",
+      "txn": {
+        "source": "bank",
+        "id": "bank_7"
+      },
+      "reason": "payout \"TED-1\" not found on the other side"
+    },
+    {
+      "rule": "payout",
+      "txn": {
+        "source": "bank",
+        "id": "bank_6"
+      },
+      "reason": "no group of transactions expected within ±0 days adds up to this amount"
+    },
+    {
+      "rule": "payout",
+      "txn": {
+        "source": "psp",
+        "id": "sale_wed_1"
+      },
+      "candidate": {
+        "source": "bank",
+        "id": "bank_6"
+      },
+      "reason": "the 2 transaction(s) expected on 2026-12-10 add up to 7500 minus fees of 150 = 7350 (minor units), but the closest credit is 7300 BRL, a difference of 50"
+    },
+    {
+      "rule": "payout",
+      "txn": {
+        "source": "psp",
+        "id": "sale_wed_2"
+      },
+      "candidate": {
+        "source": "bank",
+        "id": "bank_6"
+      },
+      "reason": "the 2 transaction(s) expected on 2026-12-10 add up to 7500 minus fees of 150 = 7350 (minor units), but the closest credit is 7300 BRL, a difference of 50"
+    },
+    {
+      "rule": "reference",
+      "txn": {
+        "source": "bank",
+        "id": "bank_7"
+      },
+      "reason": "reference \"TED-1\" not found on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "psp",
+        "id": "sale_wed_1"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "psp",
+        "id": "sale_wed_2"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "bank",
+        "id": "bank_6"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "bank",
+        "id": "bank_7"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    }
+  ],
+  "summary": {
+    "matches": 2,
+    "breaks": 6,
+    "breaksByType": {
+      "missing_external": 2,
+      "missing_internal": 2,
+      "amount_mismatch": 1,
+      "duplicate": 0,
+      "ambiguous": 1,
+      "pending_settlement": 0
+    },
+    "unexplained": {
+      "BRL": 43439
+    }
+  }
+}

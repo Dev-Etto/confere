@@ -1,15 +1,34 @@
 import fc from "fast-check";
-import { AmountDateRule, DuplicateField, explain, Reconciler, ReferenceRule } from "confere";
+import { AmountDateRule, calendars, DuplicateField, explain, PayoutRule, Reconciler, ReferenceRule } from "confere";
 import type { Report, Txn } from "confere";
 
 const MAX_SIDE_LENGTH = 30;
 const NUM_RUNS = 300;
 const AMOUNT_STEP = 100;
 
-const reconciler = new Reconciler({
-  rules: [new ReferenceRule(), new AmountDateRule({ toleranceDays: 1 })],
-  duplicates: { fields: [DuplicateField.Amount, DuplicateField.Date, DuplicateField.Counterparty] },
-});
+const duplicates = { fields: [DuplicateField.Amount, DuplicateField.Date, DuplicateField.Counterparty] };
+
+const reconcilers = [
+  {
+    name: "reference and amount-date rules",
+    reconciler: new Reconciler({ rules: [new ReferenceRule(), new AmountDateRule({ toleranceDays: 1 })], duplicates }),
+  },
+  {
+    name: "payout rule",
+    reconciler: new Reconciler({
+      rules: [
+        new PayoutRule({
+          payoutId: { left: (txn) => txn.counterparty, right: (txn) => txn.reference },
+          settlement: { calendar: calendars.br(), days: 1 },
+          toleranceDays: 1,
+          fee: { percent: 2 },
+        }),
+        new AmountDateRule(),
+      ],
+      duplicates,
+    }),
+  },
+];
 
 const fieldsArbitrary = fc.record({
   amount: fc.integer({ min: -3, max: 3 }).map((units) => units * AMOUNT_STEP),
@@ -58,7 +77,7 @@ const withoutZeros = (totals: Record<string, number>) =>
 const addTotals = (a: Record<string, number>, b: Record<string, number>) =>
   Object.entries(b).reduce((sum, [currency, amount]) => ({ ...sum, [currency]: (sum[currency] ?? 0) + amount }), a);
 
-describe("Reconciler properties", () => {
+describe.each(reconcilers)("Reconciler properties with $name", ({ reconciler }) => {
   it("gives the same report for any order of the input", () => {
     fc.assert(
       fc.property(shuffledSidesArbitrary, ([left, right, shuffledLeft, shuffledRight]) => {
