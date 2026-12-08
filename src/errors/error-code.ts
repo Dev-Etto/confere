@@ -29,6 +29,8 @@ export const ErrorCode = {
   AmbiguousMoneyText: "CONFERE_AMBIGUOUS_MONEY_TEXT",
   /** A CSV cannot be read: an unclosed quote, a row with the wrong number of fields, or bytes in the wrong encoding. */
   InvalidCsv: "CONFERE_INVALID_CSV",
+  /** An OFX file cannot be read: no statement, or a transaction without a required field or with an invalid date or amount. */
+  InvalidOfx: "CONFERE_INVALID_OFX",
 } as const;
 
 /** One of the values of {@link ErrorCode}, e.g. `"CONFERE_FLOAT_AMOUNT"`. */
