@@ -24,6 +24,7 @@ npm ci
 | -------------------- | ------------------------------------------------------------------- |
 | `npm run lint`       | Runs ESLint and checks that every public export is documented       |
 | `npm run docs`       | Builds the API documentation site with TypeDoc into `site/`         |
+| `npm run docs:demo`  | Regenerates the animated terminal SVGs of the README from real runs |
 | `npm run typecheck`  | Type-checks the code and the examples with `tsc`                    |
 | `npm test`           | Runs the Jest test suite with coverage                              |
 | `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
