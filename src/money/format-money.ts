@@ -17,6 +17,26 @@ function toDecimalText(minor: number, decimals: number): Intl.StringNumericLiter
   return `${sign}${digits.slice(0, point)}.${digits.slice(point)}` as Intl.StringNumericLiteral;
 }
 
+/** Creating an `Intl.NumberFormat` costs far more than formatting, so each one is kept per locale and currency. */
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function formatterOf(currency: string, decimals: number, locale: string | undefined): Intl.NumberFormat {
+  const key = `${locale ?? ""}|${currency}`;
+  const cached = formatters.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const formatter = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  formatters.set(key, formatter);
+  return formatter;
+}
+
 /**
  * Formats an amount in minor units with `Intl.NumberFormat`, always showing
  * exactly the currency's decimal places (see {@link currencyDecimals}).
@@ -46,10 +66,5 @@ export function formatMoney(minor: number, currency: string, locale?: string): s
   assertAmount(minor);
   const decimals = currencyDecimals(currency);
 
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(toDecimalText(minor, decimals));
+  return formatterOf(currency, decimals, locale).format(toDecimalText(minor, decimals));
 }

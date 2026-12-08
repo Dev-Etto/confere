@@ -105,6 +105,7 @@
     "build:cjs": "tsc -p tsconfig.cjs.json && node scripts/write-cjs-package.js",
     "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
     "test:smoke": "node scripts/smoke-test.js",
+    "bench": "npm run build && node --max-old-space-size=8192 scripts/benchmark.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build"

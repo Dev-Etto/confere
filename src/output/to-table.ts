@@ -25,7 +25,10 @@ function cellsOf(row: BreakRow): Cells {
 }
 
 function widthsOf(lines: readonly Cells[]): number[] {
-  return (lines[0] as Cells).map((_, column) => Math.max(...lines.map((cells) => (cells[column] as string).length)));
+  return lines.reduce<number[]>(
+    (widths, cells) => widths.map((width, column) => Math.max(width, (cells[column] as string).length)),
+    (lines[0] as Cells).map(() => 0),
+  );
 }
 
 /** Pads every cell but the last to its column's width; amounts align to the right. */
