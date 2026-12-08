@@ -23,6 +23,7 @@
       "#explain": ["./src/explain/index.ts"],
       "#model": ["./src/model/index.ts"],
       "#money": ["./src/money/index.ts"],
+      "#output": ["./src/output/index.ts"],
       "#reconciler": ["./src/reconciler/index.ts"],
       "#records": ["./src/records/index.ts"],
       "#rules": ["./src/rules/index.ts"],

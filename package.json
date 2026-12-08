@@ -56,6 +56,7 @@
     "#explain": "./dist/esm/explain/index.js",
     "#model": "./dist/esm/model/index.js",
     "#money": "./dist/esm/money/index.js",
+    "#output": "./dist/esm/output/index.js",
     "#reconciler": "./dist/esm/reconciler/index.js",
     "#records": "./dist/esm/records/index.js",
     "#rules": "./dist/esm/rules/index.js",
