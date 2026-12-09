@@ -33,6 +33,8 @@ function quoted(cell: string, delimiter: string): string {
 
 function cellsOf(row: BreakRow | MatchRow): string[] {
   const { txn } = row;
+  const { expectedSettlement = "" } = row as Partial<BreakRow>;
+  const { rule = "" } = row as Partial<MatchRow>;
   return [
     row.type,
     guarded(txn.source),
@@ -43,9 +45,9 @@ function cellsOf(row: BreakRow | MatchRow): string[] {
     String(txn.amount),
     guarded(txn.reference ?? ""),
     guarded(txn.counterparty ?? ""),
-    "expectedSettlement" in row ? (row.expectedSettlement ?? "") : "",
+    expectedSettlement,
     guarded(row.reason),
-    "rule" in row ? row.rule : "",
+    rule,
   ];
 }
 
