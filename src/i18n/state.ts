@@ -11,9 +11,11 @@ export const Locale = {
   En: "en",
   /** Brazilian Portuguese. */
   PtBR: "pt-BR",
+  /** Latin American Spanish. */
+  Es: "es",
 } as const;
 
-/** One of the values of {@link Locale}: `"en"` or `"pt-BR"`. */
+/** One of the values of {@link Locale}: `"en"`, `"pt-BR"` or `"es"`. */
 export type Locale = (typeof Locale)[keyof typeof Locale];
 let current: Locale = Locale.En;
 

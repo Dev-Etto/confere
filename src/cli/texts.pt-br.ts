@@ -12,7 +12,7 @@ Opções:
                            formato da saída (padrão table)
   --currency <código>      moeda dos arquivos sem coluna de moeda, por exemplo BRL
   --locale <locale>        como os valores estão escritos nos arquivos e na saída, por exemplo pt-BR
-  --lang <en|pt-BR>        idioma das mensagens (padrão: o do --locale)
+  --lang <en|pt-BR|es>     idioma das mensagens (padrão: o do --locale)
   --as-of <AAAA-MM-DD>     último dia coberto pelo arquivo externo (padrão: a data mais recente dele)
   --config <caminho>       arquivo de configuração (padrão: confere.config.ts, .mjs ou .js)
   -h, --help               mostra esta ajuda

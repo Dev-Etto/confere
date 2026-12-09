@@ -1,5 +1,6 @@
 import { translated } from "#i18n";
 import { PT_BR } from "./texts.pt-br.js";
+import { ES } from "./texts.es.js";
 const EN = {
   usage: `Usage:
   confere <internal> <external> [options]   reconcile two files (.csv, .ofx or .json)
@@ -12,7 +13,7 @@ Options:
                            output format (default table)
   --currency <code>        currency of files without a currency column, e.g. BRL
   --locale <locale>        how amounts are written in the files and shown, e.g. pt-BR
-  --lang <en|pt-BR>        language of the messages (default: the one of --locale)
+  --lang <en|pt-BR|es>     language of the messages (default: the one of --locale)
   --as-of <YYYY-MM-DD>     last day the external file covers (default: its latest date)
   --config <path>          configuration file (default: confere.config.ts, .mjs or .js)
   -h, --help               show this help
@@ -50,4 +51,4 @@ Transactions still within their settlement term are not divergences yet.`,
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const TEXTS = translated("cli.texts", { en: EN, "pt-BR": PT_BR });
+export const TEXTS = translated("cli.texts", { en: EN, "pt-BR": PT_BR, es: ES });

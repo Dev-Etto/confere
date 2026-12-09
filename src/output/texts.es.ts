@@ -1,0 +1,42 @@
+import type { Messages } from "./texts.js";
+
+export const ES: Messages = {
+  columns: {
+    type: "Tipo",
+    source: "Origen",
+    id: "ID",
+    date: "Fecha",
+    amount: "Monto",
+    reason: "Motivo",
+  },
+  csvColumns: [
+    "type",
+    "source",
+    "id",
+    "date",
+    "currency",
+    "amount",
+    "amount_minor",
+    "reference",
+    "counterparty",
+    "expected_settlement",
+    "reason",
+    "rule",
+  ],
+  title: "Conciliación",
+  breaksTitle: "Discrepancias",
+  matched: (count) => `${count} conciliada${count === 1 ? "" : "s"}`,
+  breaks: (count) => `${count} discrepancia${count === 1 ? "" : "s"}`,
+  unexplained: (amounts) => `sin explicar: ${amounts}`,
+  allExplained: "todo explicado",
+  nothingUnexplained: "ninguno",
+  noBreaks: "Sin discrepancias: todas las transacciones conciliaron.",
+  summaryHeader: ["", "Cantidad"],
+  matchesRow: "Conciliadas",
+  breaksRow: "Discrepancias",
+  unexplainedRow: "Sin explicar",
+  invalidLocale: (locale) => `salidas del reporte: locale debe ser un texto no vacío, se recibió ${JSON.stringify(locale)}.`,
+  invalidInclude: (include) => `toCSV: include debe ser "breaks" o "all", se recibió ${JSON.stringify(include)}.`,
+  invalidDelimiter: (delimiter) =>
+    `toCSV: delimiter debe ser un carácter que no sea comillas ni un salto de línea, se recibió ${JSON.stringify(delimiter)}.`,
+};

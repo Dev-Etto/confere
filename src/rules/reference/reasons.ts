@@ -1,5 +1,6 @@
 import { translated } from "#i18n";
 import { PT_BR } from "./reasons.pt-br.js";
+import { ES } from "./reasons.es.js";
 
 const EN = {
   matched: (reference: string) => `same reference ${JSON.stringify(reference)} and same amount`,
@@ -14,4 +15,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const REASONS = translated("rules.reference", { en: EN, "pt-BR": PT_BR });
+export const REASONS = translated("rules.reference", { en: EN, "pt-BR": PT_BR, es: ES });

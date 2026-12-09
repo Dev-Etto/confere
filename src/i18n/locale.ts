@@ -3,7 +3,7 @@ import { TEXTS } from "./texts.js";
 
 const LOCALES: ReadonlySet<unknown> = new Set(Object.values(Locale));
 const LANGUAGE = /^(?<language>[a-z]{2,3})(?:-|$)/i;
-const LANGUAGES: Readonly<Record<string, Locale>> = { en: Locale.En, pt: Locale.PtBR };
+const LANGUAGES: Readonly<Record<string, Locale>> = { en: Locale.En, pt: Locale.PtBR, es: Locale.Es };
 
 /** Throws a `TypeError` unless `locale` is one of {@link Locale}. */
 export function assertLocale(locale: unknown): asserts locale is Locale {
@@ -17,7 +17,7 @@ export function assertLocale(locale: unknown): asserts locale is Locale {
  * reasons in reports, `explain()` and the report outputs. Reconcilers,
  * `explain()` and the outputs can also take a `locale` of their own.
  *
- * @param locale - `"en"` (default) or `"pt-BR"`.
+ * @param locale - `"en"` (default), `"pt-BR"` or `"es"`.
  * @throws TypeError if the locale is not supported.
  *
  * @example
@@ -48,7 +48,7 @@ export function withLocale<Result>(locale: Locale | undefined, task: () => Resul
   }
 }
 
-const FORMATTING: Readonly<Record<Locale, string>> = { en: "en-US", "pt-BR": "pt-BR" };
+const FORMATTING: Readonly<Record<Locale, string>> = { en: "en-US", "pt-BR": "pt-BR", es: "es-419" };
 
 /** The BCP 47 locale amounts are formatted in when the messages are in `locale`. */
 export function formattingLocaleOf(locale: Locale): string {
@@ -57,7 +57,7 @@ export function formattingLocaleOf(locale: Locale): string {
 
 /**
  * The message locale of a BCP 47 formatting locale: `"pt-BR"` and `"pt-PT"`
- * give `"pt-BR"`, `"en-US"` gives `"en"`, and a language with no translation
+ * give `"pt-BR"`, `"es-MX"` gives `"es"`, `"en-US"` gives `"en"`, and a language with no translation
  * keeps the current locale.
  */
 export function messageLocaleOf(formatting: string): Locale {

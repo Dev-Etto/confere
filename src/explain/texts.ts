@@ -1,6 +1,7 @@
 import type { TxnRef } from "#model";
 import { translated } from "#i18n";
 import { PT_BR } from "./texts.pt-br.js";
+import { ES } from "./texts.es.js";
 
 /** A payout can pay thousands of transactions: the text names the first ones and counts the rest. */
 const MAX_LISTED = 10;
@@ -31,4 +32,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const TEXTS = translated("explain.texts", { en: EN, "pt-BR": PT_BR });
+export const TEXTS = translated("explain.texts", { en: EN, "pt-BR": PT_BR, es: ES });

@@ -91,7 +91,7 @@ export interface ConfereConfig {
   /** Locale of both files and of the amounts in the output, unless a file sets its own. */
   readonly locale?: string;
 
-  /** Language of the messages: `"en"` or `"pt-BR"`. Default: the language of `locale`, else English. */
+  /** Language of the messages: `"en"`, `"pt-BR"` or `"es"`. Default: the language of `locale`, else English. */
   readonly language?: Locale;
 
   /** Last day the external file covers (`YYYY-MM-DD`), for settlement terms. Default: its latest date. */
