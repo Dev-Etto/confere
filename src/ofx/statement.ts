@@ -29,6 +29,9 @@ export interface OfxTransaction {
 
   /** Reference number (`REFNUM`), when given. */
   readonly referenceNumber?: string;
+
+  /** Account number (`ACCTID`) of the statement the transaction belongs to, when given. */
+  readonly accountId?: string;
 }
 
 /**

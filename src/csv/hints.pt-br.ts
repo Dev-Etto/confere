@@ -18,6 +18,9 @@ export const PT_BR: Messages = {
   fieldCountHint: "Confira o delimitador, e coloque entre aspas os valores que o contêm.",
   duplicateColumn: (line, column) => `linha ${line}: a coluna ${JSON.stringify(column)} aparece mais de uma vez no cabeçalho.`,
   duplicateColumnHint: "Renomeie uma das colunas, ou passe os nomes com { header: [...] } e skipLines: 1.",
+  unknownColumn: (field, column, columns) =>
+    `o mapeamento lê ${field} da coluna ${JSON.stringify(column)}, mas o CSV não tem essa coluna. As colunas dele são: ${columns.map((name) => JSON.stringify(name)).join(", ")}.`,
+  unknownColumnHint: "Use o nome da coluna exatamente como está no cabeçalho, ou passe os nomes com { header: [...] }.",
   atLine: (line, detail) => `linha ${line}: ${detail}`,
   mappingFailedHint: "O mapeamento lançou um erro ao ler esta linha. Confira o valor no arquivo.",
 };

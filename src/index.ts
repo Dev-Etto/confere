@@ -18,6 +18,7 @@ export type {
   RecurringHoliday,
   SettlementOptions,
 } from "./calendars/index.js";
+export type { TextEncoding } from "./encoding/index.js";
 export { ConfereError, ErrorCode, errorDocsUrl } from "./errors/index.js";
 export { getLocale, Locale, setLocale } from "./i18n/index.js";
 export type { ConfereErrorDetails } from "./errors/index.js";

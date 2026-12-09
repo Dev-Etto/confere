@@ -11,6 +11,7 @@ import type { CsvRow } from "./tokenizer.js";
 export interface CsvTable<Column extends string> {
   readonly records: CsvRecordOf<Column>[];
   readonly lines: number[];
+  readonly columns: readonly Column[];
 }
 
 const DEFAULT_QUOTE = '"';
@@ -59,7 +60,7 @@ export function readCsv<Column extends string>(input: string | Uint8Array, optio
     lines.push(row.line);
   }
 
-  return { records, lines };
+  return { columns, records, lines };
 }
 
 /**

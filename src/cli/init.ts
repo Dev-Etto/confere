@@ -15,20 +15,24 @@ export default {
   // Days apart the dates of the same transaction may be on each side.
   toleranceDays: 1,
 
-  // Currency of files without a currency column, and the locale amounts and
-  // slash dates are written in ("1.234,56" and "31/12/2026" in pt-BR).
+  // Currency of files without a currency column.
   currency: "BRL",
-  locale: "pt-BR",
+
+  // Language of the messages: "en" or "pt-BR".
+  language: "pt-BR",
 
   // How to read your system's export (left side). Columns named id, amount,
   // date, reference... (or documento, valor, data, referencia...) are found
-  // on their own; name the others here.
+  // on their own; name the others here. units: "minor" when amounts are
+  // already in centavos, as databases usually store them.
   internal: {
     source: "ledger",
-    columns: { id: "id", amount: "amount", date: "date", reference: "txid" },
+    units: "minor",
+    columns: { id: "id", amount: "amount_cents", date: "date", reference: "txid" },
   },
 
-  // How to read the bank or PSP file (right side). OFX files need nothing.
+  // How to read the bank or PSP file (right side). With a Brazilian preset
+  // it is read in pt-BR ("1.234,56", "31/12/2026"). OFX files need nothing.
   external: {
     source: "bank",
     csv: { delimiter: ";", encoding: "latin1", skipLines: 0 },

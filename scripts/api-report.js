@@ -31,11 +31,11 @@ function configOf({ report, types }) {
     configObject: {
       projectFolder: ROOT,
       newlineKind: "lf",
-      mainEntryPointFilePath: `<projectFolder>/dist/esm/${types}.d.ts`,
+      mainEntryPointFilePath: `<projectFolder>/dist/${types}.d.ts`,
       compiler: {
         overrideTsconfig: {
           compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext", skipLibCheck: true, types: ["node"] },
-          files: [`dist/esm/${types}.d.ts`],
+          files: [`dist/${types}.d.ts`],
         },
       },
       apiReport: {

@@ -3,106 +3,67 @@
   "version": "0.0.0",
   "description": "Deterministic, explainable financial reconciliation engine for Node.js.",
   "type": "module",
-  "main": "./dist/cjs/index.js",
-  "types": "./dist/cjs/index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
-    "confere": "./dist/esm/cli/bin.js"
+    "confere": "./dist/cli/bin.js"
   },
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/esm/index.d.ts",
-        "default": "./dist/esm/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/index.d.ts",
-        "default": "./dist/cjs/index.js"
-      }
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./br": {
-      "import": {
-        "types": "./dist/esm/br/index.d.ts",
-        "default": "./dist/esm/br/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/br/index.d.ts",
-        "default": "./dist/cjs/br/index.js"
-      }
+      "types": "./dist/br/index.d.ts",
+      "default": "./dist/br/index.js"
     },
     "./csv": {
-      "import": {
-        "types": "./dist/esm/csv/index.d.ts",
-        "default": "./dist/esm/csv/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/csv/index.d.ts",
-        "default": "./dist/cjs/csv/index.js"
-      }
+      "types": "./dist/csv/index.d.ts",
+      "default": "./dist/csv/index.js"
     },
     "./ofx": {
-      "import": {
-        "types": "./dist/esm/ofx/index.d.ts",
-        "default": "./dist/esm/ofx/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/ofx/index.d.ts",
-        "default": "./dist/cjs/ofx/index.js"
-      }
+      "types": "./dist/ofx/index.d.ts",
+      "default": "./dist/ofx/index.js"
     },
     "./cli": {
-      "import": {
-        "types": "./dist/esm/cli/index.d.ts",
-        "default": "./dist/esm/cli/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/cli/index.d.ts",
-        "default": "./dist/cjs/cli/index.js"
-      }
+      "types": "./dist/cli/index.d.ts",
+      "default": "./dist/cli/index.js"
     },
     "./testing": {
-      "import": {
-        "types": "./dist/esm/testing/index.d.ts",
-        "default": "./dist/esm/testing/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/testing/index.d.ts",
-        "default": "./dist/cjs/testing/index.js"
-      }
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     },
     "./package.json": "./package.json"
   },
   "imports": {
-    "#br": "./dist/esm/br/index.js",
-    "#calendars": "./dist/esm/calendars/index.js",
-    "#csv": "./dist/esm/csv/index.js",
-    "#dates": "./dist/esm/dates/index.js",
-    "#dedupe": "./dist/esm/dedupe/index.js",
-    "#errors": "./dist/esm/errors/index.js",
-    "#explain": "./dist/esm/explain/index.js",
-    "#i18n": "./dist/esm/i18n/index.js",
-    "#model": "./dist/esm/model/index.js",
-    "#money": "./dist/esm/money/index.js",
-    "#ofx": "./dist/esm/ofx/index.js",
-    "#output": "./dist/esm/output/index.js",
-    "#reconciler": "./dist/esm/reconciler/index.js",
-    "#records": "./dist/esm/records/index.js",
-    "#rules": "./dist/esm/rules/index.js",
-    "#validation": "./dist/esm/validation/index.js"
+    "#br": "./dist/br/index.js",
+    "#calendars": "./dist/calendars/index.js",
+    "#csv": "./dist/csv/index.js",
+    "#dates": "./dist/dates/index.js",
+    "#dedupe": "./dist/dedupe/index.js",
+    "#encoding": "./dist/encoding/index.js",
+    "#errors": "./dist/errors/index.js",
+    "#explain": "./dist/explain/index.js",
+    "#i18n": "./dist/i18n/index.js",
+    "#model": "./dist/model/index.js",
+    "#money": "./dist/money/index.js",
+    "#ofx": "./dist/ofx/index.js",
+    "#output": "./dist/output/index.js",
+    "#reconciler": "./dist/reconciler/index.js",
+    "#records": "./dist/records/index.js",
+    "#rules": "./dist/rules/index.js",
+    "#validation": "./dist/validation/index.js"
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/*.test.ts",
-    "!src/jest.setup.ts"
+    "!dist/**/*.tsbuildinfo"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "scripts": {
     "clean": "rimraf dist",
-    "build": "npm run clean && npm run build:esm && npm run build:cjs",
-    "build:esm": "tsc -p tsconfig.build.json",
-    "build:cjs": "tsc -p tsconfig.cjs.json && node scripts/write-cjs-package.js",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
     "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
     "test:smoke": "node scripts/smoke-test.js",
     "api:check": "node scripts/api-report.js",

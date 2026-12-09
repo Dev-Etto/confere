@@ -23,6 +23,9 @@ const EN = {
   duplicateColumn: (line: number, column: string) =>
     `line ${line}: the column ${JSON.stringify(column)} appears more than once in the header.`,
   duplicateColumnHint: "Rename one of the columns, or pass the names with { header: [...] } and skipLines: 1.",
+  unknownColumn: (field: string, column: string, columns: readonly string[]) =>
+    `the mapping reads ${field} from the column ${JSON.stringify(column)}, but the CSV has no such column. Its columns are: ${columns.map((name) => JSON.stringify(name)).join(", ")}.`,
+  unknownColumnHint: "Use the column name exactly as it is in the header, or pass the names with { header: [...] }.",
   atLine: (line: number, detail: string) => `line ${line}: ${detail}`,
   mappingFailedHint: "The mapping threw while reading this line. Check the value in the file.",
 };

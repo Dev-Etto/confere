@@ -1,7 +1,9 @@
 import type { FromRecordsOptions } from "#records";
 
+import type { TextEncoding } from "#encoding";
+
 /** Text encoding of a CSV given as bytes. `"latin1"` also covers Windows-1252, the "ANSI" of Excel exports. */
-export type CsvEncoding = "utf-8" | "latin1";
+export type CsvEncoding = TextEncoding;
 
 /**
  * One row of a CSV, keyed by column name. Every value is the text of the

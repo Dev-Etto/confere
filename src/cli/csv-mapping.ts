@@ -8,6 +8,8 @@ import { TEXTS } from "./texts.js";
 const SLASH_DATE = /^(?<first>\d{2})\/(?<second>\d{2})\/(?<year>\d{4})$/;
 const MONTH_FIRST_LOCALE = "en-US";
 const EMPTY = "";
+const MINOR_UNITS = "minor";
+const MINOR_AMOUNT = /^-?\d+$/;
 
 /**
  * Builds the `fromCsv` mapping of a CSV whose columns are found by name:
@@ -44,8 +46,12 @@ export class CsvMapping {
   }
 
   #amount(record: CsvRecord): number {
-    const { locale } = this.#settings;
+    const { locale, units } = this.#settings;
     const text = cellOf(record, this.#columns.require("amount", record));
+    if (units === MINOR_UNITS) {
+      return minorAmountOf(text);
+    }
+
     return toMinor(text, this.#currency(record), locale === undefined ? {} : { locale });
   }
 
@@ -81,6 +87,15 @@ export class CsvMapping {
     const value = column === undefined ? EMPTY : cellOf(record, column);
     return value === EMPTY ? undefined : value;
   }
+}
+
+function minorAmountOf(text: string): number {
+  const trimmed = text.trim();
+  if (!MINOR_AMOUNT.test(trimmed)) {
+    throw new Error(TEXTS.notMinorAmount(text));
+  }
+
+  return Number(trimmed);
 }
 
 /** The column was found in the record, so the cell exists. */

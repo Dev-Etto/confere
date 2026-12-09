@@ -1,3 +1,5 @@
+import { assertLocale } from "#i18n";
+import type { Locale } from "#i18n";
 import type { CliArgs } from "./args.js";
 import type { CliPreset, CliSourceConfig, ConfereConfig, OutputFormat } from "./config.js";
 import { TEXTS } from "./texts.js";
@@ -12,7 +14,9 @@ export interface CliSettings extends ConfereConfig {
 const FORMATS: ReadonlySet<string> = new Set<OutputFormat>(["table", "csv", "md", "json"]);
 const PRESETS: ReadonlySet<string> = new Set<CliPreset>(["pix", "boleto"]);
 const WHOLE_NUMBER = /^\d+$/;
-const BRAZIL = { currency: "BRL", locale: "pt-BR" } as const;
+/** A Brazilian preset reads the bank's file the Brazilian way; your system's export keeps its own format. */
+const BRAZILIAN_BANK = { currency: "BRL", locale: "pt-BR" } as const;
+const BRAZILIAN_LEDGER = { currency: "BRL" } as const;
 const DEFAULT_FORMAT: OutputFormat = "table";
 
 function formatOf(format: string): OutputFormat {
@@ -52,19 +56,29 @@ function flagsOf(args: CliArgs): ConfereConfig {
     ...defined("currency", args.currency),
     ...defined("locale", args.locale),
     ...defined("asOf", args.asOf),
+    ...defined("language", args.lang === undefined ? undefined : languageOf(args.lang)),
   };
 }
 
-/** Flags win over the config file; a Brazilian preset defaults to `BRL` and `pt-BR`. */
+function languageOf(language: string): Locale {
+  assertLocale(language);
+  return language;
+}
+
+/**
+ * Flags win over the config file, and each file's own settings win over the
+ * shared `currency` and `locale`. A Brazilian preset reads the external file
+ * in `pt-BR` and both in `BRL`.
+ */
 export function settingsOf(args: CliArgs, config: ConfereConfig): CliSettings {
   const merged: ConfereConfig = { ...config, ...flagsOf(args) };
-  const regional = merged.preset === undefined ? {} : BRAZIL;
+  const isBrazilian = merged.preset !== undefined;
+  const shared = { ...defined("currency", merged.currency), ...defined("locale", merged.locale) };
 
   return {
-    ...regional,
     ...merged,
     format: formatOf(merged.format ?? DEFAULT_FORMAT),
-    internal: merged.internal ?? {},
-    external: merged.external ?? {},
+    internal: { ...(isBrazilian ? BRAZILIAN_LEDGER : {}), ...shared, ...merged.internal },
+    external: { ...(isBrazilian ? BRAZILIAN_BANK : {}), ...shared, ...merged.external },
   };
 }

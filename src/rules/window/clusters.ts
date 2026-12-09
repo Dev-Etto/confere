@@ -51,7 +51,7 @@ function firstIndex(entries: readonly DayEntry[], isPast: (day: number) => boole
 
   while (low < high) {
     const middle = midpoint(low, high);
-    const passed = isPast(entries[middle]?.day ?? Number.POSITIVE_INFINITY);
+    const passed = isPast((entries[middle] as DayEntry).day);
     low = passed ? low : middle + 1;
     high = passed ? middle : high;
   }

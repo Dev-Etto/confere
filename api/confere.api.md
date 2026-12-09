@@ -495,6 +495,9 @@ export interface Summary {
 }
 
 // @public
+export type TextEncoding = "utf-8" | "latin1";
+
+// @public
 export function toCSV(report: Report_2<unknown, unknown>, options?: CsvOutputOptions): string;
 
 // @public

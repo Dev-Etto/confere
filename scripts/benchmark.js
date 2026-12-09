@@ -1,6 +1,6 @@
 import { cpus, totalmem } from "node:os";
 import { performance } from "node:perf_hooks";
-import { defaultRules, explain, Reconciler, ReconcilerEvent, toTable } from "../dist/esm/index.js";
+import { defaultRules, explain, Reconciler, ReconcilerEvent, toTable } from "../dist/index.js";
 
 const SIZES = process.argv.slice(2).map(Number).filter(Number.isSafeInteger);
 const DEFAULT_SIZES = [10_000, 100_000, 1_000_000];

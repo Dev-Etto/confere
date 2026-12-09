@@ -1,7 +1,7 @@
 import { ConfereError, ErrorCode } from "#errors";
 import { toMinor } from "#money";
 import { isValidDate } from "#validation";
-import { aggregatesOf, leavesOf } from "./elements.js";
+import { aggregatesOf, leavesOf, transactionsOf } from "./elements.js";
 import type { Aggregate } from "./elements.js";
 import { HINTS } from "./hints.js";
 import type { OfxAccount, OfxBalance, OfxStatement, OfxTransaction } from "./statement.js";
@@ -47,20 +47,21 @@ export class OfxDocument {
   #statementOf(aggregate: Aggregate): OfxStatement {
     const leaves = leavesOf(aggregate.body.replace(TRANSACTION_LIST, ""));
     const currency = this.#required(leaves, aggregate, "CURDEF");
-    const transactions = aggregatesOf(aggregate.body, "STMTTRN", aggregate.offset).map((transaction) =>
-      this.#transactionOf(transaction, currency),
+    const account = accountOf(leaves, aggregate.tag);
+    const transactions = transactionsOf(aggregate.body, aggregate.offset).map((transaction) =>
+      this.#transactionOf(transaction, currency, account.accountId),
     );
     const [ledger] = aggregatesOf(aggregate.body, "LEDGERBAL", aggregate.offset);
 
     return {
       currency,
-      account: accountOf(leaves, aggregate.tag),
+      account,
       transactions,
       ...(ledger === undefined ? {} : { balance: this.#balanceOf(ledger, currency) }),
     };
   }
 
-  #transactionOf(aggregate: Aggregate, statementCurrency: string): OfxTransaction {
+  #transactionOf(aggregate: Aggregate, statementCurrency: string, accountId: string | undefined): OfxTransaction {
     const leaves = leavesOf(aggregate.body);
     const [ownCurrency] = aggregatesOf(aggregate.body, "CURRENCY", aggregate.offset);
     const currency = ownCurrency === undefined ? statementCurrency : this.#required(leavesOf(ownCurrency.body), ownCurrency, "CURSYM");
@@ -75,6 +76,7 @@ export class OfxDocument {
       ...present("memo", leaves.get("MEMO")),
       ...present("checkNumber", leaves.get("CHECKNUM")),
       ...present("referenceNumber", leaves.get("REFNUM")),
+      ...present("accountId", accountId),
     };
   }
 
