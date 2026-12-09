@@ -1,0 +1,162 @@
+{
+  "matches": [
+    {
+      "left": [
+        {
+          "id": "ord_1",
+          "source": "shop",
+          "amount": 20000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": "inv-100"
+        }
+      ],
+      "right": [
+        {
+          "id": "psp_1",
+          "source": "psp",
+          "amount": 20000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": " INV-100 "
+        }
+      ],
+      "rule": "reference",
+      "reason": "same reference \"INV-100\" and same amount"
+    },
+    {
+      "left": [
+        {
+          "id": "ord_2",
+          "source": "shop",
+          "amount": 4500,
+          "currency": "USD",
+          "date": "2026-12-01",
+          "reference": "inv-100"
+        }
+      ],
+      "right": [
+        {
+          "id": "psp_2",
+          "source": "psp",
+          "amount": 4500,
+          "currency": "USD",
+          "date": "2026-12-02",
+          "reference": "INV-100"
+        }
+      ],
+      "rule": "reference",
+      "reason": "same reference \"INV-100\" and same amount"
+    },
+    {
+      "left": [
+        {
+          "id": "ref_2",
+          "source": "shop",
+          "amount": -1000,
+          "currency": "USD",
+          "date": "2026-12-03",
+          "reference": "rf-7"
+        }
+      ],
+      "right": [
+        {
+          "id": "psp_4",
+          "source": "psp",
+          "amount": -1000,
+          "currency": "USD",
+          "date": "2026-12-03",
+          "reference": "RF-7"
+        }
+      ],
+      "rule": "reference",
+      "reason": "same reference \"RF-7\" and same amount"
+    },
+    {
+      "left": [
+        {
+          "id": "ref_1",
+          "source": "shop",
+          "amount": -2000,
+          "currency": "BRL",
+          "date": "2026-12-02"
+        }
+      ],
+      "right": [
+        {
+          "id": "psp_3",
+          "source": "psp",
+          "amount": -2000,
+          "currency": "BRL",
+          "date": "2026-12-03"
+        }
+      ],
+      "rule": "amount-date",
+      "reason": "same amount and currency, 1 day(s) apart (window ±1 days)"
+    }
+  ],
+  "breaks": [
+    {
+      "type": "missing_external",
+      "left": [
+        {
+          "id": "ord_3",
+          "source": "shop",
+          "amount": 9900,
+          "currency": "USD",
+          "date": "2026-12-04"
+        }
+      ],
+      "right": [],
+      "reason": "no rule found this transaction on the external (right) side"
+    },
+    {
+      "type": "missing_internal",
+      "left": [],
+      "right": [
+        {
+          "id": "psp_5",
+          "source": "psp",
+          "amount": -350,
+          "currency": "BRL",
+          "date": "2026-12-04"
+        }
+      ],
+      "reason": "no rule found this transaction on the internal (left) side"
+    }
+  ],
+  "rejections": [
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "shop",
+        "id": "ord_3"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "psp",
+        "id": "psp_5"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    }
+  ],
+  "summary": {
+    "matches": 4,
+    "breaks": 2,
+    "breaksByType": {
+      "missing_external": 1,
+      "missing_internal": 1,
+      "amount_mismatch": 0,
+      "duplicate": 0,
+      "ambiguous": 0,
+      "pending_settlement": 0
+    },
+    "unexplained": {
+      "USD": 9900,
+      "BRL": 350
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "name": "confere",
+  "version": "1.0.0-next.0",
+  "description": "Deterministic, explainable bank and payment reconciliation for Node.js and TypeScript. Reads CSV, OFX and CNAB, with Pix and boleto presets. Zero dependencies.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "confere": "./dist/cli/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./br": {
+      "types": "./dist/br/index.d.ts",
+      "default": "./dist/br/index.js"
+    },
+    "./csv": {
+      "types": "./dist/csv/index.d.ts",
+      "default": "./dist/csv/index.js"
+    },
+    "./ofx": {
+      "types": "./dist/ofx/index.d.ts",
+      "default": "./dist/ofx/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/index.d.ts",
+      "default": "./dist/cli/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#br": "./dist/br/index.js",
+    "#calendars": "./dist/calendars/index.js",
+    "#csv": "./dist/csv/index.js",
+    "#dates": "./dist/dates/index.js",
+    "#dedupe": "./dist/dedupe/index.js",
+    "#encoding": "./dist/encoding/index.js",
+    "#errors": "./dist/errors/index.js",
+    "#explain": "./dist/explain/index.js",
+    "#i18n": "./dist/i18n/index.js",
+    "#model": "./dist/model/index.js",
+    "#money": "./dist/money/index.js",
+    "#ofx": "./dist/ofx/index.js",
+    "#output": "./dist/output/index.js",
+    "#reconciler": "./dist/reconciler/index.js",
+    "#records": "./dist/records/index.js",
+    "#rules": "./dist/rules/index.js",
+    "#validation": "./dist/validation/index.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "test:smoke": "node scripts/smoke-test.js",
+    "api:check": "node scripts/api-report.js",
+    "api:update": "npm run build && node scripts/api-report.js --update",
+    "bench": "npm run build && node --max-old-space-size=8192 scripts/benchmark.js",
+    "examples": "npm run build && node scripts/run-examples.js",
+    "lint": "eslint . && typedoc --emit none",
+    "docs": "typedoc",
+    "docs:demo": "npm run build && node scripts/terminal-demo.js",
+    "typecheck": "tsc --noEmit && tsc -p examples",
+    "changeset": "changeset",
+    "release:version": "changeset version && node scripts/sync-version.js && npm install --package-lock-only --no-audit --no-fund",
+    "prepublishOnly": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:smoke && npm run api:check"
+  },
+  "keywords": [
+    "reconciliation",
+    "bank-reconciliation",
+    "payment-reconciliation",
+    "financial-reconciliation",
+    "conciliacao",
+    "conciliacao-bancaria",
+    "pix",
+    "boleto",
+    "cnab",
+    "ofx",
+    "csv",
+    "bank-statement",
+    "ledger",
+    "accounting",
+    "payments",
+    "fintech",
+    "finance",
+    "typescript",
+    "nodejs",
+    "cli"
+  ],
+  "author": {
+    "name": "Dev-Etto",
+    "url": "https://github.com/Dev-Etto"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dev-Etto/confere.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Dev-Etto/confere/issues"
+  },
+  "homepage": "https://dev-etto.github.io/confere/",
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@eslint/js": "^9.39.5",
+    "@microsoft/api-extractor": "^7.60.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jest": "^29.17.2",
+    "eslint-plugin-jsdoc": "^62.9.0",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "rimraf": "^6.1.4",
+    "ts-jest": "^29.4.15",
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

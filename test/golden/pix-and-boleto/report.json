@@ -1,0 +1,181 @@
+{
+  "matches": [
+    {
+      "left": [
+        {
+          "id": "pay_1",
+          "source": "ledger",
+          "amount": 10000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": "E1"
+        }
+      ],
+      "right": [
+        {
+          "id": "stmt_1",
+          "source": "bank",
+          "amount": 10000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": "E1"
+        }
+      ],
+      "rule": "reference",
+      "reason": "same reference \"E1\" and same amount"
+    },
+    {
+      "left": [
+        {
+          "id": "pay_3",
+          "source": "ledger",
+          "amount": 25000,
+          "currency": "BRL",
+          "date": "2026-12-02"
+        }
+      ],
+      "right": [
+        {
+          "id": "stmt_3",
+          "source": "bank",
+          "amount": 25000,
+          "currency": "BRL",
+          "date": "2026-12-03"
+        }
+      ],
+      "rule": "amount-date",
+      "reason": "same amount and currency, 1 day(s) apart (window ±2 days)"
+    }
+  ],
+  "breaks": [
+    {
+      "type": "duplicate",
+      "left": [
+        {
+          "id": "pay_4",
+          "source": "ledger",
+          "amount": 10000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": "E1"
+        }
+      ],
+      "right": [],
+      "reason": "same reference \"E1\" as txn \"pay_1\" in source \"ledger\"; the first occurrence goes on to matching"
+    },
+    {
+      "type": "amount_mismatch",
+      "left": [
+        {
+          "id": "pay_2",
+          "source": "ledger",
+          "amount": 5000,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": "E2"
+        }
+      ],
+      "right": [
+        {
+          "id": "stmt_2",
+          "source": "bank",
+          "amount": 4990,
+          "currency": "BRL",
+          "date": "2026-12-01",
+          "reference": "E2"
+        }
+      ],
+      "reason": "same reference \"E2\", but amounts differ: 5000 vs 4990 BRL (minor units)"
+    },
+    {
+      "type": "ambiguous",
+      "left": [
+        {
+          "id": "pay_6",
+          "source": "ledger",
+          "amount": 1500,
+          "currency": "BRL",
+          "date": "2026-12-04"
+        },
+        {
+          "id": "pay_7",
+          "source": "ledger",
+          "amount": 1500,
+          "currency": "BRL",
+          "date": "2026-12-04"
+        }
+      ],
+      "right": [
+        {
+          "id": "stmt_4",
+          "source": "bank",
+          "amount": 1500,
+          "currency": "BRL",
+          "date": "2026-12-04"
+        }
+      ],
+      "reason": "2 transaction(s) on the left and 1 on the right share the same amount and currency within ±2 days; the rule never guesses which ones go together"
+    },
+    {
+      "type": "missing_external",
+      "left": [
+        {
+          "id": "pay_5",
+          "source": "ledger",
+          "amount": 30000,
+          "currency": "BRL",
+          "date": "2026-12-05"
+        }
+      ],
+      "right": [],
+      "reason": "no rule found this transaction on the external (right) side"
+    },
+    {
+      "type": "missing_internal",
+      "left": [],
+      "right": [
+        {
+          "id": "stmt_5",
+          "source": "bank",
+          "amount": 990,
+          "currency": "BRL",
+          "date": "2026-12-05"
+        }
+      ],
+      "reason": "no rule found this transaction on the internal (left) side"
+    }
+  ],
+  "rejections": [
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "ledger",
+        "id": "pay_5"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "bank",
+        "id": "stmt_5"
+      },
+      "reason": "no transaction with the same amount and currency on the other side"
+    }
+  ],
+  "summary": {
+    "matches": 2,
+    "breaks": 5,
+    "breaksByType": {
+      "missing_external": 1,
+      "missing_internal": 1,
+      "amount_mismatch": 1,
+      "duplicate": 1,
+      "ambiguous": 1,
+      "pending_settlement": 0
+    },
+    "unexplained": {
+      "BRL": 55480
+    }
+  }
+}

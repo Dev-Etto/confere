@@ -1,0 +1,177 @@
+{
+  "matches": [
+    {
+      "left": [
+        {
+          "id": "sale_1",
+          "source": "pos",
+          "amount": 4990,
+          "currency": "BRL",
+          "date": "2026-12-01"
+        }
+      ],
+      "right": [
+        {
+          "id": "acq_1",
+          "source": "acquirer",
+          "amount": 4990,
+          "currency": "BRL",
+          "date": "2026-12-02"
+        }
+      ],
+      "rule": "amount-date",
+      "reason": "same amount and currency, 1 day(s) apart (window ±1 days)"
+    },
+    {
+      "left": [
+        {
+          "id": "sale_2",
+          "source": "pos",
+          "amount": 4990,
+          "currency": "BRL",
+          "date": "2026-12-10"
+        }
+      ],
+      "right": [
+        {
+          "id": "acq_2",
+          "source": "acquirer",
+          "amount": 4990,
+          "currency": "BRL",
+          "date": "2026-12-11"
+        }
+      ],
+      "rule": "amount-date",
+      "reason": "same amount and currency, 1 day(s) apart (window ±1 days)"
+    },
+    {
+      "left": [
+        {
+          "id": "sale_6",
+          "source": "pos",
+          "amount": 3000,
+          "currency": "BRL",
+          "date": "2026-12-12"
+        }
+      ],
+      "right": [
+        {
+          "id": "acq_6",
+          "source": "acquirer",
+          "amount": 3000,
+          "currency": "BRL",
+          "date": "2026-12-12"
+        }
+      ],
+      "rule": "amount-date",
+      "reason": "same amount and currency, 0 day(s) apart (window ±1 days)"
+    }
+  ],
+  "breaks": [
+    {
+      "type": "ambiguous",
+      "left": [
+        {
+          "id": "sale_3",
+          "source": "pos",
+          "amount": 1990,
+          "currency": "BRL",
+          "date": "2026-12-03"
+        },
+        {
+          "id": "sale_4",
+          "source": "pos",
+          "amount": 1990,
+          "currency": "BRL",
+          "date": "2026-12-05"
+        }
+      ],
+      "right": [
+        {
+          "id": "acq_3",
+          "source": "acquirer",
+          "amount": 1990,
+          "currency": "BRL",
+          "date": "2026-12-04"
+        },
+        {
+          "id": "acq_4",
+          "source": "acquirer",
+          "amount": 1990,
+          "currency": "BRL",
+          "date": "2026-12-06"
+        }
+      ],
+      "reason": "2 transaction(s) on the left and 2 on the right share the same amount and currency within ±1 days; the rule never guesses which ones go together"
+    },
+    {
+      "type": "missing_external",
+      "left": [
+        {
+          "id": "sale_5",
+          "source": "pos",
+          "amount": 7500,
+          "currency": "BRL",
+          "date": "2026-12-08"
+        }
+      ],
+      "right": [],
+      "reason": "no rule found this transaction on the external (right) side"
+    },
+    {
+      "type": "missing_internal",
+      "left": [],
+      "right": [
+        {
+          "id": "acq_5",
+          "source": "acquirer",
+          "amount": 7500,
+          "currency": "BRL",
+          "date": "2026-12-11"
+        }
+      ],
+      "reason": "no rule found this transaction on the internal (left) side"
+    }
+  ],
+  "rejections": [
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "pos",
+        "id": "sale_5"
+      },
+      "candidate": {
+        "source": "acquirer",
+        "id": "acq_5"
+      },
+      "reason": "same amount and currency on 2026-12-11, but 2 day(s) outside the ±1 day window"
+    },
+    {
+      "rule": "amount-date",
+      "txn": {
+        "source": "acquirer",
+        "id": "acq_5"
+      },
+      "candidate": {
+        "source": "pos",
+        "id": "sale_5"
+      },
+      "reason": "same amount and currency on 2026-12-08, but 2 day(s) outside the ±1 day window"
+    }
+  ],
+  "summary": {
+    "matches": 3,
+    "breaks": 3,
+    "breaksByType": {
+      "missing_external": 1,
+      "missing_internal": 1,
+      "amount_mismatch": 0,
+      "duplicate": 0,
+      "ambiguous": 1,
+      "pending_settlement": 0
+    },
+    "unexplained": {
+      "BRL": 22960
+    }
+  }
+}
