@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ExitCode, run } from "confere/cli";
-import type { Report } from "confere";
+import { VERSION, type Report } from "confere";
 
 const FIXTURES = fileURLToPath(new URL("../../test/fixtures/cli/", import.meta.url));
 
@@ -42,7 +42,7 @@ describe("confere CLI", () => {
 
   it("prints the help and the version", async () => {
     expect((await cli(["--help"])).stdout).toContain("Usage:");
-    expect(await cli(["-v"])).toEqual({ code: ExitCode.Ok, stdout: "0.0.0", stderr: "" });
+    expect(await cli(["-v"])).toEqual({ code: ExitCode.Ok, stdout: VERSION, stderr: "" });
   });
 
   it("reconciles with a Brazilian CSV and exits 0 without breaks; a preset reads it as pt-BR and BRL", async () => {
