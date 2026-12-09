@@ -64,7 +64,7 @@ explain(report, "pay_123")?.text;
 //   → missing_external: no rule found this transaction on the external (right) side
 ```
 
-<p align="center"><img src="docs/assets/explain-en.svg" alt="explain() showing why one payment matched and why another did not" width="820"></p>
+<p align="center"><img src="docs/assets/explain-en.gif" alt="explain() showing why one payment matched and why another did not" width="820"></p>
 
 Every transaction ends up in one of three places:
 
@@ -347,7 +347,7 @@ Both presets take `fee` (`{ percent, fixed, rounding }`), `settlementDays` and `
 npx confere payments.csv statement.ofx --preset pix --format md
 ```
 
-<p align="center"><img src="docs/assets/cli-en.svg" alt="The confere command line reconciling two CSV files" width="820"></p>
+<p align="center"><img src="docs/assets/cli-en.gif" alt="The confere command line reconciling two CSV files" width="820"></p>
 
 It reads CSV, OFX and JSON, prints a table, CSV, Markdown or JSON, and exits with `1` when there are divergences, so a CI job can fail on them. `npx confere init` writes a commented `confere.config.ts`. See [docs/cli.md](docs/cli.md).
 

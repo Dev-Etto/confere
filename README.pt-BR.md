@@ -66,7 +66,7 @@ explain(report, "pay_123", { locale: "pt-BR" })?.text;
 //   → missing_external: nenhuma regra encontrou esta transação no lado externo (direita)
 ```
 
-<p align="center"><img src="docs/assets/explain-pt-br.svg" alt="explain() mostrando por que um pagamento conciliou e por que outro não" width="820"></p>
+<p align="center"><img src="docs/assets/explain-pt-br.gif" alt="explain() mostrando por que um pagamento conciliou e por que outro não" width="820"></p>
 
 O que aconteceu aqui:
 
@@ -358,7 +358,7 @@ Os dois presets aceitam `fee` (`{ percent, fixed, rounding }`), `settlementDays`
 npx confere pagamentos.csv extrato.ofx --preset pix --lang pt-BR --format md
 ```
 
-<p align="center"><img src="docs/assets/cli-pt-br.svg" alt="A linha de comando da confere conciliando dois arquivos CSV" width="820"></p>
+<p align="center"><img src="docs/assets/cli-pt-br.gif" alt="A linha de comando da confere conciliando dois arquivos CSV" width="820"></p>
 
 Lê CSV, OFX e JSON, imprime tabela, CSV, Markdown ou JSON, e sai com código `1` quando há divergências, para um job de CI falhar. Com um preset brasileiro, o arquivo do banco é lido no formato brasileiro (`1.234,56`, `31/12/2026`) e o do seu sistema no formato dele; `units: "minor"` lê valores já em centavos. `npx confere init` cria um `confere.config.ts` comentado. Veja [docs/cli.md](docs/cli.md).
 
