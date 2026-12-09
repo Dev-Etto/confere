@@ -6,7 +6,7 @@
 /**
  * Current version of the library, the same as in its `package.json`.
  */
-export const VERSION: string = "0.0.0";
+export const VERSION: string = "1.0.0-next.0";
 
 export { calendars, CustomCalendar, Weekday } from "./calendars/index.js";
 export type {
