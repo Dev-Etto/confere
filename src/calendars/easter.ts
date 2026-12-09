@@ -1,3 +1,4 @@
+import { pad } from "./pad.js";
 /**
  * Constants of the anonymous Gregorian algorithm (Meeus/Jones/Butcher) for
  * Easter Sunday, named after their role. Source: J. Meeus, "Astronomical
@@ -25,8 +26,6 @@ const MEEUS = {
   firstDay: 1,
 } as const;
 
-const PAD_LENGTH = 2;
-const pad = (value: number) => String(value).padStart(PAD_LENGTH, "0");
 
 /** Easter Sunday of a Gregorian year, as `YYYY-MM-DD`. */
 export function easterSunday(year: number): string {

@@ -1,8 +1,8 @@
 import { toDayNumber } from "#dates";
 import { BreakType } from "#model";
 import type { ExplainedDifference, Txn } from "#model";
-import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
-import type { Outcome } from "../outcome.js";
+import { refOf } from "#model";
+import { RuleOutcome } from "../outcome.js";
 import type { RuleResult } from "../rule.js";
 import { clusterByWindow, nearestOutside, sortByDay } from "./clusters.js";
 import type { Cluster, Dated } from "./clusters.js";
@@ -92,13 +92,13 @@ function groupByKey<TLeft, TRight>(
 function settle<TLeft, TRight>(
   strategy: WindowStrategy,
   cluster: Cluster<Dated<TLeft>, Dated<TRight>>,
-  outcome: Outcome<TLeft, TRight>,
+  outcome: RuleOutcome<TLeft, TRight>,
 ): void {
   const left = txnsOf(cluster.left);
   const right = txnsOf(cluster.right);
   const pair = pairOf(cluster);
 
-  consume(outcome, [...left, ...right]);
+  outcome.consume(left, right);
 
   if (pair === undefined) {
     outcome.breaks.push({
@@ -118,7 +118,7 @@ function reject(
   strategy: WindowStrategy,
   entry: Dated<unknown>,
   otherSide: readonly Dated<unknown>[],
-  outcome: Outcome<unknown, unknown>,
+  outcome: RuleOutcome<unknown, unknown>,
 ): void {
   const txn = refOf(entry.txn);
   const miss = nearestOutside(otherSide, entry.day, strategy.toleranceDays);
@@ -139,7 +139,7 @@ function reject(
 function resolve<TLeft, TRight>(
   strategy: WindowStrategy,
   group: Group<TLeft, TRight>,
-  outcome: Outcome<TLeft, TRight>,
+  outcome: RuleOutcome<TLeft, TRight>,
 ): void {
   const left = sortByDay(group.left);
   const right = sortByDay(group.right);
@@ -169,11 +169,11 @@ export function matchInWindows<TLeft, TRight>(
   left: readonly Txn<TLeft>[],
   right: readonly Txn<TRight>[],
 ): RuleResult<TLeft, TRight> {
-  const outcome = createOutcome<TLeft, TRight>();
+  const outcome = new RuleOutcome<TLeft, TRight>(strategy.name);
 
   for (const group of groupByKey(strategy, left, right).values()) {
     resolve(strategy, group, outcome);
   }
 
-  return toRuleResult(outcome, left, right);
+  return outcome.result(left, right);
 }

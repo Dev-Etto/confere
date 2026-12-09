@@ -4,4 +4,4 @@ export { Reconciler } from "./reconciler.js";
 export type { ReconcilerOptions } from "./reconciler.js";
 export { ReconcilerEvent, ReconcilerStage } from "./events.js";
 export type { ReconcilerEvents, ReconcilerProgress } from "./events.js";
-export type { RunOptions, SettlementOptions } from "./settlement.js";
+export type { RunOptions } from "./settlement.js";

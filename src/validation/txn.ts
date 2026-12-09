@@ -5,6 +5,7 @@ import { assertCurrency } from "./currency.js";
 import { isValidDate } from "./date.js";
 import { HINTS } from "./hints.js";
 import { quote } from "./quote.js";
+import { assertTxnShape } from "./shape.js";
 
 function assertDate(date: unknown, where: () => string): void {
   if (isValidDate(date)) {
@@ -23,13 +24,14 @@ function sourceKey(txn: Txn): string {
 }
 
 /**
- * Checks the amount, currency and date of a transaction.
+ * Checks the shape, amount, currency and date of a transaction.
  *
  * Throws a {@link ConfereError} on the first problem found. The message names
  * the transaction's `id` and says how to fix the problem.
  *
  * @param txn - The transaction to check.
  * @throws {@link ConfereError} with one of these codes:
+ * - `CONFERE_INVALID_TXN` if it is not an object, `id` or `source` is not a non-empty string, or `reference` or `counterparty` is not text;
  * - `CONFERE_FLOAT_AMOUNT` if `amount` is not a number or not an integer;
  * - `CONFERE_UNSAFE_AMOUNT` if `amount` is `NaN`, `Infinity` or outside the safe integer range;
  * - `CONFERE_INVALID_CURRENCY` if `currency` is not three uppercase letters;
@@ -42,6 +44,7 @@ function sourceKey(txn: Txn): string {
  * ```
  */
 export function assertValidTxn(txn: Txn): void {
+  assertTxnShape(txn);
   const where = () => HINTS.txnWhere(quote(txn.id));
 
   assertAmount(txn.amount, where);

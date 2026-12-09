@@ -3,7 +3,7 @@ import { normalizerOf, referenceOf } from "../reference/normalize.js";
 import type { NormalizeOption, ReferenceNormalizer } from "../reference/normalize.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
-import { assertToleranceDays } from "../window/tolerance.js";
+import { assertToleranceDays, DEFAULT_TOLERANCE_DAYS } from "../window/tolerance.js";
 import { matchInWindows } from "../window/window-match.js";
 import type { WindowStrategy } from "../window/window-match.js";
 import { percentToFraction } from "./percent.js";
@@ -40,7 +40,6 @@ export interface FeeRuleOptions {
 }
 
 const NO_FEE = 0;
-const DEFAULT_TOLERANCE_DAYS = 0;
 const ROUNDINGS: ReadonlySet<unknown> = new Set(Object.values(Rounding));
 const ZERO_PERCENT: Fraction = { numerator: 0n, denominator: 1n };
 
@@ -161,8 +160,9 @@ export class FeeRule extends Rule {
   /**
    * The fee on a gross amount in minor units.
    *
-   * @param amount - The gross amount, in minor units.
+   * @param amount - The gross amount, a non-negative integer in minor units.
    * @returns The percentage part, rounded, plus the fixed fee.
+   * @throws TypeError if `amount` is not a non-negative integer.
    *
    * @example
    * ```ts
@@ -170,6 +170,10 @@ export class FeeRule extends Rule {
    * ```
    */
   feeOf(amount: number): number {
+    if (!Number.isSafeInteger(amount) || amount < 0) {
+      throw new TypeError(REASONS.invalidFeeAmount(amount));
+    }
+
     return multiplyRounded(amount, this.#fraction, this.#rounding) + this.#fixed;
   }
 
@@ -194,13 +198,19 @@ export class FeeRule extends Rule {
     return reference === undefined ? undefined : JSON.stringify([txn.currency, amount, reference]);
   }
 
+  /** Only sales whose net is still a credit: a fee as large as the sale leaves nothing to receive. */
+  #netKeyOf(txn: Txn<unknown>): string | undefined {
+    const net = txn.amount > 0 ? txn.amount - this.feeOf(txn.amount) : 0;
+    return net > 0 ? this.#keyOf(txn, net) : undefined;
+  }
+
   #buildStrategy(): WindowStrategy {
     const tolerance = this.#toleranceDays;
 
     return {
       name: this.name,
       toleranceDays: tolerance,
-      leftKey: (txn) => (txn.amount > 0 ? this.#keyOf(txn, txn.amount - this.feeOf(txn.amount)) : undefined),
+      leftKey: (txn) => this.#netKeyOf(txn),
       rightKey: (txn) => this.#keyOf(txn, txn.amount),
       matched: (left, _right, daysApart) => {
         const fee = this.feeOf(left.amount);

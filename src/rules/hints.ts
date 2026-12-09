@@ -4,9 +4,9 @@ import { PT_BR } from "./hints.pt-br.js";
 const EN = {
   contract:
     "Every transaction a rule receives must end up in exactly one of matches, breaks, left or right. " +
-    "Track consumed transactions in a Set and filter the input with it.",
-  contractBroken: (rule: string, received: number, placed: number, distinct: number) =>
-    `rule ${JSON.stringify(rule)} received ${received} transactions but returned ${placed} (${distinct} distinct).`,
+    "Build the result with RuleOutcome, which passes on what was not placed, on its own side.",
+  contractBroken: (rule: string, side: string) =>
+    `rule ${JSON.stringify(rule)} did not place every ${side} transaction it received exactly once, on the ${side} side.`,
   invalidTolerance: (rule: string, toleranceDays: unknown) =>
     `${rule}: "toleranceDays" must be a non-negative integer, got ${String(toleranceDays)}.`,
   invalidNormalize: (rule: string, normalize: unknown) =>

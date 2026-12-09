@@ -69,6 +69,17 @@ describe("CustomCalendar", () => {
     });
   });
 
+  describe("movable holidays that fall in another year", () => {
+    const observedNewYear = (year: number) => (year === 2022 ? "2021-12-31" : undefined);
+    const calendar = new CustomCalendar({ holidays: [observedNewYear] });
+
+    it("finds a holiday that a rule of the next year places in this one", () => {
+      expect(calendar.isHoliday("2021-12-31")).toBe(true);
+      expect(calendar.isBusinessDay("2021-12-31")).toBe(false);
+      expect(calendar.isHoliday("2022-12-31")).toBe(false);
+    });
+  });
+
   describe("addBusinessDays", () => {
     it("skips the weekend: Friday plus one is Monday", () => {
       expect(base.addBusinessDays("2026-12-04", 1)).toBe("2026-12-07");

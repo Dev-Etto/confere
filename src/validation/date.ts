@@ -39,6 +39,9 @@ function daysInMonth(year: number, month: number): number {
   return SHORT_MONTHS.has(month) ? SHORT_MONTH_DAYS : LONG_MONTH_DAYS;
 }
 
+/** A report has few distinct dates and many transactions, so each valid date is checked once. */
+const validDates = new Set<string>();
+
 /**
  * Checks whether a value is a real calendar date in `YYYY-MM-DD` format.
  *
@@ -61,6 +64,19 @@ export function isValidDate(value: unknown): value is string {
     return false;
   }
 
+  if (validDates.has(value)) {
+    return true;
+  }
+
+  const valid = checkDate(value);
+  if (valid) {
+    validDates.add(value);
+  }
+
+  return valid;
+}
+
+function checkDate(value: string): boolean {
   const groups = DATE_FORMAT.exec(value)?.groups;
   if (groups === undefined) {
     return false;

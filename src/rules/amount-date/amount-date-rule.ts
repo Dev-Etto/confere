@@ -1,12 +1,11 @@
 import type { Txn } from "#model";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
-import { assertToleranceDays } from "../window/tolerance.js";
+import { assertToleranceDays, DEFAULT_TOLERANCE_DAYS } from "../window/tolerance.js";
 import { matchInWindows } from "../window/window-match.js";
 import type { WindowStrategy } from "../window/window-match.js";
 import { REASONS } from "./reasons.js";
 
-const DEFAULT_TOLERANCE_DAYS = 0;
 
 /**
  * Options of the {@link AmountDateRule}.

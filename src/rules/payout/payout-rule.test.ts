@@ -20,7 +20,7 @@ const byReference = (item: Txn) => item.reference;
 const d1 = { calendar: calendars.br(), days: 1 };
 
 describe("PayoutRule", () => {
-  it("is a Rule named payout, with no fee, no tolerance and a group limit by default", () => {
+  it("is a Rule named payout, with no fee, no tolerance and no group limit by default", () => {
     const rule = new PayoutRule({ payoutId: byReference });
 
     expect(rule).toBeInstanceOf(Rule);
@@ -30,7 +30,7 @@ describe("PayoutRule", () => {
       undefined,
       undefined,
       0,
-      1_000,
+      Number.POSITIVE_INFINITY,
     ]);
   });
 

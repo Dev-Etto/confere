@@ -1,7 +1,7 @@
 import { BreakType } from "#model";
 import type { Txn } from "#model";
-import { consume, refOf } from "../outcome.js";
-import type { Outcome } from "../outcome.js";
+import { refOf } from "#model";
+import type { RuleOutcome } from "../outcome.js";
 import { payoutMatch } from "./payout-match.js";
 import { REASONS } from "./reasons.js";
 import { totalsOf } from "./totals.js";
@@ -79,13 +79,13 @@ function addSide(
   }
 }
 
-function rejectAll(context: IdContext, txns: readonly Txn<unknown>[], payoutId: string, outcome: Outcome<unknown, unknown>) {
+function rejectAll(context: IdContext, txns: readonly Txn<unknown>[], payoutId: string, outcome: RuleOutcome<unknown, unknown>) {
   for (const txn of txns) {
     outcome.rejections.push({ rule: context.rule, txn: refOf(txn), reason: REASONS.notFoundById(payoutId) });
   }
 }
 
-function settle<TLeft, TRight>(context: IdContext, group: IdGroup<TLeft, TRight>, outcome: Outcome<TLeft, TRight>): void {
+function settle<TLeft, TRight>(context: IdContext, group: IdGroup<TLeft, TRight>, outcome: RuleOutcome<TLeft, TRight>): void {
   const { payoutId, left, right } = group;
   const [credit, ...otherCredits] = right;
 
@@ -94,7 +94,7 @@ function settle<TLeft, TRight>(context: IdContext, group: IdGroup<TLeft, TRight>
     return;
   }
 
-  consume(outcome, [...left, ...right]);
+  outcome.consume(left, right);
 
   if (otherCredits.length > 0) {
     const reason = REASONS.ambiguousById(payoutId, left.length, right.length);
@@ -122,7 +122,7 @@ export function matchById<TLeft, TRight>(
   context: IdContext,
   left: readonly WithPayoutId<TLeft>[],
   right: readonly WithPayoutId<TRight>[],
-  outcome: Outcome<TLeft, TRight>,
+  outcome: RuleOutcome<TLeft, TRight>,
 ): void {
   const groups = new Map<string, IdGroup<unknown, unknown>>();
   addSide(groups, left, (group) => group.left);

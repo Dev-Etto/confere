@@ -176,9 +176,10 @@ describe("confere CLI", () => {
       const dir = mkdtempSync(join(tmpdir(), "confere-cli-"));
       writeFileSync(join(dir, "confere.config.mjs"), 'export default { currency: "BRL", format: "csv" };\n');
       writeFileSync(join(dir, "a.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+      writeFileSync(join(dir, "b.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
 
       try {
-        const { stdout } = await cli(["a.csv", "a.csv"], dir);
+        const { stdout } = await cli(["a.csv", "b.csv"], dir);
         expect(stdout).toMatch(/^type,source,id/);
       } finally {
         rmSync(dir, { recursive: true, force: true });

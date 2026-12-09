@@ -109,8 +109,9 @@ function check(project, tarball, workspace) {
 
   writeFileSync(join(dir, "index.js"), project.code.replace(/BUILD/g, JSON.stringify(project.build)));
   run(process.execPath, ["index.js"], dir);
-  writeFileSync(join(dir, "a.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
-  const cliOutput = run(join(dir, "node_modules", ".bin", "confere"), ["a.csv", "a.csv", "--currency", "BRL"], dir);
+  writeFileSync(join(dir, "ledger.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+  writeFileSync(join(dir, "bank.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+  const cliOutput = run(join(dir, "node_modules", ".bin", "confere"), ["ledger.csv", "bank.csv", "--currency", "BRL"], dir);
   if (!cliOutput.startsWith("1 matched · 0 breaks")) {
     throw new Error(`unexpected CLI output: ${cliOutput}`);
   }

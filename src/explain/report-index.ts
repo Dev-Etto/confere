@@ -1,3 +1,4 @@
+import { refOf } from "#model";
 import type { Break, BreakType, Match, Rejection, Report, Txn, TxnRef } from "#model";
 import { ExplanationStatus, Side } from "./explanation.js";
 
@@ -26,14 +27,11 @@ export interface ReportIndex {
 
 const cache = new WeakMap<Report<unknown, unknown>, ReportIndex>();
 
-/** JSON keeps `source` and `id` apart, so no pair of strings collides with another. */
+/** The length of `source` keeps it apart from `id`, so no pair of strings collides with another. */
 export function keyOf(ref: TxnRef): string {
-  return JSON.stringify([ref.source, ref.id]);
+  return `${ref.source.length}:${ref.source}${ref.id}`;
 }
 
-function refOf(txn: Txn<unknown>): TxnRef {
-  return { source: txn.source, id: txn.id };
-}
 
 function addTo<T>(map: Map<string, T[]>, key: string, value: T): void {
   const list = map.get(key);

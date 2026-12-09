@@ -27,6 +27,17 @@ const byCombination: DuplicateOptions = {
 
 describe("dedupe", () => {
   describe("by reference", () => {
+    it("does not treat installments or a refund with the same reference as copies", () => {
+      const result = dedupe([
+        txn("inst_1", { reference: "INV-1", amount: 500, date: "2026-12-01" }),
+        txn("inst_2", { reference: "INV-1", amount: 500, date: "2027-01-01" }),
+        txn("refund", { reference: "INV-1", amount: -500, date: "2027-01-05" }),
+      ]);
+
+      expect(ids(result.unique)).toEqual(["inst_1", "inst_2", "refund"]);
+      expect(result.duplicates).toEqual([]);
+    });
+
     it("keeps the first occurrence and reports each later copy", () => {
       const result = dedupe([
         txn("pay_1", { reference: "E1" }),

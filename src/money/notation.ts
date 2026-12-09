@@ -31,8 +31,23 @@ function isRepeated(text: string, separator: string): boolean {
   return text.indexOf(separator) !== text.lastIndexOf(separator);
 }
 
+/** Building an `Intl.NumberFormat` costs far more than reading a text, so each notation is kept per locale and currency. */
+const notations = new Map<string, MoneyNotation>();
+
 /** Reads the separators from the locale's currency formatting, which may differ from its plain number formatting. */
 export function localeNotation(locale: string, currency: string): MoneyNotation {
+  const key = `${locale}|${currency}`;
+  const cached = notations.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const notation = readNotation(locale, currency);
+  notations.set(key, notation);
+  return notation;
+}
+
+function readNotation(locale: string, currency: string): MoneyNotation {
   const parts = new Intl.NumberFormat(locale, {
     style: "currency",
     currency,

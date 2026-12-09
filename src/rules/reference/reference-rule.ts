@@ -1,6 +1,6 @@
 import { type Txn, BreakType } from "#model";
-import { consume, createOutcome, refOf, toRuleResult } from "../outcome.js";
-import type { Outcome } from "../outcome.js";
+import { refOf } from "#model";
+import { RuleOutcome } from "../outcome.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
 import { normalizerOf, referenceOf } from "./normalize.js";
@@ -87,13 +87,13 @@ export class ReferenceRule extends Rule {
     left: readonly Txn<TLeft>[],
     right: readonly Txn<TRight>[],
   ): RuleResult<TLeft, TRight> {
-    const outcome = createOutcome<TLeft, TRight>();
+    const outcome = new RuleOutcome<TLeft, TRight>(this.name);
 
     for (const group of this.#groupByReference(left, right).values()) {
       this.#resolve(group, outcome);
     }
 
-    return toRuleResult(outcome, left, right);
+    return outcome.result(left, right);
   }
 
   #groupByReference<TLeft, TRight>(
@@ -135,7 +135,7 @@ export class ReferenceRule extends Rule {
 
   #resolve<TLeft, TRight>(
     group: Group<TLeft, TRight>,
-    outcome: Outcome<TLeft, TRight>,
+    outcome: RuleOutcome<TLeft, TRight>,
   ): void {
     const [leftTxn] = group.left;
     const [rightTxn] = group.right;
@@ -145,7 +145,7 @@ export class ReferenceRule extends Rule {
       return;
     }
 
-    consume(outcome, [...group.left, ...group.right]);
+    outcome.consume(group.left, group.right);
 
     if (!isOneToOne(group)) {
       outcome.breaks.push({
@@ -186,7 +186,7 @@ export class ReferenceRule extends Rule {
 
   #rejectNotFound(
     group: Group<unknown, unknown>,
-    outcome: Outcome<unknown, unknown>,
+    outcome: RuleOutcome<unknown, unknown>,
   ): void {
     for (const txn of [...group.left, ...group.right]) {
       outcome.rejections.push({

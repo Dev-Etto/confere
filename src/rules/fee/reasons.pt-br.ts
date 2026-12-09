@@ -18,5 +18,7 @@ export const PT_BR: Messages = {
   noFee: 'FeeRule: informe "percent", uma taxa "fixed" ou as duas; sem taxa, use AmountDateRule.',
   invalidRounding: (rounding) =>
     `FeeRule: "rounding" deve ser "half-up", "half-even", "down" ou "up", recebeu ${String(rounding)}.`,
+  invalidFeeAmount: (amount) =>
+    `FeeRule.feeOf: o valor deve ser um inteiro não negativo em unidades menores, recebeu ${String(amount)}.`,
   invalidSameReference: (value) => `FeeRule: "sameReference" deve ser um boolean, recebeu ${typeof value}.`,
 };

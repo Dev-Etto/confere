@@ -56,14 +56,31 @@ export class RunProgress {
       breaks: this.#breaks,
     };
 
+    this.#emitMatches(matches);
+    this.#emitBreaks(breaks);
+    this.#emitter.emit(ReconcilerEvent.Progress, progress);
+  }
+
+
+  /** With no listener, a large run skips one call per match. */
+  #emitMatches(matches: readonly Match<unknown, unknown>[]): void {
+    if (this.#emitter.listenerCount(ReconcilerEvent.Match) === 0) {
+      return;
+    }
+
     for (const match of matches) {
       this.#emitter.emit(ReconcilerEvent.Match, match);
+    }
+  }
+
+  /** With no listener, a large run skips one call per break. */
+  #emitBreaks(breaks: readonly Break<unknown, unknown>[]): void {
+    if (this.#emitter.listenerCount(ReconcilerEvent.Break) === 0) {
+      return;
     }
 
     for (const brk of breaks) {
       this.#emitter.emit(ReconcilerEvent.Break, brk);
     }
-
-    this.#emitter.emit(ReconcilerEvent.Progress, progress);
   }
 }

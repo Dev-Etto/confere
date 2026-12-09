@@ -3,32 +3,40 @@ import type { Txn } from "#model";
 import { HINTS } from "./hints.js";
 import type { Rule, RuleResult } from "./rule.js";
 
-function placedTxns(result: RuleResult<unknown, unknown>): Txn<unknown>[] {
-  const groups = [...result.matches, ...result.breaks];
-  return groups
-    .flatMap((group) => [...group.left, ...group.right])
-    .concat(result.left, result.right);
+const LEFT = "left";
+const RIGHT = "right";
+
+/** Removes each placed transaction from what the side received; `false` if one was not there (repeated, invented or from the other side). */
+function takeAll(remaining: Set<Txn<unknown>>, placed: readonly Txn<unknown>[]): boolean {
+  return placed.every((txn) => remaining.delete(txn));
 }
 
-/** Throws `CONFERE_RULE_CONTRACT` unless the rule placed each received transaction exactly once. */
+function placedSide(remaining: Set<Txn<unknown>>, result: RuleResult<unknown, unknown>, side: typeof LEFT | typeof RIGHT): boolean {
+  const groups = [...result.matches, ...result.breaks];
+  return groups.every((group) => takeAll(remaining, group[side])) && takeAll(remaining, result[side]) && remaining.size === 0;
+}
+
+/**
+ * Throws `CONFERE_RULE_CONTRACT` unless the rule placed each received
+ * transaction exactly once, and on its own side.
+ */
 export function assertConserved(
   rule: Rule,
-  received: readonly Txn<unknown>[],
+  left: readonly Txn<unknown>[],
+  right: readonly Txn<unknown>[],
   result: RuleResult<unknown, unknown>,
 ): void {
-  const placed = placedTxns(result);
-  const distinct = new Set(placed);
-  const isConserved =
-    placed.length === received.length &&
-    distinct.size === received.length &&
-    received.every((txn) => distinct.has(txn));
-
-  if (isConserved) {
+  const side = [
+    [LEFT, new Set(left)],
+    [RIGHT, new Set(right)],
+  ] as const;
+  const broken = side.find(([name, remaining]) => !placedSide(remaining, result, name));
+  if (broken === undefined) {
     return;
   }
 
   throw new ConfereError(ErrorCode.RuleContract, {
-    message: HINTS.contractBroken(rule.name, received.length, placed.length, distinct.size),
+    message: HINTS.contractBroken(rule.name, broken[0]),
     hint: HINTS.contract,
   });
 }

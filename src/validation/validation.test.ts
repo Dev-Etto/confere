@@ -1,4 +1,4 @@
-import { ConfereError, ErrorCode, assertValidTxn, assertValidTxns, isValidDate } from "confere";
+import { ConfereError, ErrorCode, assertValidTxn, assertValidTxns, confere, isValidDate } from "confere";
 import type { Txn } from "confere";
 
 const valid: Txn = {
@@ -133,5 +133,44 @@ describe("assertValidTxns", () => {
 
     expect(error.code).toBe(ErrorCode.FloatAmount);
     expect(error.message).toContain('(txn "pay_124")');
+  });
+});
+
+describe("transaction shape", () => {
+  it.each([null, undefined, 42, "pay_1"])("throws CONFERE_INVALID_TXN for %p", (txn) => {
+    expect(catchConfereError(() => assertValidTxn(txn as unknown as Txn)).code).toBe(ErrorCode.InvalidTxn);
+  });
+
+  it.each([
+    ["id", undefined],
+    ["id", ""],
+    ["id", 123],
+    ["source", undefined],
+    ["source", ""],
+    ["reference", 987],
+    ["counterparty", null],
+  ] as const)("throws CONFERE_INVALID_TXN for %s %p", (field, value) => {
+    const error = catchConfereError(() => assertValidTxn(withField(field, value)));
+
+    expect(error.code).toBe(ErrorCode.InvalidTxn);
+    expect(error.detail).toContain(field);
+  });
+
+  it("accepts a reference and a counterparty that are text or left out", () => {
+    expect(() => assertValidTxn({ ...valid, reference: "E1", counterparty: "Ana" })).not.toThrow();
+    expect(() => assertValidTxn({ ...valid, reference: undefined })).not.toThrow();
+  });
+});
+
+describe("sources on both sides", () => {
+  it("throws CONFERE_SHARED_SOURCE when a source is on both sides", () => {
+    const error = catchConfereError(() => confere([valid], [{ ...valid, id: "stmt_1" }]));
+
+    expect(error.code).toBe(ErrorCode.SharedSource);
+    expect(error.detail).toBe('source "ledger" appears on both sides of the reconciliation.');
+  });
+
+  it("throws CONFERE_SHARED_SOURCE when the same list is passed on both sides", () => {
+    expect(catchConfereError(() => confere([valid], [valid])).code).toBe(ErrorCode.SharedSource);
   });
 });

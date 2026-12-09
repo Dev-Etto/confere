@@ -30,6 +30,7 @@ function configOf({ report, types }) {
   return ExtractorConfig.prepare({
     configObject: {
       projectFolder: ROOT,
+      newlineKind: "lf",
       mainEntryPointFilePath: `<projectFolder>/dist/esm/${types}.d.ts`,
       compiler: {
         overrideTsconfig: {
