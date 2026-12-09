@@ -22,6 +22,7 @@ const EN = {
     "counterparty",
     "expected_settlement",
     "reason",
+    "rule",
   ],
   title: "Reconciliation",
   breaksTitle: "Breaks",
@@ -36,6 +37,7 @@ const EN = {
   breaksRow: "Breaks",
   unexplainedRow: "Unexplained",
   invalidLocale: (locale: unknown) => `report outputs: locale must be a non-empty string, got ${JSON.stringify(locale)}.`,
+  invalidInclude: (include: unknown) => `toCSV: include must be "breaks" or "all", got ${JSON.stringify(include)}.`,
   invalidDelimiter: (delimiter: unknown) =>
     `toCSV: delimiter must be one character other than a quote or a line break, got ${JSON.stringify(delimiter)}.`,
 };

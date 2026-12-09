@@ -68,8 +68,31 @@ describe("toCSV", () => {
 
   it("has only the header when there are no breaks", () => {
     expect(toCSV(clean)).toBe(
-      "type,source,id,date,currency,amount,amount_minor,reference,counterparty,expected_settlement,reason\r\n",
+      "type,source,id,date,currency,amount,amount_minor,reference,counterparty,expected_settlement,reason,rule\r\n",
     );
+  });
+
+  describe('with include: "all"', () => {
+    const lines = toCSV(report, { include: "all" }).trimEnd().split("\r\n");
+    const breakLines = toCSV(report).trimEnd().split("\r\n");
+
+    it("keeps the same header, so tools that read columns by position still work", () => {
+      expect(lines[0]).toBe(breakLines[0]);
+    });
+
+    it("writes the breaks first, then one line per matched transaction with its rule", () => {
+      const matched = lines.slice(breakLines.length);
+
+      expect(lines.slice(0, breakLines.length)).toEqual(breakLines);
+      expect(matched).toEqual([
+        'matched,ledger,pay_1,2026-12-01,BRL,R$100.00,10000,E1,,,"same reference ""E1"" and same amount",reference',
+        'matched,bank,stmt_1,2026-12-01,BRL,R$100.00,10000,E1,,,"same reference ""E1"" and same amount",reference',
+      ]);
+    });
+
+    it("throws a TypeError for anything else", () => {
+      expect(() => toCSV(report, { include: "matches" as "all" })).toThrow(TypeError);
+    });
   });
 
   it.each([";;", "", '"', "\n", 1])("throws a TypeError for the delimiter %p", (delimiter) => {

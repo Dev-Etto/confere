@@ -1,8 +1,11 @@
 import { formattingLocaleOf, getLocale } from "#i18n";
-import type { Break, BreakType, Report, Txn } from "#model";
+import type { Break, BreakType, Match, Report, Txn } from "#model";
 import { formatMoney } from "#money";
 import type { OutputOptions } from "./options.js";
 import { TEXTS } from "./texts.js";
+
+/** The `type` of a matched transaction in the CSV, next to the break types. */
+export const MATCHED = "matched";
 
 /** One transaction of a break, flattened for a table. */
 export interface BreakRow {
@@ -11,6 +14,15 @@ export interface BreakRow {
   readonly amount: string;
   readonly reason: string;
   readonly expectedSettlement?: string;
+}
+
+/** One transaction of a match, flattened for a table, with the rule that matched it. */
+export interface MatchRow {
+  readonly type: typeof MATCHED;
+  readonly txn: Txn<unknown>;
+  readonly amount: string;
+  readonly reason: string;
+  readonly rule: string;
 }
 
 const SEPARATOR = " · ";
@@ -33,6 +45,21 @@ function rowsOfBreak(item: Break<unknown, unknown>, locale: string): BreakRow[] 
     reason: item.reason,
     ...(item.expectedSettlement === undefined ? {} : { expectedSettlement: item.expectedSettlement }),
   }));
+}
+
+function rowsOfMatch(match: Match<unknown, unknown>, locale: string): MatchRow[] {
+  return [...match.left, ...match.right].map((txn) => ({
+    type: MATCHED,
+    txn,
+    amount: formatMoney(txn.amount, txn.currency, locale),
+    reason: match.reason,
+    rule: match.rule,
+  }));
+}
+
+/** One row per transaction of every match, in the order of the report. */
+export function matchRows(report: Report<unknown, unknown>, locale: string): MatchRow[] {
+  return report.matches.flatMap((match) => rowsOfMatch(match, locale));
 }
 
 /** One row per transaction of every break, in the order of the report. */

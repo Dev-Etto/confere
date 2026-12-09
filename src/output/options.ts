@@ -9,8 +9,18 @@ export interface OutputOptions {
   readonly locale?: string;
 }
 
+/** Which transactions `toCSV` writes: only the breaks, or the matches too. */
+export type CsvInclude = "breaks" | "all";
+
 /** Options of `toCSV`. */
 export interface CsvOutputOptions extends OutputOptions {
   /** Field separator. Use `";"` for spreadsheets in locales with a decimal comma. Default: `","`. */
   readonly delimiter?: string;
+
+  /**
+   * `"all"` also writes the matched transactions, with `type` `"matched"` and
+   * the rule that matched them, for an audit. The columns are the same either
+   * way. Default: `"breaks"`.
+   */
+  readonly include?: CsvInclude;
 }

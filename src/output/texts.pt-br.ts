@@ -21,6 +21,7 @@ export const PT_BR: Messages = {
     "counterparty",
     "expected_settlement",
     "reason",
+    "rule",
   ],
   title: "Conciliação",
   breaksTitle: "Divergências",
@@ -35,6 +36,7 @@ export const PT_BR: Messages = {
   breaksRow: "Divergências",
   unexplainedRow: "Sem explicação",
   invalidLocale: (locale) => `saídas do relatório: locale deve ser um texto não vazio, recebeu ${JSON.stringify(locale)}.`,
+  invalidInclude: (include) => `toCSV: include deve ser "breaks" ou "all", recebeu ${JSON.stringify(include)}.`,
   invalidDelimiter: (delimiter) =>
     `toCSV: delimiter deve ser um caractere que não seja aspas nem quebra de linha, recebeu ${JSON.stringify(delimiter)}.`,
 };
