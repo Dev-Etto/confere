@@ -57,5 +57,5 @@ npm run release:version        # 1.0.0
 
 ## One-time setup
 
-- **npm:** create the package on npm and either configure [trusted publishing](https://docs.npmjs.com/trusted-publishers) for this repository and the `release.yml` workflow, or add an automation token as the `NPM_TOKEN` repository secret.
+- **npm:** releases authenticate with [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token is stored anywhere. The package's trusted publisher is GitHub Actions, repository `Dev-Etto/confere`, workflow `release.yml`, and its publishing access is set to require two-factor authentication and disallow tokens. The `NPM_TOKEN` secret was only used once, to create the package with `1.0.0-next.0`, and was then deleted.
 - **GitHub Pages:** in Settings → Pages, set the source to **GitHub Actions**.
