@@ -31,7 +31,7 @@ const PROJECTS = [
   {
     name: "esm",
     type: "module",
-    build: "dist/esm/",
+    build: "dist/",
     code: `${usage(`import assert from "node:assert/strict";
 import { confere, explain, Reconciler } from "confere";
 import { fromCnab, parseCnab, presets, toMinor } from "confere/br";
@@ -48,7 +48,7 @@ assert.ok(import.meta.resolve("confere/testing").includes(BUILD));
   {
     name: "cjs",
     type: "commonjs",
-    build: "dist/cjs/",
+    build: "dist/",
     code: `${usage(`const assert = require("node:assert/strict");
 const { confere, explain, Reconciler } = require("confere");
 const { fromCnab, parseCnab, presets, toMinor } = require("confere/br");
@@ -98,6 +98,10 @@ const TSCONFIG = {
   files: ["typed.ts"],
 };
 
+/** Source maps, sources, tests and build info only help develop confere itself. */
+const UNUSED_IN_PACKAGE = /\.map$|^src\/|\.test\.|tsbuildinfo|^dist\/acceptance\//;
+const KILOBYTE = 1024;
+
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: "utf8", stdio: "pipe" });
 const writeJson = (path, value) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 
@@ -109,8 +113,9 @@ function check(project, tarball, workspace) {
 
   writeFileSync(join(dir, "index.js"), project.code.replace(/BUILD/g, JSON.stringify(project.build)));
   run(process.execPath, ["index.js"], dir);
-  writeFileSync(join(dir, "a.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
-  const cliOutput = run(join(dir, "node_modules", ".bin", "confere"), ["a.csv", "a.csv", "--currency", "BRL"], dir);
+  writeFileSync(join(dir, "ledger.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+  writeFileSync(join(dir, "bank.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+  const cliOutput = run(join(dir, "node_modules", ".bin", "confere"), ["ledger.csv", "bank.csv", "--currency", "BRL"], dir);
   if (!cliOutput.startsWith("1 matched · 0 breaks")) {
     throw new Error(`unexpected CLI output: ${cliOutput}`);
   }
@@ -127,6 +132,11 @@ const workspace = mkdtempSync(join(tmpdir(), "confere-smoke-"));
 try {
   const [packed] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", workspace], ROOT));
   const tarball = join(workspace, packed.filename);
+  const unused = packed.files.filter(({ path }) => UNUSED_IN_PACKAGE.test(path));
+  if (unused.length > 0) {
+    throw new Error(`the package ships files users never use: ${unused.map(({ path }) => path).join(", ")}`);
+  }
+  console.log(`✓ package: ${packed.entryCount} files, ${Math.round(packed.size / KILOBYTE)} kB packed`);
 
   for (const project of PROJECTS) {
     check(project, tarball, workspace);

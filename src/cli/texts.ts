@@ -12,12 +12,14 @@ Options:
                            output format (default table)
   --currency <code>        currency of files without a currency column, e.g. BRL
   --locale <locale>        how amounts are written in the files and shown, e.g. pt-BR
+  --lang <en|pt-BR>        language of the messages (default: the one of --locale)
   --as-of <YYYY-MM-DD>     last day the external file covers (default: its latest date)
   --config <path>          configuration file (default: confere.config.ts, .mjs or .js)
   -h, --help               show this help
   -v, --version            show the version
 
-Exit codes: 0 no breaks, 1 breaks found, 2 error.`,
+Exit codes: 0 no divergences, 1 divergences found, 2 error.
+Transactions still within their settlement term are not divergences yet.`,
   error: (message: string) => `confere: ${message}`,
   seeHelp: "Run confere --help for the options.",
   wrongArguments: "expected two files: confere <internal> <external>",
@@ -34,8 +36,13 @@ Exit codes: 0 no breaks, 1 breaks found, 2 error.`,
     "the CSV has no currency column. Pass --currency BRL, or set currency in confere.config.ts.",
   slashDateWithoutLocale: (date: string) =>
     `date "${date}" needs a locale to tell the day from the month. Pass --locale pt-BR or --locale en-US.`,
-  configNotLoaded: (path: string) =>
-    `cannot load "${path}". A .ts config needs Node.js 22.18 or newer; on older versions, rename it to .mjs.`,
+  configNotLoaded: (path: string, reason: string) =>
+    `cannot load "${path}": ${reason}\nA .ts config needs Node.js 22.18 or newer; on older versions, rename it to .mjs.`,
+  inFile: (file: string, message: string) => `${file}: ${message}`,
+  unknownOption: (option: string) => `unknown option ${option}.`,
+  missingValue: (option: string) => `${option} needs a value, e.g. ${option} 2.`,
+  notMinorAmount: (amount: string) =>
+    `amount ${JSON.stringify(amount)} is not an integer in minor units. Remove units: "minor" if the file writes amounts like 1234.56.`,
   configExists: (path: string) => `"${path}" already exists. Use --force to overwrite it.`,
   configWritten: (path: string) => `Wrote ${path}. Edit it, then run: npx confere <internal> <external>`,
 };

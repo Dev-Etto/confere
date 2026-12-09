@@ -34,6 +34,8 @@ Docs: https://github.com/Dev-Etto/confere/blob/main/docs/errors.md#confere_float
 | [`CONFERE_INVALID_MONEY_TEXT`](#confere_invalid_money_text)     | A money text cannot be read as an amount          |
 | [`CONFERE_AMBIGUOUS_MONEY_TEXT`](#confere_ambiguous_money_text) | A money text can be read two ways without locale |
 | [`CONFERE_INVALID_CSV`](#confere_invalid_csv)                   | A CSV cannot be read                              |
+| [`CONFERE_INVALID_TXN`](#confere_invalid_txn)                   | A transaction has the wrong shape                 |
+| [`CONFERE_SHARED_SOURCE`](#confere_shared_source)               | The same source is on both sides                  |
 | [`CONFERE_INVALID_OFX`](#confere_invalid_ofx)                   | An OFX file cannot be read                        |
 | [`CONFERE_INVALID_CNAB`](#confere_invalid_cnab)                 | A CNAB return file cannot be read                 |
 
@@ -261,3 +263,28 @@ parseCnab(readFileSync("retorno.ret"), { layouts: [sicredi400] });
 ```
 
 A file saved as UTF-8 needs `{ encoding: "utf-8" }`: accented letters take two bytes there, and the lines come out too wide when read as Latin-1.
+
+## CONFERE_INVALID_TXN
+
+**Cause:** a transaction is not an object, its `id` or `source` is missing, empty or not a string, or its `reference` or `counterparty` is something other than a string (e.g. a number read from a spreadsheet).
+
+**Example:**
+
+```ts
+{ id: 123, source: "ledger", amount: 1050, currency: "BRL", date: "2026-12-03" }
+{ id: "pay_1", source: "ledger", amount: 1050, currency: "BRL", date: "2026-12-03", reference: 987 }
+```
+
+**Fix:** convert the fields to text when building the transactions: `String(row.id)`, `String(row.txid)`. `fromRecords` does it for numeric ids and leaves out `null` references.
+
+## CONFERE_SHARED_SOURCE
+
+**Cause:** a `source` name appears on both sides of `run` (or `confere`). Each side is a different origin, such as your system and the bank, and a shared name makes transactions with the same id impossible to tell apart, also in `explain()`. Passing the same array on both sides causes it too.
+
+**Example:**
+
+```ts
+confere(fromCsv(ledgerCsv, mapping, { source: "csv" }), fromCsv(bankCsv, mapping, { source: "csv" }));
+```
+
+**Fix:** give each side its own source name, e.g. `"ledger"` and `"bank"`.

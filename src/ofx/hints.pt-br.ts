@@ -2,7 +2,7 @@ import type { Messages } from "./hints.js";
 
 export const PT_BR: Messages = {
   invalidEncoding: (encoding) => `parseOfx: encoding deve ser "utf-8" ou "latin1", recebeu ${JSON.stringify(encoding)}.`,
-  invalidReference: "fromOfx: reference deve ser uma função, por exemplo (transaction) => transaction.referenceNumber.",
+  invalidReference: "fromOfx: id e reference devem ser funções, por exemplo reference: (transaction) => transaction.referenceNumber.",
   noStatement: "o arquivo não tem extrato bancário (STMTRS) nem de cartão (CCSTMTRS).",
   noStatementHint: "Confira se o arquivo é uma exportação de extrato OFX, e não uma página vazia ou de erro em HTML.",
   missingField: (line, aggregate, field) => `linha ${line}: ${aggregate} não tem ${field}.`,

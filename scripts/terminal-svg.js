@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ASSETS = join(ROOT, "docs", "assets");
-const CLI = join(ROOT, "dist", "esm", "cli", "bin.js");
+const CLI = join(ROOT, "dist", "cli", "bin.js");
 
 const FONT_SIZE = 14;
 const CHAR_WIDTH = 8.43;
@@ -69,7 +69,7 @@ function terminalSvg(title, command, output) {
 }
 
 const DEMOS = [
-  { file: "cli-pt-br.svg", dir: "demo", args: ["pagamentos.csv", "extrato.csv", "--preset", "pix", "--tolerance", "1", "--as-of", "2026-12-05"] },
+  { file: "cli-pt-br.svg", dir: "demo", args: ["pagamentos.csv", "extrato.csv", "--preset", "pix", "--locale", "pt-BR", "--tolerance", "1"] },
   { file: "cli-en.svg", dir: "demo", args: ["payments.csv", "statement.csv", "--currency", "USD", "--locale", "en-US", "--tolerance", "1"] },
 ];
 

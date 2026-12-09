@@ -157,3 +157,19 @@ describe("fromCsv", () => {
     );
   });
 });
+
+describe("fromCsv mapping", () => {
+  it("throws CONFERE_INVALID_CSV, listing the columns, when the mapping names a column the file does not have", () => {
+    const error = errorOf(() =>
+      fromCsv("id;nosso numero;valor\n1;123;10,00\n", { id: "id", amount: () => 1000, date: () => "2026-12-01", reference: "nosso_numero" }, {
+        source: "bank",
+        currency: "BRL",
+      }),
+    );
+
+    expect(error.code).toBe(ErrorCode.InvalidCsv);
+    expect(error.detail).toBe(
+      'the mapping reads reference from the column "nosso_numero", but the CSV has no such column. Its columns are: "id", "nosso numero", "valor".',
+    );
+  });
+});

@@ -1,4 +1,5 @@
 import type { CsvOptions } from "#csv";
+import type { Locale } from "#i18n";
 import type { Rule } from "#rules";
 
 /** Output format of the CLI. */
@@ -6,6 +7,9 @@ export type OutputFormat = "table" | "csv" | "md" | "json";
 
 /** Ready-made rules of the CLI, from `confere/br`. */
 export type CliPreset = "pix" | "boleto";
+
+/** How a CSV writes amounts: in major units (`1234.56`) or as integers in minor units (`123456`). */
+export type AmountUnits = "major" | "minor";
 
 /** A field of a transaction that a CSV column fills. */
 export type CsvField = "id" | "amount" | "date" | "currency" | "reference" | "counterparty";
@@ -30,6 +34,12 @@ export interface CliSourceConfig {
 
   /** Locale the amounts and slash dates of the CSV are written in, e.g. `"pt-BR"` (`1.234,56`, `31/12/2026`). */
   readonly locale?: string;
+
+  /**
+   * `"minor"` when the amount column already holds integers in minor units
+   * (cents), as databases usually store them. Default: `"major"` (`1234.56`).
+   */
+  readonly units?: AmountUnits;
 
   /** How to read the CSV: delimiter, encoding, lines to skip... */
   readonly csv?: CsvOptions;
@@ -78,8 +88,11 @@ export interface ConfereConfig {
   /** Currency of both files, when they have no currency column. */
   readonly currency?: string;
 
-  /** Locale of both files and of the amounts in the output. */
+  /** Locale of both files and of the amounts in the output, unless a file sets its own. */
   readonly locale?: string;
+
+  /** Language of the messages: `"en"` or `"pt-BR"`. Default: the language of `locale`, else English. */
+  readonly language?: Locale;
 
   /** Last day the external file covers (`YYYY-MM-DD`), for settlement terms. Default: its latest date. */
   readonly asOf?: string;

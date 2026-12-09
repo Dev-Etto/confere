@@ -43,6 +43,7 @@ describe("parseOfx", () => {
           currency: "BRL",
           memo: "PIX RECEBIDO JOÃO",
           checkNumber: "000001",
+          accountId: "12345-6",
         },
         {
           fitId: "20261202001",
@@ -51,6 +52,7 @@ describe("parseOfx", () => {
           amount: -1290,
           currency: "BRL",
           memo: "TARIFA PACOTE & SERVIÇOS",
+          accountId: "12345-6",
         },
       ],
       balance: { amount: 122166, date: "2026-12-05" },
@@ -73,7 +75,15 @@ describe("parseOfx", () => {
 
     expect(statement?.currency).toBe("USD");
     expect(statement?.transactions).toEqual([
-      { fitId: "202612010001", type: "DIRECTDEP", date: "2026-12-01", amount: 250000, currency: "USD", name: "ACME PAYROLL" },
+      {
+        fitId: "202612010001",
+        type: "DIRECTDEP",
+        date: "2026-12-01",
+        amount: 250000,
+        currency: "USD",
+        name: "ACME PAYROLL",
+        accountId: "000111222",
+      },
       {
         fitId: "202612020001",
         type: "CHECK",
@@ -83,8 +93,17 @@ describe("parseOfx", () => {
         name: "Smith & Sons",
         checkNumber: "1042",
         referenceNumber: "REF-1042",
+        accountId: "000111222",
       },
-      { fitId: "202612030001", type: "POS", date: "2026-12-03", amount: -5000, currency: "EUR", name: "CAFE PARIS" },
+      {
+        fitId: "202612030001",
+        type: "POS",
+        date: "2026-12-03",
+        amount: -5000,
+        currency: "EUR",
+        name: "CAFE PARIS",
+        accountId: "000111222",
+      },
     ]);
     expect(statement?.balance).toEqual({ amount: 232950, date: "2026-12-05" });
   });
@@ -179,7 +198,46 @@ describe("parseOfx", () => {
   });
 });
 
+describe("OFX quirks", () => {
+  it("reads transactions whose tag is never closed", () => {
+    const text = sgml(["<STMTTRN>", VALID, "<STMTTRN>", VALID.replace("<FITID>1", "<FITID>2")].join("\n"));
+
+    expect(parseOfx(text)[0]?.transactions.map((t) => t.fitId)).toEqual(["1", "2"]);
+  });
+
+  it("reads hex entities and keeps an entity beyond Unicode as text", () => {
+    const [statement] = parseOfx(sgml(transaction(`${VALID}\n<MEMO>&#x41;&#99999999;`)));
+
+    expect(statement?.transactions[0]?.memo).toBe("A&#99999999;");
+  });
+
+  it("reads a file with no declared encoding as Latin-1 when it is not UTF-8", () => {
+    const text = sgml(transaction(`${VALID}\n<MEMO>JOÃO`)).replace("DATA:OFXSGML", "DATA:OFXSGML");
+    const bytes = new Uint8Array(Buffer.from(text, "latin1"));
+
+    expect(parseOfx(bytes)[0]?.transactions[0]?.memo).toBe("JOÃO");
+  });
+
+  it("reads a UTF-8 file with no declared encoding", () => {
+    const bytes = new TextEncoder().encode(sgml(transaction(`${VALID}\n<MEMO>JOÃO`)));
+
+    expect(parseOfx(bytes)[0]?.transactions[0]?.memo).toBe("JOÃO");
+  });
+
+  it("reads the header's UTF-8 declaration", () => {
+    const bytes = new TextEncoder().encode(`ENCODING:UTF-8\n${sgml(transaction(`${VALID}\n<MEMO>JOÃO`))}`);
+
+    expect(parseOfx(bytes)[0]?.transactions[0]?.memo).toBe("JOÃO");
+  });
+});
+
 describe("fromOfx", () => {
+  it("takes the id from the given function, e.g. for FITIDs repeated across accounts", () => {
+    const txns = fromOfx(fixture("xml-v2-checking.ofx"), { source: "bank", id: (t) => `${t.accountId}:${t.fitId}` });
+
+    expect(txns[0]?.id).toBe("000111222:202612010001");
+  });
+
   it("converts every transaction to a Txn, with the FITID as id and reference", () => {
     const txns = fromOfx(fixture("xml-v2-checking.ofx"), { source: "bank" });
 
@@ -200,6 +258,7 @@ describe("fromOfx", () => {
         name: "Smith & Sons",
         checkNumber: "1042",
         referenceNumber: "REF-1042",
+        accountId: "000111222",
       },
     });
     expect(txns.map((txn) => txn.currency)).toEqual(["USD", "USD", "EUR"]);

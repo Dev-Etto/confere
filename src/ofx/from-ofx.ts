@@ -30,15 +30,15 @@ const byFitId = (transaction: OfxTransaction): string => transaction.fitId;
  * ```
  */
 export function fromOfx(input: string | Uint8Array, options: FromOfxOptions): Txn<OfxTransaction>[] {
-  const { source, reference = byFitId } = options;
-  if (typeof reference !== "function") {
+  const { source, reference = byFitId, id = byFitId } = options;
+  if (typeof reference !== "function" || typeof id !== "function") {
     throw new TypeError(HINTS.invalidReference);
   }
 
   const transactions = parseOfx(input, options).flatMap((statement) => statement.transactions);
   return fromRecords(
     transactions,
-    { id: "fitId", amount: "amount", date: "date", currency: "currency", reference, counterparty: "name" },
+    { id, amount: "amount", date: "date", currency: "currency", reference, counterparty: "name" },
     { source },
   );
 }

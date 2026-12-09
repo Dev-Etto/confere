@@ -4,7 +4,7 @@ import { PT_BR } from "./hints.pt-br.js";
 const EN = {
   invalidEncoding: (encoding: unknown) =>
     `parseOfx: encoding must be "utf-8" or "latin1", got ${JSON.stringify(encoding)}.`,
-  invalidReference: "fromOfx: reference must be a function, e.g. (transaction) => transaction.referenceNumber.",
+  invalidReference: "fromOfx: id and reference must be functions, e.g. reference: (transaction) => transaction.referenceNumber.",
   noStatement: "the file has no bank (STMTRS) or credit card (CCSTMTRS) statement.",
   noStatementHint: "Check that the file is an OFX statement export, and not an empty or HTML error page.",
   missingField: (line: number, aggregate: string, field: string) => `line ${line}: ${aggregate} has no ${field}.`,

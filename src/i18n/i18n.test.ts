@@ -2,7 +2,7 @@ import { confere, explain, getLocale, Locale, PayoutRule, Reconciler, ReferenceR
 import type { PayoutRuleOptions, Txn } from "confere";
 import "confere/br";
 import "confere/cli";
-import { parseCsv } from "confere/csv";
+import { fromCsv, parseCsv } from "confere/csv";
 import "confere/ofx";
 import "confere/testing";
 import { formattingLocaleOf, messageLocaleOf, registeredCatalogs, withLocale } from "#i18n";
@@ -201,6 +201,14 @@ describe("Portuguese messages with plural and optional parts", () => {
     const matched = testing?.translations["pt-BR"].matched as (txn: string, counterpart: undefined, details: string) => string;
 
     expect(matched("pay_1", undefined, "…")).toBe("esperava que pay_1 conciliasse, mas não conciliou:\n\n…");
+  });
+
+  it("lists the columns of a CSV when the mapping names one it does not have", () => {
+    setLocale(Locale.PtBR);
+
+    expect(() =>
+      fromCsv("id;valor\n1;10\n", { id: "id", amount: () => 1, date: () => "2026-12-01", reference: "txid" }, { source: "bank", currency: "BRL" }),
+    ).toThrow('As colunas dele são: "id", "valor".');
   });
 
   it("names a null fee", () => {

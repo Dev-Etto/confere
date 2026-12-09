@@ -5,7 +5,7 @@
 ```ts
 
 // @public
-export type CsvEncoding = "utf-8" | "latin1";
+export type CsvEncoding = TextEncoding;
 
 // @public
 export interface CsvOptions<Column extends string = string> {

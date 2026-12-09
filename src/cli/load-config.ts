@@ -18,6 +18,6 @@ export async function loadConfig(path: string | undefined, cwd: string): Promise
     const module = (await import(pathToFileURL(file).href)) as { default?: ConfereConfig };
     return module.default ?? {};
   } catch (cause) {
-    throw new Error(TEXTS.configNotLoaded(file), { cause });
+    throw new Error(TEXTS.configNotLoaded(file, cause instanceof Error ? cause.message : String(cause)), { cause });
   }
 }

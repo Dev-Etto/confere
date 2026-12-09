@@ -1,33 +1,22 @@
-import type { BusinessCalendar } from "#calendars";
 import { toDayNumber } from "#dates";
 import { BreakType } from "#model";
 import type { Txn } from "#model";
-import { consume, refOf } from "../outcome.js";
-import type { Outcome } from "../outcome.js";
+import { refOf } from "#model";
+import type { RuleOutcome } from "../outcome.js";
 import { clusterByWindow, nearestOutside, sortByDay, windowOf } from "../window/clusters.js";
 import type { Cluster, DayEntry, Dated } from "../window/clusters.js";
 import { payoutMatch } from "./payout-match.js";
 import { REASONS } from "./reasons.js";
 import { totalsOf } from "./totals.js";
 import type { FeeOf, PayoutTotals } from "./totals.js";
+import type { SettlementOptions } from "#calendars";
 
-/**
- * When a sale is paid out: `days` business days after its date (D+N),
- * counted on `calendar`.
- */
-export interface PayoutSettlement {
-  /** Calendar of whoever pays out (the PSP or acquirer). */
-  readonly calendar: BusinessCalendar;
-
-  /** Business days from the sale to the payout, e.g. `1` for D+1 or `30` for D+30. */
-  readonly days: number;
-}
 
 /** What grouping by settlement window needs from the rule. */
 export interface WindowContext {
   readonly rule: string;
   readonly feeOf: FeeOf;
-  readonly settlement: PayoutSettlement;
+  readonly settlement: SettlementOptions;
   readonly toleranceDays: number;
   readonly maxGroupSize: number;
 }
@@ -69,7 +58,7 @@ function addTo<V>(map: Map<string, V>, key: string, create: () => V): V {
   return value;
 }
 
-function expectedDates(settlement: PayoutSettlement): (date: string) => string {
+function expectedDates(settlement: SettlementOptions): (date: string) => string {
   const cache = new Map<string, string>();
   return (date) => addTo(cache, date, () => settlement.calendar.addBusinessDays(date, settlement.days));
 }
@@ -87,14 +76,14 @@ function draftsOf<T>(context: WindowContext, left: readonly Txn<T>[]): Draft<T>[
   return [...drafts.values()];
 }
 
-function rejectTooLarge(context: WindowContext, draft: Draft<unknown>, outcome: Outcome<unknown, unknown>): void {
+function rejectTooLarge(context: WindowContext, draft: Draft<unknown>, outcome: RuleOutcome<unknown, unknown>): void {
   const reason = REASONS.groupTooLarge(draft.txns.length, draft.expected, context.maxGroupSize);
   for (const txn of draft.txns) {
     outcome.rejections.push({ rule: context.rule, txn: refOf(txn), reason });
   }
 }
 
-function batchesOf<T>(context: WindowContext, left: readonly Txn<T>[], outcome: Outcome<T, unknown>): Batch<T>[] {
+function batchesOf<T>(context: WindowContext, left: readonly Txn<T>[], outcome: RuleOutcome<T, unknown>): Batch<T>[] {
   const drafts = draftsOf(context, left);
   const tooLarge = drafts.filter((draft) => draft.txns.length > context.maxGroupSize);
   for (const draft of tooLarge) {
@@ -135,13 +124,13 @@ function settle<TLeft, TRight>(
   context: WindowContext,
   keyed: Keyed<TLeft, TRight>,
   cluster: Cluster<Batch<TLeft>, Dated<TRight>>,
-  outcome: Outcome<TLeft, TRight>,
+  outcome: RuleOutcome<TLeft, TRight>,
 ): void {
   const left = cluster.left.flatMap((batch) => batch.txns);
   const right = cluster.right.map((credit) => credit.txn);
   const [batch, ...otherBatches] = cluster.left;
   const [credit, ...otherCredits] = cluster.right;
-  consume(outcome, [...left, ...right]);
+  outcome.consume(left, right);
 
   if (batch === undefined || credit === undefined || otherBatches.length + otherCredits.length > 0) {
     const reason = REASONS.ambiguousByWindow(
@@ -171,7 +160,7 @@ function rejectCredit(
   context: WindowContext,
   credit: Dated<unknown>,
   sameAmount: readonly Batch<unknown>[],
-  outcome: Outcome<unknown, unknown>,
+  outcome: RuleOutcome<unknown, unknown>,
 ): void {
   const tolerance = context.toleranceDays;
   const miss = nearestOutside(sameAmount, credit.day, tolerance);
@@ -186,7 +175,7 @@ function rejectCredit(
 function resolveKey<TLeft, TRight>(
   context: WindowContext,
   keyed: Keyed<TLeft, TRight>,
-  outcome: Outcome<TLeft, TRight>,
+  outcome: RuleOutcome<TLeft, TRight>,
 ): Lonely<TLeft, TRight>[] {
   const batches = sortByDay(keyed.batches);
   const credits = sortByDay(keyed.credits);
@@ -246,7 +235,7 @@ function rejectBatch(
   context: WindowContext,
   lonely: Lonely<unknown, unknown>,
   openCredits: readonly Dated<unknown>[],
-  outcome: Outcome<unknown, unknown>,
+  outcome: RuleOutcome<unknown, unknown>,
 ): void {
   const { reason, candidate } = groupReason(context, lonely, openCredits);
   const candidateRef = candidate === undefined ? {} : { candidate: refOf(candidate) };
@@ -256,9 +245,9 @@ function rejectBatch(
   }
 }
 
-function openCreditsByCurrency<T>(credits: readonly Dated<T>[], outcome: Outcome<unknown, T>): Map<string, Dated<T>[]> {
+function openCreditsByCurrency<T>(credits: readonly Dated<T>[], outcome: RuleOutcome<unknown, T>): Map<string, Dated<T>[]> {
   const open = new Map<string, Dated<T>[]>();
-  const unconsumed = credits.filter((credit) => !outcome.consumed.has(credit.txn));
+  const unconsumed = credits.filter((credit) => !outcome.isPlaced(credit.txn));
 
   for (const credit of sortByDay(unconsumed)) {
     addTo(open, credit.txn.currency, () => []).push(credit);
@@ -280,7 +269,7 @@ export function matchByWindow<TLeft, TRight>(
   context: WindowContext,
   left: readonly Txn<TLeft>[],
   right: readonly Txn<TRight>[],
-  outcome: Outcome<TLeft, TRight>,
+  outcome: RuleOutcome<TLeft, TRight>,
 ): void {
   const batches = batchesOf(context, left, outcome);
   const credits = right.map((txn) => ({ txn, day: toDayNumber(txn.date) }));

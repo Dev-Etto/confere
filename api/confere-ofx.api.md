@@ -9,6 +9,7 @@ export function fromOfx(input: string | Uint8Array, options: FromOfxOptions): Tx
 
 // @public
 export interface FromOfxOptions extends OfxOptions {
+    readonly id?: (transaction: OfxTransaction) => string;
     readonly reference?: (transaction: OfxTransaction) => string | undefined;
     readonly source: string;
 }
@@ -28,7 +29,7 @@ export interface OfxBalance {
 }
 
 // @public
-export type OfxEncoding = "utf-8" | "latin1";
+export type OfxEncoding = TextEncoding;
 
 // @public
 export interface OfxOptions {
@@ -45,6 +46,7 @@ export interface OfxStatement {
 
 // @public
 export interface OfxTransaction {
+    readonly accountId?: string;
     readonly amount: number;
     readonly checkNumber?: string;
     readonly currency: string;

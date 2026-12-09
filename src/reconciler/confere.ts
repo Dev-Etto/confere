@@ -4,7 +4,7 @@ import type { Report, Txn } from "#model";
 import { AmountDateRule, ReferenceRule } from "#rules";
 import type { Rule } from "#rules";
 import { Reconciler } from "./reconciler.js";
-import type { SettlementOptions } from "./settlement.js";
+import type { SettlementOptions } from "#calendars";
 
 /**
  * Options of {@link confere} and {@link defaultRules}.

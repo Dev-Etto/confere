@@ -27,7 +27,56 @@ describe("confere CLI", () => {
     const { code, stdout } = await cli(["ledger.json", "bank-br.csv", "--preset", "pix"]);
 
     expect(code).toBe(ExitCode.Ok);
+    expect(stdout).toContain("2 matched · 0 breaks");
+  });
+
+  it("writes the messages in the language of --lang, whatever the files' locale", async () => {
+    const { stdout } = await cli(["ledger.json", "bank-br.csv", "--preset", "pix", "--lang", "pt-BR"]);
+
     expect(stdout).toContain("2 conciliadas · 0 divergências");
+  });
+
+  it("reads the internal file in its own format with a Brazilian preset, and amounts in minor units", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "confere-cli-"));
+    writeFileSync(join(dir, "ledger.csv"), "id,amount,date,txid\np1,10000,2026-12-01,E1\n");
+    writeFileSync(join(dir, "bank.csv"), "Data;Valor;Referência\n01/12/2026;100,00;E1\n");
+    writeFileSync(join(dir, "confere.config.mjs"), 'export default { internal: { units: "minor" } };\n');
+
+    try {
+      expect((await cli(["ledger.csv", "bank.csv", "--preset", "pix"], dir)).code).toBe(ExitCode.Ok);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("names the file of a reading error, and rejects a non-integer amount in minor units", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "confere-cli-"));
+    writeFileSync(join(dir, "ledger.csv"), "id,amount,date\np1,100.00,2026-12-01\n");
+    writeFileSync(join(dir, "bank.json"), "\uFEFF[]");
+    writeFileSync(join(dir, "confere.config.mjs"), 'export default { currency: "BRL", internal: { units: "minor" } };\n');
+
+    try {
+      const { code, stderr } = await cli(["ledger.csv", "bank.json"], dir);
+      expect(code).toBe(ExitCode.Error);
+      expect(stderr).toContain("confere: ledger.csv: line 2: ");
+      expect(stderr).toContain('amount "100.00" is not an integer in minor units');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("exits 0 when the only breaks are still within their settlement term", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "confere-cli-"));
+    writeFileSync(join(dir, "ledger.json"), '[{ "id": "b1", "amount": 1000, "currency": "BRL", "date": "2026-12-04", "reference": "1" }]');
+    writeFileSync(join(dir, "bank.json"), "[]");
+
+    try {
+      const { code, stdout } = await cli(["ledger.json", "bank.json", "--preset", "boleto", "--as-of", "2026-12-04", "-f", "json"], dir);
+      expect(reportOf(stdout).summary.breaksByType.pending_settlement).toBe(1);
+      expect(code).toBe(ExitCode.Ok);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("exits 1 when there are breaks, and renders the chosen format", async () => {
@@ -129,7 +178,9 @@ describe("confere CLI", () => {
       [["ledger.csv", "bank.ofx", "--format", "xml"], "--format must be"],
       [["ledger.csv", "bank.ofx", "--preset", "card"], "--preset must be"],
       [["ledger.csv", "bank.ofx", "--tolerance", "1.5"], "--tolerance must be"],
-      [["ledger.csv", "bank.ofx", "--nope"], "Unknown option"],
+      [["ledger.csv", "bank.ofx", "--nope"], "unknown option --nope."],
+      [["ledger.csv", "bank.ofx", "--tolerance"], "--tolerance needs a value"],
+      [["ledger.csv", "bank.ofx", "--lang", "fr"], 'locale must be "en" or "pt-BR"'],
       [["notes.txt", "bank.ofx"], 'use a .csv, .ofx or .json file'],
       [["not-array.json", "bank.ofx"], "must hold a JSON array"],
       [["ledger.csv", "bank.ofx"], "no currency column"],
@@ -176,9 +227,10 @@ describe("confere CLI", () => {
       const dir = mkdtempSync(join(tmpdir(), "confere-cli-"));
       writeFileSync(join(dir, "confere.config.mjs"), 'export default { currency: "BRL", format: "csv" };\n');
       writeFileSync(join(dir, "a.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
+      writeFileSync(join(dir, "b.csv"), "id,amount,date\n1,1.00,2026-12-01\n");
 
       try {
-        const { stdout } = await cli(["a.csv", "a.csv"], dir);
+        const { stdout } = await cli(["a.csv", "b.csv"], dir);
         expect(stdout).toMatch(/^type,source,id/);
       } finally {
         rmSync(dir, { recursive: true, force: true });

@@ -1,13 +1,4 @@
-import {
-  AmountDateRule,
-  BreakType,
-  ConfereError,
-  DuplicateField,
-  ErrorCode,
-  Reconciler,
-  ReferenceRule,
-  Rule,
-} from "confere";
+import { AmountDateRule, BreakType, ConfereError, DuplicateField, ErrorCode, Reconciler, ReferenceRule, Rule, RuleOutcome } from "confere";
 import type { Report, RuleResult, Txn } from "confere";
 import { txn } from "confere/testing";
 
@@ -116,7 +107,9 @@ describe("Reconciler", () => {
       [[]],
       [undefined],
       ["reference"],
-      [[{ name: "fake", match: () => ({}) }]],
+      [[{ name: "", match: () => ({}) }]],
+      [[{ name: "no-match" }]],
+      [[null]],
     ])("throws a TypeError when rules is %p", (rules) => {
       expect(() => new Reconciler({ rules } as never)).toThrow(TypeError);
     });
@@ -314,6 +307,25 @@ describe("Reconciler", () => {
     expect(() => reconciler.run([invalid], statement)).toThrow(ConfereError);
   });
 
+  describe("rules as plain objects", () => {
+    it("runs any object with a name and a match method, e.g. from another copy of confere", () => {
+      const passThrough = {
+        name: "pass-through",
+        match: <L, R>(left: readonly Txn<L>[], right: readonly Txn<R>[]) => new RuleOutcome<L, R>("pass-through").result(left, right),
+      };
+
+      expect(new Reconciler({ rules: [passThrough, new ReferenceRule()] }).run(payments, statement).summary.matches).toBeGreaterThan(0);
+    });
+  });
+
+  describe("same object on both sides", () => {
+    it("is caught as a shared source, not as a broken rule", () => {
+      expect(() => new Reconciler({ rules: [new ReferenceRule()] }).run(payments, payments)).toThrow(
+        expect.objectContaining({ code: ErrorCode.SharedSource }),
+      );
+    });
+  });
+
   describe("rule contract", () => {
     it.each([
       ["loses transactions", new LossyRule(), "lossy"],
@@ -323,8 +335,9 @@ describe("Reconciler", () => {
         new InventingRule(),
         "inventing",
       ],
+      ["passes transactions on to the other side", { name: "swap", match: (left: readonly Txn[], right: readonly Txn[]) => ({ matches: [], breaks: [], rejections: [], left: right, right: left }) }, "swap"],
     ])("throws CONFERE_RULE_CONTRACT when a rule %s", (_case, rule, name) => {
-      const broken = new Reconciler({ rules: [new ReferenceRule(), rule] });
+      const broken = new Reconciler({ rules: [new ReferenceRule(), rule as unknown as ReferenceRule] });
 
       expect(() => broken.run(payments, statement)).toThrow(
         expect.objectContaining({

@@ -27,7 +27,7 @@ npm ci
 | `npm run docs:demo`  | Regenerates the animated terminal SVGs of the README from real runs |
 | `npm run typecheck`  | Type-checks the code and the examples with `tsc`                    |
 | `npm test`           | Runs the Jest test suite with coverage                              |
-| `npm run build`      | Compiles the library to `dist/esm` (ESM) and `dist/cjs` (CommonJS)  |
+| `npm run build`      | Compiles the library to `dist/` (ESM with type declarations)        |
 | `npm run test:smoke` | Packs the library and imports it from an ESM and a CommonJS project |
 | `npm run api:check`  | Fails if the public API differs from the reports in `api/`          |
 | `npm run api:update` | Builds and rewrites the API reports in `api/`                       |
@@ -82,7 +82,7 @@ A rule extends `Rule` (`src/rules/rule.ts`): a `name` and `match(left, right)`, 
 
 ## Imports
 
-`src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `errors`, `explain`, `i18n`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `testing`, `validation`), each with an `index.ts` barrel.
+`src/` is split into modules (`br`, `calendars`, `csv`, `dates`, `dedupe`, `encoding`, `errors`, `explain`, `i18n`, `model`, `money`, `ofx`, `output`, `reconciler`, `records`, `rules`, `testing`, `validation`), each with an `index.ts` barrel.
 
 - **Between modules**, use the alias: `import { ConfereError } from "#errors";`
 - **Inside a module**, use a relative path: `import { Rule } from "../rule.js";`. Going through the module's own alias would import its barrel in a cycle.
@@ -103,9 +103,9 @@ User-facing texts live in each module's `hints.ts`, `reasons.ts` or `texts.ts` (
 
 ### Build and entry points
 
-The library is published as ESM (`dist/esm`) and CommonJS (`dist/cjs`), each with its own types. `exports` in `package.json` picks the right one for `import` and `require`. The `#` aliases point to the ESM build; `scripts/write-cjs-package.js` writes `dist/cjs/package.json`, which marks the CommonJS build and maps the same aliases to its files.
+The library is published as ES modules in `dist/`, with type declarations and no source maps, so the package stays small. CommonJS projects load it with `require()`, which Node.js supports for ES modules from 22.12 (the minimum version in `engines`). `exports` in `package.json` lists every entry point; the `#` aliases point to the same files.
 
-A new entry point (e.g. `confere/testing`) needs an `exports` entry with both `import` and `require`, a `paths` entry in `tsconfig.json`, a `moduleNameMapper` entry in `jest.config.js`, and a line in `scripts/smoke-test.js`.
+A new entry point (e.g. `confere/testing`) needs an `exports` entry with its `types` and `default` files, a `paths` entry in `tsconfig.json`, a `moduleNameMapper` entry in `jest.config.js`, and a line in `scripts/smoke-test.js`.
 
 The aliases are [Node.js subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`imports` in `package.json`), so the built code runs without any bundler. `tsconfig.json` (`paths`) and `jest.config.js` (`moduleNameMapper`) point the same aliases to `src/`. A new module needs an entry in all three.
 

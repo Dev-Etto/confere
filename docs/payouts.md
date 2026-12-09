@@ -82,13 +82,13 @@ report.matches[0]?.explainedDifference; // { amount: 350, reason: "fees" }
 | `settlement`    | none     | `{ calendar, days }`: when sales are paid out, to group the ones without an id   |
 | `toleranceDays` | `0`      | Calendar days the credit may be from the expected payout date                   |
 | `fee`           | no fee   | A `FeeRule`, or its `percent`, `fixed` and `rounding`                           |
-| `maxGroupSize`  | `1000`   | Largest group checked by window; larger ones are passed on                      |
+| `maxGroupSize`  | no limit | Largest group checked by window; larger ones are passed on                      |
 
 Give a `payoutId`, a `settlement` or both; anything else throws a `TypeError`.
 
-### Why a group size limit
+### Group size
 
-The rule only adds numbers, so a big group is not slow. The limit is about trust: a wrong settlement term can gather thousands of unrelated transactions, and the larger the group, the more a sum can close by chance. Raise `maxGroupSize` when your PSP really pays that many sales at once.
+The rule only adds numbers, so a big group is not slow, and a sum that closes to the centavo does not happen by chance: by default there is no limit. A store that sells by card every day can have thousands of sales in one Monday payout (Friday, Saturday and Sunday together). Set `maxGroupSize` to stop at a size you consider suspicious, e.g. when a wrong settlement term could gather unrelated transactions; larger groups are then passed on with a rejection.
 
 ## Explaining a payout
 

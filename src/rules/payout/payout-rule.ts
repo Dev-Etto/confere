@@ -1,12 +1,13 @@
+import type { SettlementOptions } from "#calendars";
 import type { Txn } from "#model";
 import type { FeeRule } from "../fee/fee-rule.js";
-import { createOutcome, toRuleResult } from "../outcome.js";
+import { RuleOutcome } from "../outcome.js";
 import { Rule } from "../rule.js";
 import type { RuleResult } from "../rule.js";
 import { matchById, splitByPayoutId } from "./by-id.js";
 import type { IdContext } from "./by-id.js";
 import { matchByWindow } from "./by-window.js";
-import type { PayoutSettlement, WindowContext } from "./by-window.js";
+import type { WindowContext } from "./by-window.js";
 import { resolveOptions } from "./options.js";
 import type { PayoutIdReaders, PayoutRuleOptions, ResolvedPayoutOptions } from "./options.js";
 import { noFee } from "./totals.js";
@@ -30,7 +31,7 @@ import type { FeeOf } from "./totals.js";
  *   date plus D+N business days) are one group, and its net total must equal
  *   one credit within `toleranceDays` of that day. When more than one group
  *   or credit close the same sum, they become an `ambiguous` break. Groups
- *   larger than `maxGroupSize` are passed on unchecked.
+ *   larger than `maxGroupSize` (no limit by default) are passed on unchecked.
  *
  * The net total is the sum of the left amounts minus the fee of each sale
  * (positive amount), computed exactly as in {@link FeeRule}. A match records
@@ -83,7 +84,7 @@ export class PayoutRule extends Rule {
   }
 
   /** When sales are paid out, when grouping by settlement window. */
-  get settlement(): PayoutSettlement | undefined {
+  get settlement(): SettlementOptions | undefined {
     return this.#options.settlement;
   }
 
@@ -110,7 +111,7 @@ export class PayoutRule extends Rule {
    * @returns The matches, breaks and rejections, and what is left for the next rule.
    */
   match<TLeft, TRight>(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight> {
-    const outcome = createOutcome<TLeft, TRight>();
+    const outcome = new RuleOutcome<TLeft, TRight>(this.name);
     const leftSplit = splitByPayoutId(left, this.#options.payoutId?.left);
     const rightSplit = splitByPayoutId(right, this.#options.payoutId?.right);
 
@@ -120,6 +121,6 @@ export class PayoutRule extends Rule {
       matchByWindow(this.#windowContext, leftSplit.withoutId, rightSplit.withoutId, outcome);
     }
 
-    return toRuleResult(outcome, left, right);
+    return outcome.result(left, right);
   }
 }

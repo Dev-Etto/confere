@@ -30,11 +30,12 @@ function configOf({ report, types }) {
   return ExtractorConfig.prepare({
     configObject: {
       projectFolder: ROOT,
-      mainEntryPointFilePath: `<projectFolder>/dist/esm/${types}.d.ts`,
+      newlineKind: "lf",
+      mainEntryPointFilePath: `<projectFolder>/dist/${types}.d.ts`,
       compiler: {
         overrideTsconfig: {
           compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext", skipLibCheck: true, types: ["node"] },
-          files: [`dist/esm/${types}.d.ts`],
+          files: [`dist/${types}.d.ts`],
         },
       },
       apiReport: {

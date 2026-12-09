@@ -1,9 +1,9 @@
-import type { BusinessCalendar } from "#calendars";
+import { isSettlement } from "#calendars";
+import type { SettlementOptions } from "#calendars";
 import { FeeRule } from "../fee/fee-rule.js";
 import type { FeeRuleOptions } from "../fee/fee-rule.js";
-import { assertToleranceDays } from "../window/tolerance.js";
+import { assertToleranceDays, DEFAULT_TOLERANCE_DAYS } from "../window/tolerance.js";
 import type { PayoutIdReader } from "./by-id.js";
-import type { PayoutSettlement } from "./by-window.js";
 import { REASONS } from "./reasons.js";
 
 /** The fee of each sale in a payout, as in {@link FeeRule}. */
@@ -41,7 +41,7 @@ export interface PayoutRuleOptions {
    * transactions without a payout id: all the left transactions expected on
    * the same day form one group, whose net total must equal one credit.
    */
-  readonly settlement?: PayoutSettlement;
+  readonly settlement?: SettlementOptions;
 
   /**
    * How many calendar days the credit may be from the expected payout date,
@@ -57,9 +57,9 @@ export interface PayoutRuleOptions {
   readonly fee?: FeeRule | PayoutFeeOptions;
 
   /**
-   * The largest group checked with `settlement`. Larger groups are passed on
-   * with a rejection, so a wrong term never closes a sum by chance over
-   * thousands of transactions. Default: `1000`.
+   * The largest group checked with `settlement`; larger groups are passed on
+   * with a rejection. Groups are only added up, so the default is no limit
+   * (`Infinity`): set one to flag a suspiciously large payout.
    */
   readonly maxGroupSize?: number;
 }
@@ -67,15 +67,15 @@ export interface PayoutRuleOptions {
 /** The options after validation, with defaults applied. */
 export interface ResolvedPayoutOptions {
   readonly payoutId: PayoutIdReaders | undefined;
-  readonly settlement: PayoutSettlement | undefined;
+  readonly settlement: SettlementOptions | undefined;
   readonly toleranceDays: number;
   readonly fee: FeeRule | undefined;
   readonly maxGroupSize: number;
 }
 
 /** Default largest group checked with `settlement`. */
-export const DEFAULT_MAX_GROUP_SIZE = 1_000;
-const DEFAULT_TOLERANCE_DAYS = 0;
+/** No limit: a group is only added up, and an exact sum to the centavo does not close by chance. */
+export const DEFAULT_MAX_GROUP_SIZE = Number.POSITIVE_INFINITY;
 const MIN_GROUP_SIZE = 1;
 
 function readersOf(payoutId: unknown): PayoutIdReaders | undefined {
@@ -96,22 +96,16 @@ function readersOf(payoutId: unknown): PayoutIdReaders | undefined {
   return Object.freeze({ left, right });
 }
 
-function isCalendar(calendar: unknown): calendar is BusinessCalendar {
-  const candidate = calendar as Partial<BusinessCalendar> | null | undefined;
-  return typeof candidate?.isBusinessDay === "function" && typeof candidate.addBusinessDays === "function";
-}
-
-function settlementOf(settlement: unknown): PayoutSettlement | undefined {
+function settlementOf(settlement: unknown): SettlementOptions | undefined {
   if (settlement === undefined) {
     return undefined;
   }
 
-  const { calendar, days } = (settlement ?? {}) as Partial<PayoutSettlement>;
-  if (!isCalendar(calendar) || !Number.isSafeInteger(days) || (days as number) < 0) {
+  if (!isSettlement(settlement)) {
     throw new TypeError(REASONS.invalidSettlement);
   }
 
-  return Object.freeze({ calendar, days: days as number });
+  return Object.freeze({ calendar: settlement.calendar, days: settlement.days });
 }
 
 function feeRuleOf(fee: unknown): FeeRule | undefined {
@@ -128,7 +122,8 @@ function feeRuleOf(fee: unknown): FeeRule | undefined {
 }
 
 function assertMaxGroupSize(maxGroupSize: number): void {
-  if (!Number.isSafeInteger(maxGroupSize) || maxGroupSize < MIN_GROUP_SIZE) {
+  const isLimit = Number.isSafeInteger(maxGroupSize) || maxGroupSize === Number.POSITIVE_INFINITY;
+  if (!isLimit || maxGroupSize < MIN_GROUP_SIZE) {
     throw new TypeError(REASONS.invalidMaxGroupSize(maxGroupSize));
   }
 }

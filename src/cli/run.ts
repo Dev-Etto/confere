@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { messageLocaleOf, withLocale } from "#i18n";
+import type { Report, Txn } from "#model";
 import { VERSION } from "../index.js";
 import { parseCliArgs } from "./args.js";
 import { init } from "./init.js";
@@ -9,6 +10,7 @@ import { reconcile } from "./reconcile.js";
 import { render } from "./render.js";
 import { settingsOf } from "./settings.js";
 import type { CliSettings } from "./settings.js";
+import type { CliSourceConfig } from "./config.js";
 import { TEXTS } from "./texts.js";
 
 /** Where the CLI reads and writes: the process, or a test. */
@@ -25,7 +27,7 @@ export interface CliIo {
 export const ExitCode = {
   /** The files reconcile: no breaks. */
   Ok: 0,
-  /** The report has breaks. Lets a CI job fail on divergences. */
+  /** The report has divergences other than `pending_settlement`. Lets a CI job fail on them. */
   Breaks: 1,
   /** Wrong arguments, or a file or configuration that cannot be read. */
   Error: 2,
@@ -41,19 +43,33 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Errors say which file they come from: "line 2" could be either. */
+function readFile(file: string, config: CliSourceConfig, cwd: string): Txn<unknown>[] {
+  try {
+    return readSource({ ...config, path: resolve(cwd, file) });
+  } catch (error) {
+    throw new Error(TEXTS.inFile(file, messageOf(error)), { cause: error });
+  }
+}
+
+/** Transactions still within their settlement term are not divergences yet. */
+function hasDivergences(report: Report): boolean {
+  return report.summary.breaks > report.summary.breaksByType.pending_settlement;
+}
+
 function reconcileFiles([internal, external]: readonly string[], settings: CliSettings, io: CliIo): ExitCode {
-  const shared = { currency: settings.currency, locale: settings.locale };
-  const left = readSource({ ...shared, ...settings.internal, path: resolve(io.cwd, internal as string) });
-  const right = readSource({ ...shared, ...settings.external, path: resolve(io.cwd, external as string) });
+  const left = readFile(internal as string, settings.internal, io.cwd);
+  const right = readFile(external as string, settings.external, io.cwd);
   const report = reconcile(left, right, settings);
 
   io.stdout(render(report, settings.format, settings.locale));
-  return report.summary.breaks === 0 ? ExitCode.Ok : ExitCode.Breaks;
+  return hasDivergences(report) ? ExitCode.Breaks : ExitCode.Ok;
 }
 
 /**
  * Runs the `confere` command line with the given arguments, and returns the
- * exit code: `0` with no breaks, `1` with breaks, `2` on an error, whose
+ * exit code: `0` with no divergences (transactions still within their
+ * settlement term are not divergences yet), `1` with divergences, `2` on an error, whose
  * message goes to `stderr`.
  *
  * @param argv - The arguments, without `node` and the script, e.g. `["ledger.csv", "bank.ofx", "--preset", "pix"]`.
@@ -92,7 +108,7 @@ export async function run(argv: readonly string[], io: CliIo): Promise<ExitCode>
     }
 
     const settings = settingsOf(args, await loadConfig(args.config, io.cwd));
-    const messages = settings.locale === undefined ? undefined : messageLocaleOf(settings.locale);
+    const messages = settings.language ?? (settings.locale === undefined ? undefined : messageLocaleOf(settings.locale));
     return withLocale(messages, () => reconcileFiles(args.files, settings, io));
   } catch (error) {
     io.stderr(TEXTS.error(messageOf(error)));

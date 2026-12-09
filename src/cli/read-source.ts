@@ -1,3 +1,4 @@
+import { decodeText } from "#encoding";
 import { readFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { fromCsv } from "#csv";
@@ -21,7 +22,7 @@ const readCsv: Reader = (content, settings, source) =>
 const readOfx: Reader = (content, _settings, source) => fromOfx(content, { source });
 
 const readJson: Reader = (content, settings, source) => {
-  const items: unknown = JSON.parse(content.toString("utf8"));
+  const items: unknown = JSON.parse(decodeText(content, "utf-8"));
   if (!Array.isArray(items)) {
     throw new Error(TEXTS.notAnArray(settings.path));
   }

@@ -1,14 +1,13 @@
 import { isValidDate } from "#validation";
 import { HINTS } from "./hints.js";
 import type { Holiday, MovableHoliday, RecurringHoliday } from "./holiday.js";
+import { pad } from "./pad.js";
 
 /** A leap year, so February 29 counts as a day that exists. */
 const LEAP_YEAR = 2000;
 const MONTH_DAY_START = "YYYY-".length;
 const YEAR_LENGTH = "YYYY".length;
-const PAD_LENGTH = 2;
 
-const pad = (value: number) => String(value).padStart(PAD_LENGTH, "0");
 const monthDayOf = (month: number, day: number) => `${pad(month)}-${pad(day)}`;
 
 function isRecurring(holiday: Holiday): holiday is RecurringHoliday {
@@ -107,6 +106,18 @@ export class HolidaySet {
     this.#monthDays.add(monthDayOf(holiday.month, holiday.day));
   }
 
+  /**
+   * A rule of one year may fall in the next or the previous one (e.g. a New
+   * Year's holiday observed on December 31), so the years around are run too.
+   */
+  #ruleDatesAround(year: number): string[] {
+    const years = [year - 1, year, year + 1];
+    const dates = years.flatMap((ruleYear) => this.#rules.map((rule) => rule(ruleYear)));
+    const defined = dates.filter((ruleDate): ruleDate is string => ruleDate !== undefined);
+    defined.forEach((ruleDate) => assertDate("CustomCalendar (movable holiday)", ruleDate));
+    return defined;
+  }
+
   #ruleDatesOf(date: string): ReadonlySet<string> {
     const year = Number(date.slice(0, YEAR_LENGTH));
     const cached = this.#ruleDatesByYear.get(year);
@@ -114,10 +125,8 @@ export class HolidaySet {
       return cached;
     }
 
-    const dates = new Set(this.#rules.map((rule) => rule(year)).filter((ruleDate) => ruleDate !== undefined));
-    for (const ruleDate of dates) {
-      assertDate("CustomCalendar (movable holiday)", ruleDate);
-    }
+    const yearPrefix = `${year}-`;
+    const dates = new Set(this.#ruleDatesAround(year).filter((ruleDate) => ruleDate.startsWith(yearPrefix)));
 
     this.#ruleDatesByYear.set(year, dates);
     return dates;

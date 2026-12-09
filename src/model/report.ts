@@ -25,7 +25,13 @@ export interface Summary {
   /** Number of breaks of each type (types with no breaks are `0`). */
   readonly breaksByType: Readonly<Record<BreakType, number>>;
 
-  /** Amount not explained by any match, per currency. Currencies with no breaks are omitted. */
+  /**
+   * Sum of the absolute amounts of every transaction in a break, per
+   * currency; currencies with no breaks are omitted. Both sides of an
+   * `amount_mismatch` count in full (R$ 100 vs R$ 99 adds R$ 199), and
+   * `pending_settlement` counts too: it is what still needs a look, not the
+   * difference between the sides.
+   */
   readonly unexplained: AmountsByCurrency;
 }
 

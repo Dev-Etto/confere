@@ -6,13 +6,22 @@ export interface Aggregate {
 }
 
 const LEAF = /<(?<tag>[A-Z0-9.]+)>(?<value>[^<]*)/gi;
-const ENTITY = /&(?:(?<named>amp|lt|gt|quot|apos)|#(?<code>\d+));/gi;
+const ENTITY = /&(?:(?<named>amp|lt|gt|quot|apos)|#(?<decimal>\d+)|#x(?<hex>[0-9a-f]+));/gi;
+const MAX_CODE_POINT = 0x10ffff;
+const HEX = 16;
 const OPEN_TAG_DELIMITERS = "<>".length;
+const TRANSACTION = "STMTTRN";
 const NAMED_ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
+/** A numeric entity beyond Unicode stays as it was written. */
+function characterOf(entity: string, decimal: string | undefined, hex: string | undefined): string {
+  const point = decimal === undefined ? Number.parseInt(hex as string, HEX) : Number(decimal);
+  return point <= MAX_CODE_POINT ? String.fromCodePoint(point) : entity;
+}
+
 function decodeEntities(value: string): string {
-  return value.replace(ENTITY, (_entity, named: string | undefined, code: string) =>
-    named === undefined ? String.fromCodePoint(Number(code)) : (NAMED_ENTITIES[named.toLowerCase()] as string),
+  return value.replace(ENTITY, (entity, named: string | undefined, decimal: string | undefined, hex: string | undefined) =>
+    named === undefined ? characterOf(entity, decimal, hex) : (NAMED_ENTITIES[named.toLowerCase()] as string),
   );
 }
 
@@ -30,6 +39,20 @@ export function aggregatesOf(body: string, tags: string, offset: number): Aggreg
       offset: offset + match.index + groups.tag.length + OPEN_TAG_DELIMITERS,
     };
   });
+}
+
+/**
+ * The transactions (`STMTTRN`) inside a statement. Each one runs to the next
+ * `<STMTTRN>` or to the end of the list, so a file whose banks never close
+ * the tag reads the same as one that does.
+ */
+export function transactionsOf(body: string, offset: number): Aggregate[] {
+  const pattern = /<STMTTRN>(?<body>[\s\S]*?)(?=<STMTTRN>|<\/BANKTRANLIST>|$)/gi;
+  return [...body.matchAll(pattern)].map((match) => ({
+    tag: TRANSACTION,
+    body: (match.groups as { body: string }).body,
+    offset: offset + match.index + TRANSACTION.length + OPEN_TAG_DELIMITERS,
+  }));
 }
 
 /**

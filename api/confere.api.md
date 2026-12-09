@@ -166,6 +166,8 @@ export const ErrorCode: {
     readonly InvalidMoneyText: "CONFERE_INVALID_MONEY_TEXT";
     readonly AmbiguousMoneyText: "CONFERE_AMBIGUOUS_MONEY_TEXT";
     readonly InvalidCsv: "CONFERE_INVALID_CSV";
+    readonly InvalidTxn: "CONFERE_INVALID_TXN";
+    readonly SharedSource: "CONFERE_SHARED_SOURCE";
     readonly InvalidOfx: "CONFERE_INVALID_OFX";
     readonly InvalidCnab: "CONFERE_INVALID_CNAB";
 };
@@ -304,7 +306,7 @@ export class PayoutRule extends Rule {
     get maxGroupSize(): number;
     readonly name = "payout";
     get payoutId(): PayoutIdReaders | undefined;
-    get settlement(): PayoutSettlement | undefined;
+    get settlement(): SettlementOptions | undefined;
     get toleranceDays(): number;
 }
 
@@ -313,14 +315,8 @@ export interface PayoutRuleOptions {
     readonly fee?: FeeRule | PayoutFeeOptions;
     readonly maxGroupSize?: number;
     readonly payoutId?: PayoutIdReader | PayoutIdReaders;
-    readonly settlement?: PayoutSettlement;
+    readonly settlement?: SettlementOptions;
     readonly toleranceDays?: number;
-}
-
-// @public
-export interface PayoutSettlement {
-    readonly calendar: BusinessCalendar;
-    readonly days: number;
 }
 
 // @public
@@ -445,6 +441,20 @@ export abstract class Rule {
 }
 
 // @public
+export class RuleOutcome<TLeft = unknown, TRight = unknown> {
+    constructor(rule: string);
+    readonly breaks: Break<TLeft, TRight>[];
+    consume(left: readonly Txn<unknown>[], right: readonly Txn<unknown>[]): void;
+    diverge(type: BreakType, left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[], reason: string): void;
+    isPlaced(txn: Txn<unknown>): boolean;
+    match(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[], reason: string, explainedDifference?: ExplainedDifference): void;
+    readonly matches: Match<TLeft, TRight>[];
+    reject(txn: Txn<unknown>, reason: string, candidate?: Txn<unknown> | TxnRef): void;
+    readonly rejections: Rejection[];
+    result(left: readonly Txn<TLeft>[], right: readonly Txn<TRight>[]): RuleResult<TLeft, TRight>;
+}
+
+// @public
 export interface RuleResult<TLeft = unknown, TRight = unknown> {
     readonly breaks: readonly Break<TLeft, TRight>[];
     readonly left: readonly Txn<TLeft>[];
@@ -483,6 +493,9 @@ export interface Summary {
     readonly matches: number;
     readonly unexplained: AmountsByCurrency;
 }
+
+// @public
+export type TextEncoding = "utf-8" | "latin1";
 
 // @public
 export function toCSV(report: Report_2<unknown, unknown>, options?: CsvOutputOptions): string;

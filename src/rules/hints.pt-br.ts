@@ -1,11 +1,13 @@
 import type { Messages } from "./hints.js";
 
+const SIDES: Readonly<Record<string, string>> = { left: "esquerda", right: "direita" };
+
 export const PT_BR: Messages = {
   contract:
     "Toda transação que uma regra recebe deve terminar em exatamente um de matches, breaks, left ou right. " +
-    "Guarde as transações consumidas em um Set e filtre a entrada com ele.",
-  contractBroken: (rule, received, placed, distinct) =>
-    `a regra ${JSON.stringify(rule)} recebeu ${received} transações mas devolveu ${placed} (${distinct} distintas).`,
+    "Monte o resultado com RuleOutcome, que repassa o que não foi colocado, no seu próprio lado.",
+  contractBroken: (rule, side) =>
+    `a regra ${JSON.stringify(rule)} não colocou cada transação da ${SIDES[side] ?? side} que recebeu exatamente uma vez, no mesmo lado.`,
   invalidTolerance: (rule, toleranceDays) =>
     `${rule}: "toleranceDays" deve ser um inteiro não negativo, recebeu ${String(toleranceDays)}.`,
   invalidNormalize: (rule, normalize) => `${rule}: "normalize" deve ser um boolean ou uma função, recebeu ${typeof normalize}.`,

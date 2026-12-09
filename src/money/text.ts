@@ -11,12 +11,18 @@ interface SignedNumber {
   readonly number: string;
 }
 
-/** Letters, currency symbols, invisible format marks and spaces, including the no-break spaces `Intl` emits. */
-const DECORATIONS = /[\p{L}\p{Sc}\p{Cf}\s]/gu;
 const UNICODE_MINUS = "−";
 const MINUS = "-";
 const NO_SYMBOL = "";
-const SIGNED_NUMBER = /^(?<leading>-?)(?<number>\d(?:[^-]*\d)?)(?<trailing>-?)$/;
+/**
+ * Letters, currency symbols, invisible format marks and spaces are allowed
+ * only around the number (`"R$ 1.234,56"`, `"1,234.56 USD"`, `"-R$ 10"`), never
+ * inside it, so `"12abc34"` is an error and not 1234.
+ */
+const SIGNED_NUMBER =
+  /^[\p{L}\p{Sc}\p{Cf}\s]*(?<leading>-?)[\p{L}\p{Sc}\p{Cf}\s]*(?<number>\d(?:[^\p{L}\p{Sc}-]*\d)?)[\p{L}\p{Sc}\p{Cf}\s]*(?<trailing>-?)[\p{L}\p{Sc}\p{Cf}\s]*$/u;
+/** Spaces inside the number group thousands, as the no-break spaces of `fr-FR`. */
+const SPACES = /[\s\p{Cf}]+/gu;
 const DIGITS = /^\d+$/;
 /** Groups of three, or of two before the last three as in en-IN (`12,34,567`). */
 const GROUPED_DIGITS = /^\d{1,3}(?:\D\d{2,3})*\D\d{3}$/;
@@ -30,10 +36,7 @@ function invalidText(source: MoneySource): ConfereError {
 }
 
 function readSigned(text: string, symbol: string, source: MoneySource): SignedNumber {
-  const cleaned = text
-    .replaceAll(symbol, NO_SYMBOL)
-    .replace(DECORATIONS, "")
-    .replaceAll(UNICODE_MINUS, MINUS);
+  const cleaned = (symbol === NO_SYMBOL ? text : text.replaceAll(symbol, NO_SYMBOL)).replaceAll(UNICODE_MINUS, MINUS);
   const groups = SIGNED_NUMBER.exec(cleaned)?.groups;
   if (groups === undefined) {
     throw invalidText(source);
@@ -71,7 +74,7 @@ function toDecimal(
   notation: MoneyNotation,
   source: MoneySource,
 ): DecimalNumber {
-  const [integer, fraction] = splitOnce(signed.number, notation.decimal);
+  const [integer, fraction] = splitOnce(signed.number.replace(SPACES, notation.group), notation.decimal);
   if (!isWellGrouped(integer, notation.group) || !isFraction(fraction)) {
     throw invalidText(source);
   }

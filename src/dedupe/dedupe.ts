@@ -43,32 +43,29 @@ export function resolveDuplicateFields(
   throw new TypeError(REASONS.invalidFields(KNOWN_FIELDS));
 }
 
-function fieldValue(
-  txn: Txn<unknown>,
-  field: DuplicateField,
-): string | undefined {
-  const values: Record<DuplicateField, string | undefined> = {
-    amount: `${txn.currency} ${txn.amount}`,
-    date: txn.date,
-    counterparty: txn.counterparty,
-  };
+const FIELD_VALUES: Readonly<Record<DuplicateField, (txn: Txn<unknown>) => string | undefined>> = {
+  amount: (txn) => `${txn.currency} ${txn.amount}`,
+  date: (txn) => txn.date,
+  counterparty: (txn) => txn.counterparty,
+};
 
-  return values[field];
-}
-
-/** Reference first; the field combination only for transactions without one. */
+/**
+ * Reference first, with the amount and the date: installments and refunds
+ * share a reference without being copies. The field combination only for
+ * transactions without one.
+ */
 function identify(
   txn: Txn<unknown>,
   fields: readonly DuplicateField[],
 ): Identity | undefined {
   if (txn.reference !== undefined && txn.reference !== "") {
     return {
-      key: JSON.stringify([txn.source, txn.currency, txn.reference]),
+      key: JSON.stringify([txn.source, txn.currency, txn.amount, txn.date, txn.reference]),
       label: () => REASONS.sameReference(txn.reference as string),
     };
   }
 
-  const values = fields.map((field) => fieldValue(txn, field));
+  const values = fields.map((field) => FIELD_VALUES[field](txn));
   if (fields.length === 0 || values.includes(undefined)) {
     return undefined;
   }

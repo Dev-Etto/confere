@@ -1,19 +1,8 @@
-import type { BusinessCalendar } from "#calendars";
+import { isSettlement } from "#calendars";
+import type { SettlementOptions } from "#calendars";
 import type { Txn } from "#model";
 import { isValidDate, quote } from "#validation";
 import { REASONS } from "./reasons.js";
-
-/**
- * When internal transactions are expected on the external side: `days`
- * business days after their date (D+N), counted on `calendar`.
- */
-export interface SettlementOptions {
-  /** Calendar of whoever settles the money (the bank or the PSP). */
-  readonly calendar: BusinessCalendar;
-
-  /** Business days until the money settles, e.g. `2` for D+2 or `30` for D+30. */
-  readonly days: number;
-}
 
 /**
  * Options of one `Reconciler.run`.
@@ -27,21 +16,13 @@ export interface RunOptions {
   readonly asOf?: string;
 }
 
-function isCalendar(calendar: unknown): calendar is BusinessCalendar {
-  const candidate = calendar as Partial<BusinessCalendar> | null | undefined;
-  return typeof candidate?.isBusinessDay === "function" && typeof candidate.addBusinessDays === "function";
-}
-
 /** Throws a `TypeError` unless `settlement` is absent or has a calendar and a non-negative integer of days. */
 export function assertSettlement(settlement: unknown): asserts settlement is SettlementOptions | undefined {
   if (settlement === undefined) {
     return;
   }
 
-  const { calendar, days } = (settlement ?? {}) as Partial<SettlementOptions>;
-  const isValid = isCalendar(calendar) && Number.isSafeInteger(days) && (days as number) >= 0;
-
-  if (!isValid) {
+  if (!isSettlement(settlement)) {
     throw new TypeError(REASONS.invalidSettlement);
   }
 }

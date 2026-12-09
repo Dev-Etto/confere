@@ -16,7 +16,9 @@ export type {
   Holiday,
   MovableHoliday,
   RecurringHoliday,
+  SettlementOptions,
 } from "./calendars/index.js";
+export type { TextEncoding } from "./encoding/index.js";
 export { ConfereError, ErrorCode, errorDocsUrl } from "./errors/index.js";
 export { getLocale, Locale, setLocale } from "./i18n/index.js";
 export type { ConfereErrorDetails } from "./errors/index.js";
@@ -32,6 +34,7 @@ export {
   ReferenceRule,
   Rounding,
   Rule,
+  RuleOutcome,
 } from "./rules/index.js";
 export type {
   AmountDateRuleOptions,
@@ -41,7 +44,6 @@ export type {
   PayoutIdReader,
   PayoutIdReaders,
   PayoutRuleOptions,
-  PayoutSettlement,
   ReferenceNormalizer,
   ReferenceRuleOptions,
   RuleResult,
@@ -59,7 +61,6 @@ export type {
   ReconcilerOptions,
   ReconcilerProgress,
   RunOptions,
-  SettlementOptions,
 } from "./reconciler/index.js";
 export { explain, ExplanationStatus, Side } from "./explain/index.js";
 export type {

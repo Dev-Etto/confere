@@ -166,6 +166,11 @@ describe("toMinor with text", () => {
     ".5",
     "12,",
     "1'234.56",
+    "12abc34",
+    "1e5",
+    "10 USD 50",
+    "10 50",
+    "1 2345",
   ])("throws CONFERE_INVALID_MONEY_TEXT for %p", (text) => {
     const error = catchConfereError(() => toMinor(text, "BRL"));
 
@@ -200,6 +205,17 @@ describe("toMinor with text", () => {
     const error = catchConfereError(() => toMinor("R$ 90.071.992.547.409,92", "BRL"));
 
     expect(error.code).toBe(ErrorCode.UnsafeAmount);
+  });
+});
+
+describe("toMinor with spaces grouping thousands", () => {
+  it.each([
+    ["1 234,56", 123456],
+    ["R$ 1 234 567,00", 123456700],
+    ["- R$ 10,00", -1000],
+    ["10,00 -", -1000],
+  ])("reads %p", (text, minor) => {
+    expect(toMinor(text, "BRL", { locale: "pt-BR" })).toBe(minor);
   });
 });
 

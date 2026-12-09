@@ -12,6 +12,10 @@ const MAX_PERCENT = 100;
  * not a plain number from 0 to 100 with at most six decimals.
  */
 export function percentToFraction(percent: number): Fraction | undefined {
+  if (typeof percent !== "number") {
+    return undefined;
+  }
+
   const groups = PERCENT_TEXT.exec(String(percent))?.groups;
   if (groups === undefined || percent > MAX_PERCENT) {
     return undefined;

@@ -19,8 +19,10 @@ export type DuplicateField = (typeof DuplicateField)[keyof typeof DuplicateField
 /**
  * How duplicates are found within each source.
  *
- * Two transactions of the same source with the same `reference` are always
- * duplicates. Transactions without a reference are only compared when
+ * Two transactions of the same source with the same `reference`, amount and
+ * date are duplicates; with the same reference and another amount or date
+ * (installments, a refund) they are not, and the rules decide. Transactions
+ * without a reference are only compared when
  * `fields` is set, because two real payments can share amount, date and
  * counterparty (e.g. two coffees on the same day).
  *

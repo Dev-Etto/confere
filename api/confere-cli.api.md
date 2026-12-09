@@ -5,6 +5,9 @@
 ```ts
 
 // @public
+export type AmountUnits = "major" | "minor";
+
+// @public
 export interface CliIo {
     readonly cwd: string;
     readonly stderr: (text: string) => void;
@@ -21,6 +24,7 @@ export interface CliSourceConfig {
     readonly currency?: string;
     readonly locale?: string;
     readonly source?: string;
+    readonly units?: AmountUnits;
 }
 
 // @public
@@ -30,6 +34,7 @@ export interface ConfereConfig {
     readonly external?: CliSourceConfig;
     readonly format?: OutputFormat;
     readonly internal?: CliSourceConfig;
+    readonly language?: Locale;
     readonly locale?: string;
     readonly preset?: CliPreset;
     readonly rules?: readonly Rule[];

@@ -4,15 +4,17 @@ import { EventEmitter } from "node:events";
 import { dedupe, duplicateBreaks, resolveDuplicateFields } from "#dedupe";
 import type { DuplicateOptions } from "#dedupe";
 import type { Report, Txn } from "#model";
-import { applyRules, Rule } from "#rules";
-import { assertValidTxns } from "#validation";
+import { applyRules } from "#rules";
+import type { Rule } from "#rules";
+import { assertSeparateSources, assertValidTxns } from "#validation";
 import { missingBreaks } from "./classify.js";
 import type { ReconcilerEvents } from "./events.js";
 import { canonicalOrder } from "./order.js";
 import { REASONS } from "./reasons.js";
 import { RunProgress } from "./run-progress.js";
 import { assertAsOf, assertSettlement, SettlementTerm } from "./settlement.js";
-import type { RunOptions, SettlementOptions } from "./settlement.js";
+import type { SettlementOptions } from "#calendars";
+import type { RunOptions } from "./settlement.js";
 import { buildSummary } from "./summary.js";
 
 /**
@@ -37,11 +39,14 @@ export interface ReconcilerOptions {
   readonly locale?: Locale;
 }
 
+/** By shape, not `instanceof`: a rule from another copy of confere (ESM and CommonJS) or a plain object works too. */
+function isRule(rule: unknown): rule is Rule {
+  const candidate = rule as Partial<Rule> | null;
+  return typeof candidate?.name === "string" && candidate.name !== "" && typeof candidate.match === "function";
+}
+
 function assertRules(rules: unknown): asserts rules is readonly Rule[] {
-  const isValid =
-    Array.isArray(rules) &&
-    rules.length > 0 &&
-    rules.every((rule) => rule instanceof Rule);
+  const isValid = Array.isArray(rules) && rules.length > 0 && rules.every(isRule);
 
   if (!isValid) {
     throw new TypeError(REASONS.invalidRules);
@@ -106,7 +111,7 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
   readonly #settlement: SettlementOptions | undefined;
   readonly #locale: Locale | undefined;
 
-  /** Throws a `TypeError` if `rules` is empty or `duplicates` is invalid. */
+  /** Throws a `TypeError` if `rules` is empty or has something that is not a rule, or if `duplicates`, `settlement` or `locale` is invalid. */
   constructor(options: ReconcilerOptions) {
     super();
 
@@ -174,6 +179,7 @@ export class Reconciler extends EventEmitter<ReconcilerEvents> {
     const term = this.#termOf(options.asOf);
     assertValidTxns(left);
     assertValidTxns(right);
+    assertSeparateSources(left, right);
 
     const progress = new RunProgress(this, this.#rules.length);
 

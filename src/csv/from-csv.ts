@@ -49,6 +49,21 @@ function withLines<Column extends string>(
   return Object.fromEntries(fields) as RecordMapping<CsvRecordOf<Column>>;
 }
 
+/** A column name in the mapping that the file does not have would silently leave the field empty in every transaction. */
+function assertMappedColumns(mapping: object, columns: readonly string[]): void {
+  const known = new Set(columns);
+  const unknown = Object.entries(mapping).find(([, source]) => typeof source === "string" && !known.has(source));
+  if (unknown === undefined) {
+    return;
+  }
+
+  const [field, column] = unknown as [string, string];
+  throw new ConfereError(ErrorCode.InvalidCsv, {
+    message: HINTS.unknownColumn(field, column, columns),
+    hint: HINTS.unknownColumnHint,
+  });
+}
+
 /**
  * Reads a CSV straight into transactions: {@link parseCsv} followed by
  * `fromRecords`, with each record kept in `txn.original`.
@@ -87,5 +102,6 @@ export function fromCsv<Column extends string = string>(
   options: FromCsvOptions<Column>,
 ): Txn<CsvRecord<Column>>[] {
   const table = readCsv(input, options);
+  assertMappedColumns(mapping, table.columns);
   return fromRecords(table.records, withLines(mapping, table), options);
 }

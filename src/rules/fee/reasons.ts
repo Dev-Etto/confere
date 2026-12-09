@@ -19,6 +19,8 @@ const EN = {
   noFee: 'FeeRule: give a "percent", a "fixed" fee or both; with no fee, use AmountDateRule.',
   invalidRounding: (rounding: unknown) =>
     `FeeRule: "rounding" must be one of "half-up", "half-even", "down" or "up", got ${String(rounding)}.`,
+  invalidFeeAmount: (amount: unknown) =>
+    `FeeRule.feeOf: the amount must be a non-negative integer in minor units, got ${String(amount)}.`,
   invalidSameReference: (value: unknown) => `FeeRule: "sameReference" must be a boolean, got ${typeof value}.`,
 };
 

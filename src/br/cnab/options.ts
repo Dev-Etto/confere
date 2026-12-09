@@ -1,8 +1,9 @@
+import type { TextEncoding } from "#encoding";
 import type { CnabLayout } from "./layout.js";
 import type { CnabRecord } from "./record.js";
 
 /** Text encoding of a CNAB file given as bytes. CNAB files are ASCII or Latin-1, so `"latin1"` is the default. */
-export type CnabEncoding = "latin1" | "utf-8";
+export type CnabEncoding = TextEncoding;
 
 /** Options of `parseCnab`. */
 export interface CnabOptions {

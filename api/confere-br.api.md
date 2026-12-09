@@ -14,7 +14,7 @@ export class BoletoRule extends ReferenceRule {
 export type CnabDateField = "dueDate" | "occurrenceDate" | "creditDate";
 
 // @public
-export type CnabEncoding = "latin1" | "utf-8";
+export type CnabEncoding = TextEncoding;
 
 // @public
 export type CnabFieldName = CnabTextField | CnabDateField | CnabMoneyField;

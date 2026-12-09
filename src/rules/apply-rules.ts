@@ -24,7 +24,7 @@ function runRule<TLeft, TRight>(
   onRuleDone: OnRuleDone,
 ): RuleResult<TLeft, TRight> {
   const next = rule.match(acc.left, acc.right);
-  assertConserved(rule, [...acc.left, ...acc.right], next);
+  assertConserved(rule, acc.left, acc.right, next);
   onRuleDone(rule, next);
   return next;
 }

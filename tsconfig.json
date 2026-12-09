@@ -21,6 +21,7 @@
       "#csv": ["./src/csv/index.ts"],
       "#dates": ["./src/dates/index.ts"],
       "#dedupe": ["./src/dedupe/index.ts"],
+      "#encoding": ["./src/encoding/index.ts"],
       "#errors": ["./src/errors/index.ts"],
       "#explain": ["./src/explain/index.ts"],
       "#i18n": ["./src/i18n/index.ts"],

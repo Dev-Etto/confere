@@ -162,6 +162,24 @@ describe("FeeRule", () => {
     );
   });
 
+  describe("sales whose fee takes it all", () => {
+    it("never pairs a sale with a debit when the fee is as large as the sale", () => {
+      const rule = new FeeRule({ fixed: 50 });
+      const result = rule.match([sale("sale", 10)], [payout("debit", -40)]);
+
+      expect(result.matches).toEqual([]);
+      expect(result.left.map((txn) => txn.id)).toEqual(["sale"]);
+    });
+
+    it.each([-1, 1.5, Number.NaN])("throws a TypeError from feeOf for %p", (amount) => {
+      expect(() => new FeeRule({ percent: 1 }).feeOf(amount)).toThrow(TypeError);
+    });
+
+    it("throws a TypeError for a percent that is not a number", () => {
+      expect(() => new FeeRule({ percent: "0" as unknown as number })).toThrow(TypeError);
+    });
+  });
+
   describe("validation", () => {
     it("needs a fee", () => {
       expect(() => new FeeRule()).toThrow('FeeRule: give a "percent", a "fixed" fee or both');
