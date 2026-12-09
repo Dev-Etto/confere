@@ -224,3 +224,53 @@ describe("Portuguese messages with plural and optional parts", () => {
     expect(() => new PayoutRule({ payoutId: () => "x", fee: null as unknown as { fixed: number } })).toThrow("recebeu null");
   });
 });
+
+describe("Spanish messages with plural and optional parts", () => {
+  afterEach(() => setLocale(Locale.En));
+
+  it("says field in the singular and plural", () => {
+    setLocale(Locale.Es);
+
+    expect(() => parseCsv("a,b\n1\n")).toThrow("la línea 2 tiene 1 campo, pero el encabezado tiene 2.");
+    expect(() => parseCsv("a\n1,2\n")).toThrow("la línea 2 tiene 2 campos, pero el encabezado tiene 1.");
+  });
+
+  it("says matched and break in the singular and plural", () => {
+    const left = [txn("ledger", "pay_1", 10000, "E1"), txn("ledger", "pay_2", 5000, "E2"), txn("ledger", "pay_3", 700, "E3")];
+    const right = [txn("bank", "stmt_1", 10000, "E1")];
+
+    expect(toTable(confere(left.slice(0, 2), right), { locale: "es-MX" })).toMatch(/^1 conciliada · 1 discrepancia ·/);
+    expect(toTable(confere(left, [...right, txn("bank", "stmt_3", 700, "E3")]), { language: Locale.Es })).toMatch(
+      /^2 conciliadas · 1 discrepancia ·/,
+    );
+    expect(toTable(confere(left, []), { language: Locale.Es })).toMatch(/^0 conciliadas · 3 discrepancias ·/);
+  });
+
+  it("writes payout sums with and without fees", () => {
+    const payoutId = (item: Txn<unknown>) => item.reference;
+    const left = [txn("ledger", "s1", 10000, "P1")];
+    const right = [txn("bank", "c1", 10000, "P1")];
+    const run = (options: PayoutRuleOptions) =>
+      new Reconciler({ rules: [new PayoutRule(options)], locale: Locale.Es }).run(left, right);
+
+    expect(run({ payoutId }).matches[0]?.reason).toContain("suman 10000 (unidades menores)");
+    expect(run({ payoutId, fee: { fixed: 100 } }).breaks[0]?.reason).toContain("10000 menos comisiones de 100 = 9900");
+  });
+
+  it("leaves out a missing counterpart in the matcher messages", () => {
+    const testing = registeredCatalogs().find((catalog) => catalog.name === "testing.texts");
+    const matched = testing?.translations.es.matched as (txn: string, counterpart: string | undefined, details: string) => string;
+
+    expect(matched("pay_1", undefined, "…")).toBe("se esperaba que pay_1 conciliara, pero no concilió:\n\n…");
+    expect(matched("pay_1", "stmt_1", "…")).toBe("se esperaba que pay_1 conciliara con stmt_1, pero no concilió:\n\n…");
+  });
+
+  it("lists the columns of a CSV, and names a null fee", () => {
+    setLocale(Locale.Es);
+
+    expect(() =>
+      fromCsv("id;valor\n1;10\n", { id: "id", amount: () => 1, date: () => "2026-12-01", reference: "txid" }, { source: "bank", currency: "BRL" }),
+    ).toThrow('Sus columnas son: "id", "valor".');
+    expect(() => new PayoutRule({ payoutId: () => "x", fee: null as unknown as { fixed: number } })).toThrow("se recibió null");
+  });
+});

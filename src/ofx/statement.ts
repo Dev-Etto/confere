@@ -3,8 +3,11 @@
  * minor units of the statement's currency.
  */
 export interface OfxTransaction {
-  /** Unique id given by the bank (`FITID`). */
-  readonly fitId: string;
+  /**
+   * Id given by the bank (`FITID`), when given. It should be unique, but some
+   * banks repeat it for different transactions or leave it out.
+   */
+  readonly fitId?: string;
 
   /** Transaction type (`TRNTYPE`), e.g. `"CREDIT"`, `"DEBIT"` or `"PAYMENT"`. */
   readonly type: string;

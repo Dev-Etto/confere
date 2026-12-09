@@ -158,7 +158,6 @@ describe("parseOfx", () => {
     });
 
     it.each([
-      ["FITID", "<TRNTYPE>CREDIT\n<DTPOSTED>20261201\n<TRNAMT>10.00"],
       ["TRNTYPE", "<DTPOSTED>20261201\n<TRNAMT>10.00\n<FITID>1"],
       ["DTPOSTED", "<TRNTYPE>CREDIT\n<TRNAMT>10.00\n<FITID>1"],
       ["TRNAMT", "<TRNTYPE>CREDIT\n<DTPOSTED>20261201\n<FITID>1"],
@@ -172,7 +171,7 @@ describe("parseOfx", () => {
       expect(error.detail).toBe(`line 8: DTPOSTED "${date}" is not a date in YYYYMMDD format.`);
     });
 
-    it.each(["1.234,56", "abc", "-", "10."])("throws for the amount %s", (amount) => {
+    it.each(["1.234.56", "1,234,56", "abc", "-", "10.", "1 234"])("throws for the amount %s", (amount) => {
       const error = errorOf(() => parseOfx(sgml(transaction(VALID.replace("10.00", amount)))));
 
       expect(error.detail).toBe(`line 8: TRNAMT "${amount}" is not an amount.`);
@@ -231,6 +230,70 @@ describe("OFX quirks", () => {
   });
 });
 
+describe("files as banks write them", () => {
+  const read = (name: string) => parseOfx(fixture(name))[0];
+  const amounts = (name: string) => read(name)?.transactions.map((transaction) => transaction.amount);
+
+  it("leaves out a balance with no date (DTASOF 00000000), and reads the transactions", () => {
+    const statement = read("sgml-zero-balance-date.ofx");
+
+    expect(statement?.balance).toBeUndefined();
+    expect(statement?.transactions.map(({ fitId, date, amount }) => [fitId, date, amount])).toEqual([
+      ["N10001", "2026-12-01", -22753],
+      ["N10002", "2026-12-03", 150000],
+    ]);
+  });
+
+  it("leaves out a balance whose date is not padded, and reads thousands, BRC and amounts in millions", () => {
+    const statement = read("sgml-thousands-brc-currency.ofx");
+
+    expect(statement?.currency).toBe("BRL");
+    expect(statement?.balance).toBeUndefined();
+    expect(amounts("sgml-thousands-brc-currency.ofx")).toEqual([600000000, -19875, -30340]);
+  });
+
+  it.each([
+    "<BALAMT>1.234\n<DTASOF>20261201",
+    "<BALAMT>abc\n<DTASOF>20261201",
+    "<DTASOF>20261201",
+    "<BALAMT>10.00",
+  ])("leaves out a balance that cannot be read: %p", (balance) => {
+    const text = sgml(transaction(VALID)).replace("</STMTRS>", `<LEDGERBAL>\n${balance}\n</LEDGERBAL>\n</STMTRS>`);
+
+    expect(parseOfx(text)[0]).not.toHaveProperty("balance");
+    expect(parseOfx(text)[0]?.transactions).toHaveLength(1);
+  });
+
+  it("reads transactions with no FITID", () => {
+    const statement = read("sgml-no-fitid.ofx");
+
+    expect(statement?.transactions.map(({ fitId, memo }) => [fitId, memo])).toEqual([
+      [undefined, "CXE     001958 SAQUE"],
+      [undefined, "CXE     001959 SAQUE"],
+      [undefined, "DEP DINHEIRO AG ÇÃO"],
+    ]);
+  });
+
+  it("skips the balance lines: zero with no FITID, or an amount with no digits", () => {
+    expect(read("sgml-closed-balance-lines.ofx")?.transactions.map((transaction) => transaction.name)).toEqual([
+      "Pix - Enviado",
+      "Pix - Enviado",
+    ]);
+    expect(amounts("sgml-blank-amount-repeated-fitid.ofx")).toEqual([-24500, -24500, 8000, 127]);
+  });
+
+  it("reads UTF-8 bytes under a Windows-1252 header, and a UTF-8 header written with spaces", () => {
+    expect(read("sgml-utf8-declared-1252.ofx")?.transactions.map((transaction) => transaction.memo)).toContain("Ajuste a crédito");
+    expect(read("sgml-spaced-header.ofx")?.transactions[0]).toMatchObject({ amount: -3000, memo: "Pix enviado - Mercearia São João" });
+  });
+
+  it("numbers the lines of a file with CR line endings", () => {
+    const text = sgml(transaction("<TRNTYPE>CREDIT\n<TRNAMT>10.00\n<FITID>1")).replaceAll("\n", "\r");
+
+    expect(errorOf(() => parseOfx(text)).detail).toBe("line 8: STMTTRN has no DTPOSTED.");
+  });
+});
+
 describe("fromOfx", () => {
   it("takes the id from the given function, e.g. for FITIDs repeated across accounts", () => {
     const txns = fromOfx(fixture("xml-v2-checking.ofx"), { source: "bank", id: (t) => `${t.accountId}:${t.fitId}` });
@@ -270,10 +333,27 @@ describe("fromOfx", () => {
     expect(txns.map((txn) => txn.reference)).toEqual([undefined, "REF-1042", undefined]);
   });
 
-  it("throws CONFERE_DUPLICATE_ID when two transactions share a FITID", () => {
+  it("numbers repeated FITIDs, takes the date for a missing one, and uses only unique FITIDs as references", () => {
+    const ids = (name: string) => fromOfx(fixture(name), { source: "bank" }).map(({ id, reference }) => [id, reference]);
+
+    expect(ids("sgml-blank-amount-repeated-fitid.ofx")).toEqual([
+      ["301836", undefined],
+      ["301836#2", undefined],
+      ["0", undefined],
+      ["0#2", undefined],
+    ]);
+    expect(ids("sgml-no-fitid.ofx")).toEqual([
+      ["2026-12-03", undefined],
+      ["2026-12-03#2", undefined],
+      ["2026-12-04", undefined],
+    ]);
+    expect(ids("sgml-utf8-declared-1252.ofx").at(-1)).toEqual(["202612060771", "202612060771"]);
+  });
+
+  it("throws CONFERE_DUPLICATE_ID when the id option gives two transactions the same id", () => {
     const text = sgml([transaction(VALID), transaction(VALID)].join("\n"));
 
-    expect(errorOf(() => fromOfx(text, { source: "bank" })).code).toBe(ErrorCode.DuplicateId);
+    expect(errorOf(() => fromOfx(text, { source: "bank", id: (t) => t.type })).code).toBe(ErrorCode.DuplicateId);
   });
 
   it.each<[string, FromOfxOptions]>([
