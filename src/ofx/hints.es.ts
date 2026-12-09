@@ -11,5 +11,5 @@ export const ES: Messages = {
   invalidDateHint: "Las fechas OFX empiezan con AAAAMMDD, p. ej., 20261201 o 20261201120000[-3:BRT].",
   invalidAmount: (line, field, value) => `línea ${line}: ${field} ${JSON.stringify(value)} no es un monto.`,
   atLine: (line, detail) => `línea ${line}: ${detail}`,
-  invalidAmountHint: "Los montos OFX son decimales con punto o coma y sin separador de miles, p. ej., -12.90.",
+  invalidAmountHint: "Los montos OFX son decimales con punto o coma, p. ej., -12.90, -12,90 o 1.234,56.",
 };

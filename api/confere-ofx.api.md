@@ -51,7 +51,7 @@ export interface OfxTransaction {
     readonly checkNumber?: string;
     readonly currency: string;
     readonly date: string;
-    readonly fitId: string;
+    readonly fitId?: string;
     readonly memo?: string;
     readonly name?: string;
     readonly referenceNumber?: string;

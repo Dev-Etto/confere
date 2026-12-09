@@ -16,7 +16,7 @@ const EN = {
   invalidAmount: (line: number, field: string, value: string) =>
     `line ${line}: ${field} ${JSON.stringify(value)} is not an amount.`,
   atLine: (line: number, detail: string) => `line ${line}: ${detail}`,
-  invalidAmountHint: "OFX amounts are decimals with a point or a comma and no thousands separator, e.g. -12.90.",
+  invalidAmountHint: "OFX amounts are decimals with a point or a comma, e.g. -12.90, -12,90 or 1.234,56.",
 };
 
 /** The messages of this module, in English. */

@@ -12,8 +12,14 @@ const CREDIT_CARD = "CREDITCARD";
 const TRANSACTION_LIST = /<BANKTRANLIST>[\s\S]*?<\/BANKTRANLIST>/i;
 const DATE = /^(?<year>\d{4})(?<month>\d{2})(?<day>\d{2})/;
 const AMOUNT = /^(?<sign>[+-]?)(?=[.,]?\d)(?<integer>\d*)(?:[.,](?<fraction>\d+))?$/;
+/** Thousands written by some banks (`6000.000,00`, `1 025,58`): the separators differ, and the decimal one comes last. */
+const AMOUNT_WITH_THOUSANDS = /^(?<sign>[+-]?)(?<integer>\d+(?:(?<thousands>[., ])\d{3})+)(?<decimal>[.,])(?<fraction>\d+)$/;
+/** What Caixa writes as the amount of a balance line: `"            .  "`. */
+const BLANK_AMOUNT = /^[.,]$/;
 const AMOUNT_LOCALE = { locale: "en-US" } as const;
-const LINE_BREAK = "\n";
+const LINE_BREAK = /\r\n|\r|\n/;
+/** Codes some Brazilian banks write in `CURDEF` instead of the ISO 4217 one. */
+const CURRENCY_ALIASES: Readonly<Record<string, string>> = { BRC: "BRL" };
 
 type Leaves = ReadonlyMap<string, string>;
 
@@ -46,28 +52,25 @@ export class OfxDocument {
 
   #statementOf(aggregate: Aggregate): OfxStatement {
     const leaves = leavesOf(aggregate.body.replace(TRANSACTION_LIST, ""));
-    const currency = this.#required(leaves, aggregate, "CURDEF");
+    const currency = currencyOf(this.#required(leaves, aggregate, "CURDEF"));
     const account = accountOf(leaves, aggregate.tag);
-    const transactions = transactionsOf(aggregate.body, aggregate.offset).map((transaction) =>
-      this.#transactionOf(transaction, currency, account.accountId),
-    );
+    const transactions = transactionsOf(aggregate.body, aggregate.offset)
+      .filter((transaction) => !isBalanceLine(leavesOf(transaction.body)))
+      .map((transaction) => this.#transactionOf(transaction, currency, account.accountId));
     const [ledger] = aggregatesOf(aggregate.body, "LEDGERBAL", aggregate.offset);
+    const balance = ledger === undefined ? undefined : balanceOf(leavesOf(ledger.body), currency);
 
-    return {
-      currency,
-      account,
-      transactions,
-      ...(ledger === undefined ? {} : { balance: this.#balanceOf(ledger, currency) }),
-    };
+    return { currency, account, transactions, ...(balance === undefined ? {} : { balance }) };
   }
 
   #transactionOf(aggregate: Aggregate, statementCurrency: string, accountId: string | undefined): OfxTransaction {
     const leaves = leavesOf(aggregate.body);
     const [ownCurrency] = aggregatesOf(aggregate.body, "CURRENCY", aggregate.offset);
-    const currency = ownCurrency === undefined ? statementCurrency : this.#required(leavesOf(ownCurrency.body), ownCurrency, "CURSYM");
+    const currency =
+      ownCurrency === undefined ? statementCurrency : currencyOf(this.#required(leavesOf(ownCurrency.body), ownCurrency, "CURSYM"));
 
     return {
-      fitId: this.#required(leaves, aggregate, "FITID"),
+      ...present("fitId", leaves.get("FITID")),
       type: this.#required(leaves, aggregate, "TRNTYPE"),
       date: this.#dateOf(leaves, aggregate, "DTPOSTED"),
       amount: this.#amountOf(leaves, aggregate, "TRNAMT", currency),
@@ -77,14 +80,6 @@ export class OfxDocument {
       ...present("checkNumber", leaves.get("CHECKNUM")),
       ...present("referenceNumber", leaves.get("REFNUM")),
       ...present("accountId", accountId),
-    };
-  }
-
-  #balanceOf(aggregate: Aggregate, currency: string): OfxBalance {
-    const leaves = leavesOf(aggregate.body);
-    return {
-      amount: this.#amountOf(leaves, aggregate, "BALAMT", currency),
-      date: this.#dateOf(leaves, aggregate, "DTASOF"),
     };
   }
 
@@ -99,9 +94,8 @@ export class OfxDocument {
 
   #dateOf(leaves: Leaves, aggregate: Aggregate, field: string): string {
     const value = this.#required(leaves, aggregate, field);
-    const { year, month, day } = DATE.exec(value)?.groups ?? {};
-    const date = `${year}-${month}-${day}`;
-    if (!isValidDate(date)) {
+    const date = dateOf(value);
+    if (date === undefined) {
       throw ofxError(HINTS.invalidDate(this.#lineOf(aggregate), field, value), HINTS.invalidDateHint);
     }
 
@@ -110,13 +104,11 @@ export class OfxDocument {
 
   #amountOf(leaves: Leaves, aggregate: Aggregate, field: string, currency: string): number {
     const value = this.#required(leaves, aggregate, field);
-    const groups = AMOUNT.exec(value)?.groups;
-    if (groups === undefined) {
+    const decimal = decimalOf(value);
+    if (decimal === undefined) {
       throw ofxError(HINTS.invalidAmount(this.#lineOf(aggregate), field, value), HINTS.invalidAmountHint);
     }
 
-    const { sign, integer, fraction } = groups;
-    const decimal = `${sign === "-" ? "-" : ""}${integer || "0"}${fraction === undefined ? "" : `.${fraction}`}`;
     try {
       return toMinor(decimal, currency, AMOUNT_LOCALE);
     } catch (error) {
@@ -133,6 +125,75 @@ export class OfxDocument {
   #lineOf(aggregate: Aggregate): number {
     return this.#text.slice(0, aggregate.offset).split(LINE_BREAK).length;
   }
+}
+
+function dateOf(value: string): string | undefined {
+  const { year, month, day } = DATE.exec(value)?.groups ?? {};
+  const date = `${year}-${month}-${day}`;
+  return isValidDate(date) ? date : undefined;
+}
+
+/** The amount as a plain decimal with a point, e.g. `"-1234.56"`. */
+function decimalOf(value: string): string | undefined {
+  const parts = amountParts(value);
+  if (parts === undefined) {
+    return undefined;
+  }
+
+  const { sign, integer, fraction } = parts;
+  return `${sign === "-" ? "-" : ""}${integer || "0"}${fraction === undefined ? "" : `.${fraction}`}`;
+}
+
+/**
+ * The ledger balance, or nothing when the bank fills it badly: Bradesco, for
+ * one, writes `DTASOF 00000000`. The balance is optional, so it never stops
+ * the transactions from being read.
+ */
+function balanceOf(leaves: Leaves, currency: string): OfxBalance | undefined {
+  const date = dateOf(leaves.get("DTASOF") ?? "");
+  const decimal = decimalOf(leaves.get("BALAMT") ?? "");
+  if (date === undefined || decimal === undefined) {
+    return undefined;
+  }
+
+  try {
+    return { amount: toMinor(decimal, currency, AMOUNT_LOCALE), date };
+  } catch {
+    return undefined;
+  }
+}
+
+function amountParts(value: string): { sign: string; integer: string; fraction: string | undefined } | undefined {
+  const plain = AMOUNT.exec(value)?.groups;
+  if (plain !== undefined) {
+    return { sign: plain.sign as string, integer: plain.integer as string, fraction: plain.fraction };
+  }
+
+  const grouped = AMOUNT_WITH_THOUSANDS.exec(value)?.groups;
+  if (grouped === undefined || grouped.thousands === grouped.decimal) {
+    return undefined;
+  }
+
+  const integer = (grouped.integer as string).replaceAll(grouped.thousands as string, "");
+  return { sign: grouped.sign as string, integer, fraction: grouped.fraction };
+}
+
+/**
+ * A line that only states a balance, such as "SALDO DIA" or "Saldo Anterior":
+ * a separator for an amount (`TRNAMT .`), or a zero amount with no `FITID`.
+ * No money moved, so it is not a transaction.
+ */
+function isBalanceLine(leaves: Leaves): boolean {
+  const amount = leaves.get("TRNAMT");
+  if (amount === undefined) {
+    return false;
+  }
+
+  return BLANK_AMOUNT.test(amount) || (!leaves.has("FITID") && Number(amount.replace(",", ".")) === 0);
+}
+
+function currencyOf(code: string): string {
+  return CURRENCY_ALIASES[code.toUpperCase()] ?? code;
 }
 
 function accountOf(leaves: Leaves, statement: string): OfxAccount {

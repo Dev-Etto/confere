@@ -224,7 +224,7 @@ parseCsv(readFileSync("extrato.csv"), { encoding: "latin1", delimiter: ";" });
 **Cause:** `parseOfx` or `fromOfx` (from `confere/ofx`) could not read the file. The message says the line:
 
 - the file has no bank (`STMTRS`) or credit card (`CCSTMTRS`) statement, e.g. it is an HTML error page;
-- a statement has no `CURDEF`, or a transaction (`STMTTRN`) has no `FITID`, `TRNTYPE`, `DTPOSTED` or `TRNAMT`;
+- a statement has no `CURDEF`, or a transaction (`STMTTRN`) has no `TRNTYPE`, `DTPOSTED` or `TRNAMT`;
 - a date does not start with `YYYYMMDD`, or an amount is not a decimal like `-12.90` or `-12,90`.
 
 **Example:**
