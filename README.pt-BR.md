@@ -140,7 +140,7 @@ const report = confere(pagamentos, extrato, { toleranceDays: 1 });
 | `duplicates`          | `DuplicateOptions`  | `{}`   | Como cópias são encontradas numa origem. Veja [Duplicatas](#-duplicatas). |
 | `settlement`          | `SettlementOptions` | nenhum | Prazo de liquidação (D+N) do lado esquerdo. Exige `asOf`.              |
 | `asOf`                | `string`            | nenhum | O último dia coberto pelo lado direito (`AAAA-MM-DD`).                 |
-| `locale`              | `"en" \| "pt-BR"`   | global | Idioma dos motivos no relatório.                                       |
+| `locale`              | `"en" \| "pt-BR" \| "es"` | global | Idioma dos motivos no relatório.                                       |
 
 ### 2. Presets
 
@@ -173,7 +173,7 @@ const report = reconciler.run(pagamentos, extrato);
 | `rules`      | `Rule[]`            | —      | As regras, da mais forte para a mais fraca. Pelo menos uma.                 |
 | `duplicates` | `DuplicateOptions`  | `{}`   | Como cópias são encontradas numa origem.                                    |
 | `settlement` | `SettlementOptions` | nenhum | `{ calendar, days }`: o lado esquerdo liquida em D+`days` no `calendar`.    |
-| `locale`     | `"en" \| "pt-BR"`   | global | Idioma dos motivos e dos erros de uma execução.                             |
+| `locale`     | `"en" \| "pt-BR" \| "es"` | global | Idioma dos motivos e dos erros de uma execução.                             |
 
 `run(left, right, { asOf })` recebe a data de referência, obrigatória com prazo de liquidação. A confere nunca lê o relógio: a mesma execução sempre gera o mesmo relatório.
 
@@ -388,7 +388,7 @@ new Reconciler({ rules, duplicates: { fields: ["amount", "date", "counterparty"]
 
 ## 🌐 Idiomas
 
-As mensagens são em inglês por padrão e em português do Brasil quando pedido. Códigos de erro, nomes de regras e tipos de divergência nunca são traduzidos, então o seu código funciona em qualquer idioma.
+As mensagens são em inglês por padrão, e em português do Brasil ou espanhol quando pedido. Códigos de erro, nomes de regras e tipos de divergência nunca são traduzidos, então o seu código funciona em qualquer idioma.
 
 ```ts
 import { setLocale } from "confere";

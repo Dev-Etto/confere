@@ -1,5 +1,6 @@
 import { translated } from "#i18n";
 import { PT_BR } from "./hints.pt-br.js";
+import { ES } from "./hints.es.js";
 
 const ADD_A_BANK = "https://github.com/Dev-Etto/confere/blob/main/docs/cnab.md#how-to-add-a-bank";
 
@@ -51,4 +52,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const HINTS = translated("br.cnab", { en: EN, "pt-BR": PT_BR });
+export const HINTS = translated("br.cnab", { en: EN, "pt-BR": PT_BR, es: ES });

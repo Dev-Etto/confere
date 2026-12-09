@@ -1,6 +1,6 @@
 # Languages
 
-confere writes its messages in English by default, and in Brazilian Portuguese on request: errors, the reasons of matches and breaks, `explain()` and the report outputs.
+confere writes its messages in English by default, and in Brazilian Portuguese or Latin American Spanish on request: errors, the reasons of matches and breaks, `explain()` and the report outputs.
 
 Error codes (`CONFERE_*`), rule names (`reference`, `amount-date`...) and break types (`missing_external`...) are never translated, so code that checks them works in any language.
 
@@ -9,7 +9,7 @@ Error codes (`CONFERE_*`), rule names (`reference`, `amount-date`...) and break 
 ```ts
 import { setLocale } from "confere";
 
-setLocale("pt-BR");
+setLocale("pt-BR"); // or "es"
 ```
 
 ## For one call
@@ -27,7 +27,7 @@ toTable(report, { locale: "pt-BR" });
 // 1 conciliada · 1 divergência · sem explicação: R$ 100,00
 ```
 
-The reasons are written when the reconciliation runs and stored in the report, so a report keeps the language of its run. `explain()` and the outputs translate their own words and format amounts in the matching locale (`R$ 100,00` in `pt-BR`, `R$100.00` in `en`). The outputs take any BCP 47 locale: `pt-*` labels in Portuguese, `en-*` in English, and others keep the current language. The CLI follows `--locale`.
+The reasons are written when the reconciliation runs and stored in the report, so a report keeps the language of its run. `explain()` and the outputs translate their own words and format amounts in the matching locale (`R$ 100,00` in `pt-BR`, `R$100.00` in `en`, `BRL 100.00` in `es`, formatted as `es-419`). The outputs take any BCP 47 locale: `pt-*` labels in Portuguese, `es-*` in Spanish, `en-*` in English, and others keep the current language. The CLI follows `--locale`.
 
 ## Adding a language
 

@@ -1,5 +1,6 @@
 import { translated } from "#i18n";
 import { PT_BR } from "./reasons.pt-br.js";
+import { ES } from "./reasons.es.js";
 
 const EN = {
   matched: (daysApart: number, tolerance: number) =>
@@ -15,4 +16,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const REASONS = translated("rules.amount-date", { en: EN, "pt-BR": PT_BR });
+export const REASONS = translated("rules.amount-date", { en: EN, "pt-BR": PT_BR, es: ES });

@@ -259,6 +259,7 @@ export function isValidDate(value: unknown): value is string;
 export const Locale: {
     readonly En: "en";
     readonly PtBR: "pt-BR";
+    readonly Es: "es";
 };
 
 // @public
