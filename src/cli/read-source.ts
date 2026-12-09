@@ -27,7 +27,8 @@ const readJson: Reader = (content, settings, source) => {
     throw new Error(TEXTS.notAnArray(settings.path));
   }
 
-  const txns = items.map((item: object) => ({ source, ...item }) as Txn<unknown>);
+  const named = settings.source;
+  const txns = items.map((item: object) => (named === undefined ? { source, ...item } : { ...item, source: named }) as Txn<unknown>);
   assertValidTxns(txns);
   return txns;
 };

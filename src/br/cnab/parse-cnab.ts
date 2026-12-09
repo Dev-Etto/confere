@@ -17,6 +17,8 @@ interface FormatSpec {
 interface Draft {
   readonly line: number;
   readonly values: Record<string, CnabValue>;
+  /** Index of the last segment read into the draft: a record takes each segment once, in order. */
+  lastSegment: number;
 }
 
 /** Where the bank code is, and what the header of a return file ("retorno") has, in each format. */
@@ -74,16 +76,17 @@ function addSegment(drafts: Draft[], layout: CnabLayout, line: CnabLine): void {
 
   const values = readSegment(layout.segments[index] as CnabSegment, line);
   if (index === FIRST_SEGMENT) {
-    drafts.push({ line: line.number, values });
+    drafts.push({ line: line.number, values, lastSegment: index });
     return;
   }
 
   const current = drafts.at(LAST);
-  if (current === undefined) {
+  if (current === undefined || current.lastSegment >= index) {
     throw cnabError(HINTS.orphanSegment(line.number, layout.name), HINTS.orphanSegmentHint);
   }
 
   Object.assign(current.values, values);
+  current.lastSegment = index;
 }
 
 function readRecords(lines: readonly CnabLine[], layout: CnabLayout, bank: string): CnabRecord[] {

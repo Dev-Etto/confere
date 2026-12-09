@@ -120,6 +120,26 @@ describe("toMarkdown", () => {
   });
 });
 
+describe("text from the files", () => {
+  const withIds = (...ids: string[]) =>
+    confere(
+      ids.map((id) => ({ id, source: "ledger", amount: 100, currency: "BRL", date: "2026-12-01" })),
+      [],
+    );
+
+  it("aligns the table by the columns a terminal shows, and turns control characters into spaces", () => {
+    const lines = toTable(withIds("日本語", "éé", "e\u0301e\u0301", "\tcmd\u001b[31m")).split("\n").slice(4);
+    const amountEnd = (line: string) => line.replace(/[\u0301]/g, "").replace(/[\u3040-\u9fff]/g, "xx").indexOf("R$");
+
+    expect(new Set(lines.map(amountEnd)).size).toBe(1);
+    expect(lines.some((line) => line.includes("\t") || line.includes("\u001b"))).toBe(false);
+  });
+
+  it("escapes backslashes in Markdown, so an escaped pipe in an id stays as written", () => {
+    expect(toMarkdown(withIds("a\\|b"))).toContain("a\\\\\\|b");
+  });
+});
+
 describe("locale option", () => {
   it.each([toTable, toCSV, toMarkdown])("throws a TypeError for an empty locale", (output) => {
     expect(() => output(report, { locale: "" })).toThrow(TypeError);

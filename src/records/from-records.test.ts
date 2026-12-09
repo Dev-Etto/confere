@@ -158,3 +158,13 @@ describe("fromRecords", () => {
     });
   });
 });
+
+describe("fromRecords with a missing id", () => {
+  it.each([undefined, null])("rejects an id of %p instead of writing it as text", (id) => {
+    const rows = [{ id, amount: 1000, date: "2026-12-01" }] as unknown as { id: string; amount: number; date: string }[];
+
+    expect(() => fromRecords(rows, { id: "id", amount: "amount", date: "date" }, { source: "ledger", currency: "BRL" })).toThrow(
+      expect.objectContaining({ code: ErrorCode.InvalidTxn }),
+    );
+  });
+});

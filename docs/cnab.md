@@ -23,7 +23,7 @@ import { fromCnab, parseCnab, presets } from "confere/br";
 
 ```ts
 const bank = fromCnab(readFileSync("retorno.ret"), { source: "bank" });
-const report = new Reconciler(presets.boleto({ settlementDays: 1 })).run(boletos, bank);
+const report = new Reconciler(presets.boleto({ settlementDays: 1 })).run(boletos, bank, { asOf: "2026-12-07" });
 ```
 
 `presets.boleto()` compares the "nosso número" with `normalizeNossoNumero`, so `"1234567/0000000101"` in your database matches `"12345670000000101"` in the file. When you would rather match by the number your company gave the boleto, pick another field:

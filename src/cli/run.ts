@@ -1,8 +1,9 @@
 import { resolve } from "node:path";
-import { messageLocaleOf, withLocale } from "#i18n";
+import { Locale, messageLocaleOf, withLocale } from "#i18n";
 import type { Report, Txn } from "#model";
 import { VERSION } from "../index.js";
 import { parseCliArgs } from "./args.js";
+import type { CliArgs } from "./args.js";
 import { init } from "./init.js";
 import { loadConfig } from "./load-config.js";
 import { readSource } from "./read-source.js";
@@ -86,32 +87,71 @@ function reconcileFiles([internal, external]: readonly string[], settings: CliSe
  * ```
  */
 export async function run(argv: readonly string[], io: CliIo): Promise<ExitCode> {
+  const early = earlyLanguage(argv);
   try {
-    const args = parseCliArgs(argv);
-    if (args.help) {
-      io.stdout(TEXTS.usage);
+    const step = withLocale(early, () => firstStep(argv, io.cwd));
+    if ("output" in step) {
+      io.stdout(step.output);
       return ExitCode.Ok;
     }
 
-    if (args.version) {
-      io.stdout(VERSION);
-      return ExitCode.Ok;
-    }
-
-    if (args.files[0] === INIT) {
-      io.stdout(init(io.cwd, args.force));
-      return ExitCode.Ok;
-    }
-
-    if (args.files.length !== FILES) {
-      throw new TypeError(`${TEXTS.wrongArguments}\n${TEXTS.seeHelp}`);
-    }
-
-    const settings = settingsOf(args, await loadConfig(args.config, io.cwd));
-    const messages = settings.language ?? (settings.locale === undefined ? undefined : messageLocaleOf(settings.locale));
-    return withLocale(messages, () => reconcileFiles(args.files, settings, io));
+    const config = await loadConfig(step.args.config, io.cwd);
+    const settings = withLocale(early, () => settingsOf(step.args, config));
+    const messages = settings.language ?? (settings.locale === undefined ? early : messageLocaleOf(settings.locale));
+    return withLocale(messages, () => reconcileFiles(step.args.files, settings, io));
   } catch (error) {
     io.stderr(TEXTS.error(messageOf(error)));
     return ExitCode.Error;
   }
+}
+
+/** What the CLI does before it reads a configuration: help, version and `init` print and stop. */
+type FirstStep = { readonly output: string } | { readonly args: CliArgs };
+
+function firstStep(argv: readonly string[], cwd: string): FirstStep {
+  const args = parseCliArgs(argv);
+  if (args.help) {
+    return { output: TEXTS.usage };
+  }
+
+  if (args.version) {
+    return { output: VERSION };
+  }
+
+  if (args.files[0] === INIT) {
+    return { output: init(cwd, args.force) };
+  }
+
+  if (args.files.length !== FILES) {
+    throw new TypeError(`${TEXTS.wrongArguments}\n${TEXTS.seeHelp}`);
+  }
+
+  return { args };
+}
+
+const LANGUAGES: readonly string[] = Object.values(Locale);
+
+function optionValue(argv: readonly string[], name: string): string | undefined {
+  const inline = argv.find((arg) => arg.startsWith(`${name}=`));
+  if (inline !== undefined) {
+    return inline.slice(name.length + 1);
+  }
+
+  const index = argv.indexOf(name);
+  return index === -1 ? undefined : argv[index + 1];
+}
+
+/**
+ * The language of the messages written before the configuration is read
+ * (help, argument errors), from `--lang` or else `--locale`. An invalid
+ * `--lang` is left to the argument checks, which report it.
+ */
+function earlyLanguage(argv: readonly string[]): Locale | undefined {
+  const lang = optionValue(argv, "--lang");
+  if (lang !== undefined && LANGUAGES.includes(lang)) {
+    return lang as Locale;
+  }
+
+  const locale = optionValue(argv, "--locale");
+  return locale === undefined ? undefined : messageLocaleOf(locale);
 }

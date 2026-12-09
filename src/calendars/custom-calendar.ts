@@ -25,6 +25,8 @@ export interface CustomCalendarOptions {
 
 /** D+0 on a day with no business settles on the next business day, the same as D+1 from it. */
 const NEXT_BUSINESS_DAY = 1;
+/** The last date `YYYY-MM-DD` can write: a business day after it does not exist. */
+const LAST_DATE = "9999-12-31";
 
 function assertWeekend(weekend: unknown): asserts weekend is readonly Weekday[] {
   const isValid =
@@ -134,7 +136,7 @@ export class CustomCalendar implements BusinessCalendar {
    * @param date - The start date, as `YYYY-MM-DD`.
    * @param days - How many business days to add, a non-negative integer.
    * @returns The resulting date, as `YYYY-MM-DD`.
-   * @throws TypeError for an invalid date, or a negative or fractional `days`.
+   * @throws TypeError for an invalid date, a negative or fractional `days`, or a result after 9999-12-31.
    *
    * @example
    * ```ts
@@ -153,6 +155,10 @@ export class CustomCalendar implements BusinessCalendar {
     let remaining = days === 0 ? NEXT_BUSINESS_DAY : days;
 
     while (remaining > 0) {
+      if (current === LAST_DATE) {
+        throw new TypeError(HINTS.pastLastDate(date, days));
+      }
+
       current = addDays(current, 1);
       remaining -= this.#isBusinessDay(current) ? 1 : 0;
     }

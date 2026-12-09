@@ -119,6 +119,12 @@ describe("dedupe", () => {
       expect(result.duplicates).toEqual([]);
     });
 
+    it("treats an empty counterparty, as an empty CSV cell gives, as no counterparty", () => {
+      const result = dedupe([txn("pay_1", { counterparty: "" }), txn("pay_2", { counterparty: "" })], byCombination);
+
+      expect(result.duplicates).toEqual([]);
+    });
+
     it("uses only the configured fields, in a fixed order", () => {
       const result = dedupe([txn("pay_1", { counterparty: "Ana" }), txn("pay_2", { counterparty: "Bia" })], {
         fields: [DuplicateField.Date, DuplicateField.Amount],

@@ -335,6 +335,9 @@ describe("Reconciler", () => {
         new InventingRule(),
         "inventing",
       ],
+      ["returns nothing", { name: "nothing", match: () => undefined }, "nothing"],
+      ["returns no breaks", { name: "no-breaks", match: (left: readonly Txn[], right: readonly Txn[]) => ({ matches: [], left, right }) }, "no-breaks"],
+      ["returns a match without sides", { name: "sideless", match: (left: readonly Txn[], right: readonly Txn[]) => ({ matches: [{}], breaks: [], left, right }) }, "sideless"],
       ["passes transactions on to the other side", { name: "swap", match: (left: readonly Txn[], right: readonly Txn[]) => ({ matches: [], breaks: [], rejections: [], left: right, right: left }) }, "swap"],
     ])("throws CONFERE_RULE_CONTRACT when a rule %s", (_case, rule, name) => {
       const broken = new Reconciler({ rules: [new ReferenceRule(), rule as unknown as ReferenceRule] });

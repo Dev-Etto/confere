@@ -18,6 +18,28 @@ const cli = async (args: readonly string[], cwd = FIXTURES) => {
 const reportOf = (stdout: string): Report => JSON.parse(stdout) as Report;
 
 describe("confere CLI", () => {
+  it("writes the help and the argument errors in the language of --lang, else of --locale", async () => {
+    expect((await cli(["--help", "--lang", "pt-BR"])).stdout).toContain("Uso:");
+    expect((await cli(["--help", "--lang=es"])).stdout).toContain("Uso:");
+    expect((await cli(["a.csv", "b.csv", "--locale", "es-MX", "--bogus"])).stderr).toContain("opción desconocida --bogus");
+  });
+
+  it("reads slash dates month first for en-US in any case, and names JSON transactions after the configured source", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "confere-cli-"));
+    writeFileSync(join(dir, "us.csv"), "id,amount,date\na,10.00,02/03/2026\n");
+    writeFileSync(join(dir, "iso.json"), JSON.stringify([{ id: "b", source: "mine", amount: 1000, currency: "USD", date: "2026-02-03" }]));
+    writeFileSync(join(dir, "confere.config.mjs"), 'export default { external: { source: "bank" } };\n');
+
+    try {
+      const { code, stdout } = await cli(["us.csv", "iso.json", "--currency", "USD", "--locale", "en-us", "-f", "json"], dir);
+
+      expect(code).toBe(ExitCode.Ok);
+      expect(reportOf(stdout).matches[0]?.right[0]?.source).toBe("bank");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("prints the help and the version", async () => {
     expect((await cli(["--help"])).stdout).toContain("Usage:");
     expect(await cli(["-v"])).toEqual({ code: ExitCode.Ok, stdout: "0.0.0", stderr: "" });

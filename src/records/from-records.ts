@@ -30,6 +30,11 @@ function currencyReaderOf<Row>(mapping: RecordMapping<Row>, currency: string | u
 }
 
 /** `null` and `undefined` leave the field out, so the transaction stays JSON-equal to a hand-written one. */
+/** A number becomes text; a missing id stays missing, so validation names it instead of an id `"undefined"`. */
+function idOf(value: unknown): string {
+  return value === undefined || value === null ? (value as unknown as string) : String(value);
+}
+
 function present<Key extends string>(key: Key, value: string | null | undefined): Partial<Record<Key, string>> {
   return value === null || value === undefined ? {} : ({ [key]: value } as Record<Key, string>);
 }
@@ -85,7 +90,7 @@ export function fromRecords<Row>(
   const readCounterparty = optionalReaderOf(mapping.counterparty);
 
   const txns = rows.map((row) => ({
-    id: String(readId(row)),
+    id: idOf(readId(row)),
     source,
     amount: readAmount(row),
     currency: readCurrency(row),

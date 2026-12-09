@@ -66,7 +66,7 @@ function identify(
   }
 
   const values = fields.map((field) => FIELD_VALUES[field](txn));
-  if (fields.length === 0 || values.includes(undefined)) {
+  if (fields.length === 0 || values.some((value) => value === undefined || value === "")) {
     return undefined;
   }
 

@@ -26,7 +26,7 @@ The files are in [`docs/assets/demo`](assets/demo/payments.csv). The first file 
 | `--format <table\|csv\|md\|json>` | Output format. Default: `table`.                                         |
 | `--currency <code>`            | Currency of CSV files without a currency column.                            |
 | `--locale <locale>`            | How amounts and slash dates are written in both files, and how amounts are shown. |
-| `--lang <en\|pt-BR>`           | Language of the messages. Default: the language of `--locale`, else English. |
+| `--lang <en\|pt-BR\|es>`        | Language of the messages. Default: the language of `--locale`, else English. |
 | `--as-of <YYYY-MM-DD>`         | Last day the external file covers, for settlement terms. Default: its latest date. |
 | `--config <path>`              | Configuration file. Default: `confere.config.ts`, `.mjs` or `.js`.          |
 

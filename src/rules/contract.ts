@@ -16,6 +16,21 @@ function placedSide(remaining: Set<Txn<unknown>>, result: RuleResult<unknown, un
   return groups.every((group) => takeAll(remaining, group[side])) && takeAll(remaining, result[side]) && remaining.size === 0;
 }
 
+const isList = (value: unknown): boolean => Array.isArray(value);
+
+const isGroup = (value: unknown): boolean =>
+  typeof value === "object" && value !== null && isList((value as RuleResult<unknown, unknown>).left) && isList((value as RuleResult<unknown, unknown>).right);
+
+/** A rule written in plain JavaScript may return anything: check the shape before reading it. */
+function isWellFormed(result: unknown): result is RuleResult<unknown, unknown> {
+  if (!isGroup(result)) {
+    return false;
+  }
+
+  const { matches, breaks } = result as RuleResult<unknown, unknown>;
+  return isList(matches) && isList(breaks) && [...matches, ...breaks].every(isGroup);
+}
+
 /**
  * Throws `CONFERE_RULE_CONTRACT` unless the rule placed each received
  * transaction exactly once, and on its own side.
@@ -26,6 +41,10 @@ export function assertConserved(
   right: readonly Txn<unknown>[],
   result: RuleResult<unknown, unknown>,
 ): void {
+  if (!isWellFormed(result)) {
+    throw new ConfereError(ErrorCode.RuleContract, { message: HINTS.malformedResult(rule.name), hint: HINTS.contract });
+  }
+
   const side = [
     [LEFT, new Set(left)],
     [RIGHT, new Set(right)],

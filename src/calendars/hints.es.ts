@@ -9,5 +9,6 @@ export const ES: Messages = {
     `CustomCalendar: ${quote(value)} no es un feriado; usa "AAAA-MM-DD", { month, day } o una función del año.`,
   invalidWeekend: 'CustomCalendar: "weekend" debe listar días de la semana de 0 (domingo) a 6 (sábado), y no los siete.',
   invalidCarnival: (value) => `calendars.br: "carnival" debe ser un boolean, se recibió ${typeof value}.`,
+  pastLastDate: (date, days) => `addBusinessDays: no hay día hábil ${days} después de ${date}; las fechas terminan en 9999-12-31.`,
   invalidDays: (days) => `addBusinessDays: "days" debe ser un entero no negativo, se recibió ${quote(days)}.`,
 };
