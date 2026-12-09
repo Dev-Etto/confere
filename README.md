@@ -442,7 +442,7 @@ These are guarantees, not options:
 
 ## 🤝 Contributing
 
-Ideas, use cases and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the architecture, how to write a rule and the project's standards, and the [good first issues](https://github.com/Dev-Etto/confere/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are a good place to start.
+Ideas, use cases and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains the architecture, how to write a rule and the project's standards, and the [good first issues](https://github.com/Dev-Etto/confere/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are a good place to start. Questions go to [Discussions](https://github.com/Dev-Etto/confere/discussions), and security problems to [SECURITY.md](SECURITY.md).
 
 ## 📜 License
 
