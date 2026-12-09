@@ -1,4 +1,4 @@
-import { confere, explain } from "../../../dist/esm/index.js";
+import { confere, explain } from "../../../dist/index.js";
 
 const payments = [
   { id: "pay_1", source: "ledger", amount: 10000, currency: "BRL", date: "2026-12-01", reference: "E1" },
