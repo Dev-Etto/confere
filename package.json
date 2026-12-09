@@ -1,6 +1,6 @@
 {
   "name": "confere",
-  "version": "0.0.0",
+  "version": "1.0.0-next.0",
   "description": "Deterministic, explainable bank and payment reconciliation for Node.js and TypeScript. Reads CSV, OFX and CNAB, with Pix and boleto presets. Zero dependencies.",
   "type": "module",
   "main": "./dist/index.js",
