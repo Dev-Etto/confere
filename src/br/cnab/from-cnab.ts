@@ -52,7 +52,7 @@ function dateOf(record: CnabRecord): string {
  * import { fromCnab, presets } from "confere/br";
  *
  * const bank = fromCnab(readFileSync("retorno.ret"), { source: "bank" });
- * const report = new Reconciler(presets.boleto()).run(boletos, bank);
+ * const report = new Reconciler(presets.boleto()).run(boletos, bank, { asOf: "2026-12-07" });
  * ```
  */
 export function fromCnab(input: string | Uint8Array, options: FromCnabOptions): Txn<CnabRecord>[] {

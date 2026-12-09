@@ -138,6 +138,12 @@ describe("parseCnab", () => {
     expect(records[3]?.reasons).toBe("002000000");
   });
 
+  it("throws when a segment U has no segment T of its own, instead of joining it to the previous record", () => {
+    const text = file240(segmentT(), segmentU(), segmentU([[78, "000000000002050"]]));
+
+    expect(errorOf(() => parseCnab(text)).detail).toMatch(/^line 4 /);
+  });
+
   it("reads text as well as bytes", () => {
     const bytes = fixture("itau-400.ret");
 

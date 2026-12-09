@@ -27,7 +27,7 @@ export interface PresetOptions {
  * Options of `presets.pix`.
  */
 export interface PixPresetOptions extends PresetOptions {
-  /** Days apart the dates may be when a Pix has no id on one side. Default: `0`. */
+  /** Days apart the dates may be when a Pix is matched by amount and date, not by id. Default: `0`. */
   readonly toleranceDays?: number;
 }
 
@@ -54,7 +54,9 @@ function settlementOf(options: PresetOptions, defaultDays: number) {
 
 /**
  * Pix: matches by `txid` or end-to-end ID first, then by amount and date for
- * a Pix with no id on one side. With a `fee`, the payout net of the fee is
+ * a Pix the ids did not match: one side may have no id, or the `txid` while
+ * the other has the end-to-end ID. An amount shared by two candidates is
+ * never guessed: it becomes an `ambiguous` break. With a `fee`, the payout net of the fee is
  * matched too, by id and then by amount. Settles in D+0 by default, on the
  * Brazilian calendar.
  *

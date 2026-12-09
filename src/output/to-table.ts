@@ -9,6 +9,13 @@ const COLUMN_GAP = "  ";
 const RULE = "─";
 const AMOUNT_COLUMN = 4;
 const LINE_BREAKS = /\r\n|\r|\n/g;
+/** Tabs, escape sequences and other control characters would move the cursor of the terminal. */
+const CONTROL = /\p{Cc}/gu;
+/** Combining marks and zero-width characters take no column. */
+const ZERO_WIDTH = /[\p{Mn}\p{Me}\u200B-\u200F\uFEFF]/gu;
+/** East Asian wide characters and emoji take two columns of a terminal. */
+const WIDE =
+  /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6\u{1F300}-\u{1F64F}\u{1F900}-\u{1F9FF}\u{20000}-\u{3FFFD}]/gu;
 const SPACE = " ";
 
 type Cells = readonly string[];
@@ -20,13 +27,24 @@ function headerOf(): Cells {
 
 function cellsOf(row: BreakRow): Cells {
   return [row.type, row.txn.source, row.txn.id, row.txn.date, row.amount, row.reason].map((cell) =>
-    cell.replace(LINE_BREAKS, SPACE),
+    cell.replace(LINE_BREAKS, SPACE).replace(CONTROL, SPACE),
   );
+}
+
+/** The columns a text takes in a terminal, which is not its `length` for accents, CJK and emoji. */
+function displayWidth(text: string): number {
+  const visible = text.replace(ZERO_WIDTH, "");
+  return [...visible].length + (visible.match(WIDE)?.length ?? 0);
+}
+
+function padded(cell: string, width: number, alignEnd: boolean): string {
+  const padding = SPACE.repeat(Math.max(0, width - displayWidth(cell)));
+  return alignEnd ? `${padding}${cell}` : `${cell}${padding}`;
 }
 
 function widthsOf(lines: readonly Cells[]): number[] {
   return lines.reduce<number[]>(
-    (widths, cells) => widths.map((width, column) => Math.max(width, (cells[column] as string).length)),
+    (widths, cells) => widths.map((width, column) => Math.max(width, displayWidth(cells[column] as string))),
     (lines[0] as Cells).map(() => 0),
   );
 }
@@ -41,7 +59,7 @@ function lineOf(cells: Cells, widths: readonly number[]): string {
       }
 
       const width = widths[column] as number;
-      return column === AMOUNT_COLUMN ? cell.padStart(width) : cell.padEnd(width);
+      return padded(cell, width, column === AMOUNT_COLUMN);
     })
     .join(COLUMN_GAP);
 }

@@ -88,6 +88,10 @@ describe("parseCsv", () => {
       expect(parseCsv(csv)).toEqual([record]);
     });
 
+    it("detects the delimiter when a quoted header holds a line break", () => {
+      expect(parseCsv('"Data\nLanc";"Valor"\n01/12;10,00\n')).toEqual([{ "Data\nLanc": "01/12", Valor: "10,00" }]);
+    });
+
     it("ignores delimiters inside quotes when detecting", () => {
       expect(parseCsv('"a;b;c",d\n1,2\n')).toEqual([{ "a;b;c": "1", d: "2" }]);
     });

@@ -27,6 +27,25 @@ const DIGITS = /^\d+$/;
 /** Groups of three, or of two before the last three as in en-IN (`12,34,567`). */
 const GROUPED_DIGITS = /^\d{1,3}(?:\D\d{2,3})*\D\d{3}$/;
 const NOT_FOUND = -1;
+const DECIMAL_DIGITS = 10;
+const ASCII_ZERO = "0";
+
+/**
+ * The text with the locale's own digits written as ASCII ones: `ar-EG` writes
+ * `٠٫٠١`, and `formatMoney` output must read back with the same locale.
+ */
+function withAsciiDigits(text: string, locale: string): string {
+  const format = new Intl.NumberFormat(locale, { useGrouping: false });
+  const digits = Array.from({ length: DECIMAL_DIGITS }, (_, digit) => format.format(digit));
+  if (digits[0] === ASCII_ZERO) {
+    return text;
+  }
+
+  return [...text].map((char) => {
+    const digit = digits.indexOf(char);
+    return digit === NOT_FOUND ? char : String(digit);
+  }).join("");
+}
 
 function invalidText(source: MoneySource): ConfereError {
   return new ConfereError(ErrorCode.InvalidMoneyText, {
@@ -85,7 +104,7 @@ function toDecimal(
 function parseLocalized(text: string, locale: string, source: MoneySource): DecimalNumber {
   const notation = localeNotation(locale, source.currency);
 
-  return toDecimal(readSigned(text, notation.currency, source), notation, source);
+  return toDecimal(readSigned(withAsciiDigits(text, locale), notation.currency, source), notation, source);
 }
 
 function parseUnlocalized(text: string, source: MoneySource): DecimalNumber {

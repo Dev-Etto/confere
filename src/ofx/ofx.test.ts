@@ -115,6 +115,12 @@ describe("parseOfx", () => {
     expect(statement?.transactions[0]?.amount).toBe(-8990);
   });
 
+  it("reads a statement with no transaction list", () => {
+    const text = "<OFX><STMTRS><CURDEF>BRL<LEDGERBAL><BALAMT>10.00<DTASOF>20261201</LEDGERBAL></STMTRS></OFX>";
+
+    expect(parseOfx(text)).toEqual([{ currency: "BRL", account: {}, transactions: [], balance: { amount: 1000, date: "2026-12-01" } }]);
+  });
+
   it("reads every statement of a file, from text", () => {
     const text = [fixture("sgml-credit-card.ofx"), fixture("xml-v2-checking.ofx")].map(String).join("\n");
 
@@ -171,7 +177,7 @@ describe("parseOfx", () => {
       expect(error.detail).toBe(`line 8: DTPOSTED "${date}" is not a date in YYYYMMDD format.`);
     });
 
-    it.each(["1.234.56", "1,234,56", "abc", "-", "10.", "1 234"])("throws for the amount %s", (amount) => {
+    it.each(["1.234.56", "1,234,56", "abc", "-", "10.", "1 234", "1.234 567,89"])("throws for the amount %s", (amount) => {
       const error = errorOf(() => parseOfx(sgml(transaction(VALID.replace("10.00", amount)))));
 
       expect(error.detail).toBe(`line 8: TRNAMT "${amount}" is not an amount.`);
@@ -348,6 +354,18 @@ describe("fromOfx", () => {
       ["2026-12-04", undefined],
     ]);
     expect(ids("sgml-utf8-declared-1252.ofx").at(-1)).toEqual(["202612060771", "202612060771"]);
+  });
+
+  it("skips a numbered id that a FITID of the file already has", () => {
+    const text = sgml(["X", "X", "X#2", "X"].map((fitId) => transaction(VALID.replace("<FITID>1", `<FITID>${fitId}`))).join("\n"));
+
+    expect(fromOfx(text, { source: "bank" }).map((txn) => txn.id)).toEqual(["X", "X#3", "X#2", "X#4"]);
+  });
+
+  it("stays fast on a file full of unclosed tags", () => {
+    const start = performance.now();
+    expect(() => parseOfx("<STMTRS>".repeat(80_000))).toThrow();
+    expect(performance.now() - start).toBeLessThan(1_000);
   });
 
   it("throws CONFERE_DUPLICATE_ID when the id option gives two transactions the same id", () => {

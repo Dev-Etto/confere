@@ -6,7 +6,7 @@ import type { CliSourceConfig } from "./config.js";
 import { TEXTS } from "./texts.js";
 
 const SLASH_DATE = /^(?<first>\d{2})\/(?<second>\d{2})\/(?<year>\d{4})$/;
-const MONTH_FIRST_LOCALE = "en-US";
+const MONTH_FIRST_LOCALE = "en-us";
 const EMPTY = "";
 const MINOR_UNITS = "minor";
 const MINOR_AMOUNT = /^-?\d+$/;
@@ -69,7 +69,7 @@ export class CsvMapping {
     }
 
     const { first, second, year } = groups;
-    return locale === MONTH_FIRST_LOCALE ? `${year}-${first}-${second}` : `${year}-${second}-${first}`;
+    return locale.toLowerCase() === MONTH_FIRST_LOCALE ? `${year}-${first}-${second}` : `${year}-${second}-${first}`;
   }
 
   #currency(record: CsvRecord): string {

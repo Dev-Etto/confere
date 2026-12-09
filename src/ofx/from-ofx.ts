@@ -6,21 +6,36 @@ import { parseOfx } from "./parse-ofx.js";
 import type { OfxTransaction } from "./statement.js";
 
 const FIRST = 1;
+const SECOND = 2;
 
 /**
  * The default ids: the `FITID`, else the date. Banks repeat FITIDs for
  * different transactions (Caixa writes `0`, Nubank shares one between a
  * purchase and its IOF), so a repeated one gets `#2`, `#3`... in the order
- * of the file.
+ * of the file, skipping any id that another transaction already has.
  */
 function defaultIds(transactions: readonly OfxTransaction[]): ReadonlyMap<OfxTransaction, string> {
-  const seen = new Map<string, number>();
+  const bases = transactions.map((transaction) => transaction.fitId ?? transaction.date);
+  const taken = new Set(bases);
+  const used = new Set<string>();
+  const next = new Map<string, number>();
+  const numbered = (base: string): string => {
+    let count = next.get(base) ?? SECOND;
+    while (taken.has(`${base}#${count}`)) {
+      count += 1;
+    }
+
+    next.set(base, count + 1);
+    taken.add(`${base}#${count}`);
+    return `${base}#${count}`;
+  };
+
   return new Map(
-    transactions.map((transaction) => {
-      const base = transaction.fitId ?? transaction.date;
-      const count = (seen.get(base) ?? 0) + 1;
-      seen.set(base, count);
-      return [transaction, count === FIRST ? base : `${base}#${count}`];
+    transactions.map((transaction, index) => {
+      const base = bases[index] as string;
+      const id = used.has(base) ? numbered(base) : base;
+      used.add(id);
+      return [transaction, id];
     }),
   );
 }

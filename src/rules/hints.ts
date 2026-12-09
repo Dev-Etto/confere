@@ -6,6 +6,8 @@ const EN = {
   contract:
     "Every transaction a rule receives must end up in exactly one of matches, breaks, left or right. " +
     "Build the result with RuleOutcome, which passes on what was not placed, on its own side.",
+  malformedResult: (rule: string) =>
+    `rule ${JSON.stringify(rule)} did not return { matches, breaks, left, right }, each a list, with left and right lists in every match and break.`,
   contractBroken: (rule: string, side: string) =>
     `rule ${JSON.stringify(rule)} did not place every ${side} transaction it received exactly once, on the ${side} side.`,
   invalidTolerance: (rule: string, toleranceDays: unknown) =>

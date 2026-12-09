@@ -191,3 +191,13 @@ describe("CustomCalendar", () => {
     });
   });
 });
+
+describe("the last date", () => {
+  it("throws instead of looking for a business day after 9999-12-31", () => {
+    const calendar = new CustomCalendar();
+
+    expect(calendar.addBusinessDays("9999-12-30", 0)).toBe("9999-12-30");
+    expect(() => calendar.addBusinessDays("9999-12-31", 1)).toThrow("dates end at 9999-12-31");
+    expect(() => calendar.addBusinessDays("9999-12-30", 2)).toThrow(TypeError);
+  });
+});

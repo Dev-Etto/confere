@@ -10,11 +10,11 @@ function occurrences(text: string, delimiter: string): number {
 
 /**
  * The candidate that appears most often in the first line, outside quoted
- * fields. A tie goes to `;`: `1;10,50` is a semicolon file with a decimal comma.
+ * fields, which may hold line breaks of their own. A tie goes to `;`: `1;10,50` is a semicolon file with a decimal comma.
  */
 export function detectDelimiter(text: string, quote: string): string {
   const q = escapeRegExp(quote);
-  const line = firstLine(text).replace(new RegExp(`${q}[^${q}]*${q}`, "g"), "");
+  const line = firstLine(text.replace(new RegExp(`${q}[^${q}]*${q}`, "g"), ""));
 
   return CANDIDATES.reduce<{ delimiter: string; count: number }>(
     (best, delimiter) => {

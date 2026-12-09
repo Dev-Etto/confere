@@ -51,7 +51,7 @@ const statement = fromOfx(read("extrato.ofx"), { source: "bank", reference: endT
 
 ## Reconciling
 
-`presets.pix()` runs `PixRule` (by id, ignoring spaces and case) and then `AmountDateRule` for what has no id on one side. `toleranceDays: 1` accepts a credit posted the day after the payment. Pix settles in D+0, so with `asOf` a charge missing from the statement is a `missing_external` break, not a pending one:
+`presets.pix()` runs `PixRule` (by id, ignoring spaces and case) and then `AmountDateRule` for what the ids did not match: no id on one side, or a `txid` on one side and the end-to-end ID on the other. `toleranceDays: 1` accepts a credit posted the day after the payment. Pix settles in D+0, so with `asOf` a charge missing from the statement is a `missing_external` break, not a pending one:
 
 ```ts
 const reconciler = new Reconciler(presets.pix({ toleranceDays: 1 }));

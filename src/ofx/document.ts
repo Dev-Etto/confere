@@ -9,11 +9,10 @@ import type { OfxAccount, OfxBalance, OfxStatement, OfxTransaction } from "./sta
 const STATEMENTS = "STMTRS|CCSTMTRS";
 const CREDIT_CARD_STATEMENT = "CCSTMTRS";
 const CREDIT_CARD = "CREDITCARD";
-const TRANSACTION_LIST = /<BANKTRANLIST>[\s\S]*?<\/BANKTRANLIST>/i;
 const DATE = /^(?<year>\d{4})(?<month>\d{2})(?<day>\d{2})/;
 const AMOUNT = /^(?<sign>[+-]?)(?=[.,]?\d)(?<integer>\d*)(?:[.,](?<fraction>\d+))?$/;
 /** Thousands written by some banks (`6000.000,00`, `1 025,58`): the separators differ, and the decimal one comes last. */
-const AMOUNT_WITH_THOUSANDS = /^(?<sign>[+-]?)(?<integer>\d+(?:(?<thousands>[., ])\d{3})+)(?<decimal>[.,])(?<fraction>\d+)$/;
+const AMOUNT_WITH_THOUSANDS = /^(?<sign>[+-]?)(?<integer>\d+(?<thousands>[., ])\d{3}(?:\k<thousands>\d{3})*)(?<decimal>[.,])(?<fraction>\d+)$/;
 /** What Caixa writes as the amount of a balance line: `"            .  "`. */
 const BLANK_AMOUNT = /^[.,]$/;
 const AMOUNT_LOCALE = { locale: "en-US" } as const;
@@ -51,7 +50,7 @@ export class OfxDocument {
   }
 
   #statementOf(aggregate: Aggregate): OfxStatement {
-    const leaves = leavesOf(aggregate.body.replace(TRANSACTION_LIST, ""));
+    const leaves = leavesOf(withoutTransactions(aggregate.body));
     const currency = currencyOf(this.#required(leaves, aggregate, "CURDEF"));
     const account = accountOf(leaves, aggregate.tag);
     const transactions = transactionsOf(aggregate.body, aggregate.offset)
@@ -125,6 +124,12 @@ export class OfxDocument {
   #lineOf(aggregate: Aggregate): number {
     return this.#text.slice(0, aggregate.offset).split(LINE_BREAK).length;
   }
+}
+
+/** The statement without its transaction list, whose leaves are the transactions'. */
+function withoutTransactions(body: string): string {
+  const [list] = aggregatesOf(body, "BANKTRANLIST", 0);
+  return list === undefined ? body : body.slice(0, list.offset) + body.slice(list.offset + list.body.length);
 }
 
 function dateOf(value: string): string | undefined {

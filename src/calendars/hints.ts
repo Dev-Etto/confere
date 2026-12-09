@@ -12,6 +12,8 @@ const EN = {
     `CustomCalendar: ${quote(value)} is not a holiday; use "YYYY-MM-DD", { month, day } or a function of the year.`,
   invalidWeekend: "CustomCalendar: \"weekend\" must list weekdays from 0 (Sunday) to 6 (Saturday), and not all seven.",
   invalidCarnival: (value: unknown) => `calendars.br: "carnival" must be a boolean, got ${typeof value}.`,
+  pastLastDate: (date: string, days: number) =>
+    `addBusinessDays: there is no business day ${days} after ${date}; dates end at 9999-12-31.`,
   invalidDays: (days: unknown) =>
     `addBusinessDays: "days" must be a non-negative integer, got ${quote(days)}.`,
 };

@@ -298,6 +298,11 @@ describe("round trip", () => {
     "da-DK",
     "sv-SE",
     "he-IL",
+    "ar-EG",
+    "fa-IR",
+    "bn-BD",
+    "mr-IN",
+    "my-MM",
   ];
 
   it("reads back what formatMoney writes, in every locale", () => {

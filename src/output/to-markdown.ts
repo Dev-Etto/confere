@@ -9,12 +9,14 @@ import { TEXTS } from "./texts.js";
 const PIPE = /\|/g;
 const LINE_BREAKS = /\r\n|\r|\n/g;
 const ESCAPED_PIPE = "\\|";
+const BACKSLASH = /\\/g;
+const ESCAPED_BACKSLASH = "\\\\";
 const SPACE = " ";
 const RIGHT_ALIGNED = "---:";
 const LEFT_ALIGNED = "---";
 
 function escaped(cell: string): string {
-  return cell.replace(PIPE, ESCAPED_PIPE).replace(LINE_BREAKS, SPACE);
+  return cell.replace(BACKSLASH, ESCAPED_BACKSLASH).replace(PIPE, ESCAPED_PIPE).replace(LINE_BREAKS, SPACE);
 }
 
 function tableOf(header: readonly string[], alignments: readonly string[], rows: readonly (readonly string[])[]): string[] {
