@@ -87,6 +87,13 @@ describe("confere CLI", () => {
     expect(stdout).toMatch(/R\$\s250,50/);
   });
 
+  it("writes the labels in the language of --lang, and the amounts in the --locale", async () => {
+    const { stdout } = await cli(["ledger.json", "bank-br-breaks.csv", "--currency", "BRL", "--locale", "pt-BR", "--lang", "en"]);
+
+    expect(stdout).toMatch(/^\d+ matched · \d+ breaks? · unexplained: R\$\s[\d.]+,\d{2}/);
+    expect(stdout).toContain("Reason");
+  });
+
   it("reads OFX files and prints JSON", async () => {
     const { code, stdout } = await cli(["ledger.json", "bank.ofx", "--format", "json"]);
     const report = reportOf(stdout);

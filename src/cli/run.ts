@@ -62,7 +62,7 @@ function reconcileFiles([internal, external]: readonly string[], settings: CliSe
   const right = readFile(external as string, settings.external, io.cwd);
   const report = reconcile(left, right, settings);
 
-  io.stdout(render(report, settings.format, settings.locale));
+  io.stdout(render(report, settings.format, settings.locale, settings.language));
   return hasDivergences(report) ? ExitCode.Breaks : ExitCode.Ok;
 }
 

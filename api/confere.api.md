@@ -287,6 +287,7 @@ export type NormalizeOption = boolean | ReferenceNormalizer;
 
 // @public
 export interface OutputOptions {
+    readonly language?: Locale;
     readonly locale?: string;
 }
 

@@ -18,7 +18,7 @@ await postComment(toMarkdown(report)); // pull request, Slack or e-mail
 | `toCSV`      | One line per transaction of each break, with the amount formatted and in minor units. CRLF line ends (RFC 4180). |
 | `toMarkdown` | A summary table with the counts per break type, the unexplained amounts and a table of the breaks.               |
 
-Every function takes `{ locale }` (default `"en-US"`, the same on every machine). `toCSV` also takes `{ delimiter }`: use `";"` for spreadsheets in locales with a decimal comma.
+Every function takes `{ locale }` (default `"en-US"`, the same on every machine), and `{ language }` for labels in another language than the one of `locale`, e.g. `{ locale: "pt-BR", language: "en" }` for `R$ 1.234,56` with English labels. `toCSV` also takes `{ delimiter }`: use `";"` for spreadsheets in locales with a decimal comma.
 
 ```ts
 toCSV(report, { locale: "pt-BR", delimiter: ";" });

@@ -1,7 +1,7 @@
-import { messageLocaleOf, withLocale } from "#i18n";
+import { withLocale } from "#i18n";
 import type { Report } from "#model";
 import type { OutputOptions } from "./options.js";
-import { breakRows, localeOf, summaryLine } from "./rows.js";
+import { breakRows, languageOf, localeOf, summaryLine } from "./rows.js";
 import type { BreakRow } from "./rows.js";
 import { TEXTS } from "./texts.js";
 
@@ -68,7 +68,7 @@ function lineOf(cells: Cells, widths: readonly number[]): string {
  */
 export function toTable(report: Report<unknown, unknown>, options: OutputOptions = {}): string {
   const locale = localeOf(options);
-  return withLocale(messageLocaleOf(locale), () => renderTable(report, locale));
+  return withLocale(languageOf(options, locale), () => renderTable(report, locale));
 }
 
 function renderTable(report: Report<unknown, unknown>, locale: string): string {

@@ -1,4 +1,5 @@
-import { confere, toCSV, toMarkdown, toTable } from "confere";
+import { confere, Locale, toCSV, toMarkdown, toTable } from "confere";
+import type { Locale as Language } from "confere";
 import { ledger, statement } from "confere/testing";
 
 const report = confere(
@@ -122,5 +123,18 @@ describe("toMarkdown", () => {
 describe("locale option", () => {
   it.each([toTable, toCSV, toMarkdown])("throws a TypeError for an empty locale", (output) => {
     expect(() => output(report, { locale: "" })).toThrow(TypeError);
+  });
+});
+
+describe("language option", () => {
+  it("writes the labels in the language, and the amounts in the locale", () => {
+    const table = toTable(report, { locale: "pt-BR", language: Locale.En });
+
+    expect(table).toMatch(/^\d+ matched · \d+ breaks? · unexplained: R\$\s[\d.]+,\d{2}/);
+    expect(toMarkdown(report, { locale: "en-US", language: Locale.PtBR })).toContain("## Conciliação");
+  });
+
+  it.each([toTable, toCSV, toMarkdown])("throws a TypeError for an unsupported language", (output) => {
+    expect(() => output(report, { language: "fr" as Language })).toThrow(TypeError);
   });
 });

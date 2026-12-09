@@ -1,3 +1,5 @@
+import type { Locale } from "#i18n";
+
 /** Options shared by the report outputs. */
 export interface OutputOptions {
   /**
@@ -7,6 +9,12 @@ export interface OutputOptions {
    * `setLocale("pt-BR")`, the same on every machine.
    */
   readonly locale?: string;
+  /**
+   * Language of the labels, when it differs from the one of `locale`: e.g.
+   * amounts as `R$ 1.234,56` with English labels. Default: the language of
+   * `locale`.
+   */
+  readonly language?: Locale;
 }
 
 /** Which transactions `toCSV` writes: only the breaks, or the matches too. */
