@@ -307,7 +307,7 @@ await postComment(toMarkdown(report)); // um pull request, Slack ou e-mail
 | Opção       | Tipo                | Padrão     | Descrição                                                                       |
 | :---------- | :------------------ | :--------- | :------------------------------------------------------------------------------ |
 | `locale`    | `string`            | `"en-US"`  | Locale dos valores e dos rótulos (`"pt-BR"` traduz os rótulos).                  |
-| `language`  | `"en" \| "pt-BR"`   | o de `locale` | Idioma dos rótulos, quando for diferente do de `locale`.                      |
+| `language`  | `"en" \| "pt-BR" \| "es"` | o de `locale` | Idioma dos rótulos, quando for diferente do de `locale`.                      |
 | `delimiter` | `string`            | `","`      | Só `toCSV`: o separador de campos.                                              |
 | `include`   | `"breaks" \| "all"` | `"breaks"` | Só `toCSV`: `"all"` inclui as conciliadas e a regra de cada uma, para auditoria. |
 
