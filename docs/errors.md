@@ -253,7 +253,7 @@ parseCsv(readFileSync("extrato.csv"), { encoding: "latin1", delimiter: ";" });
 
 ```ts
 parseCnab(readFileSync("retorno.ret"));
-// no CNAB 400 layout reads bank "748". Layouts for CNAB 400: itau-400, bradesco-400.
+// no CNAB 400 layout reads bank "748". Layouts for CNAB 400: itau-400, bradesco-400, santander-400.
 ```
 
 **Fix:** check the line in the file. For a bank confere does not ship, pass a layout with its positions, as in [How to add a bank](./cnab.md#how-to-add-a-bank):

@@ -102,6 +102,39 @@ const bradesco400: CnabLayout = {
 };
 
 /**
+ * Santander CNAB 400 "cobrança" return file. `nossoNumero` has 8 digits: 7 of
+ * the number and its check digit.
+ */
+const santander400: CnabLayout = {
+  name: "santander-400",
+  format: 400,
+  banks: ["033"],
+  segments: [
+    {
+      match: { 1: "1" },
+      fields: {
+        companyReference: [38, 62],
+        nossoNumero: [63, 70],
+        occurrence: [109, 110],
+        occurrenceDate: [111, 116],
+        seuNumero: [117, 126],
+        reasons: [137, 145],
+        dueDate: [147, 152],
+        faceAmount: [153, 165],
+        feeAmount: [176, 188],
+        rebateAmount: [228, 240],
+        discountAmount: [241, 253],
+        paidAmount: [254, 266],
+        interestAmount: [267, 279],
+        creditDate: [296, 301],
+        payerName: [302, 337],
+      },
+    },
+  ],
+  settled: ["06", "07", "08", "15", "17"],
+};
+
+/**
  * The layouts confere ships, tried after the ones given in the options.
  * Spread one to read another bank with the same positions.
  *
@@ -110,6 +143,6 @@ const bradesco400: CnabLayout = {
  * parseCnab(file, { layouts: [{ ...cnabLayouts.febraban240, name: "inter-240", banks: ["077"] }] });
  * ```
  */
-export const cnabLayouts = Object.freeze({ febraban240, itau400, bradesco400 });
+export const cnabLayouts = Object.freeze({ febraban240, itau400, bradesco400, santander400 });
 
 export const BUILT_IN_LAYOUTS: readonly CnabLayout[] = Object.values(cnabLayouts);

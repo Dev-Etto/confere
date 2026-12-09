@@ -348,7 +348,7 @@ Uma transação que ainda não está no extrato mas está dentro do prazo é `pe
 | `presets.boleto(options?)`             | Boleto por nosso número; D+1 no `calendars.br()`                                 |
 | `PixRule`, `BoletoRule`                | As regras de referência dos presets, com os seus normalizadores                  |
 | `toMinor`, `formatMoney`               | BRL e `pt-BR` por padrão: `toMinor("R$ 1.234,56")`                               |
-| `parseCnab`, `fromCnab`, `cnabLayouts` | Retorno CNAB 240/400 (FEBRABAN 240, Itaú 400, Bradesco 400)                      |
+| `parseCnab`, `fromCnab`, `cnabLayouts` | Retorno CNAB 240/400 (FEBRABAN 240, Itaú 400, Bradesco 400, Santander 400)     |
 
 Os dois presets aceitam `fee` (`{ percent, fixed, rounding }`), `settlementDays` e `calendar`; o `pix` também aceita `toleranceDays`. Para um banco CNAB que a confere ainda não conhece, veja [How to add a bank](docs/cnab.md#how-to-add-a-bank).
 

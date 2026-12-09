@@ -337,7 +337,7 @@ A transaction not on the statement yet but still within its term is `pending_set
 | `presets.boleto(options?)`           | Boleto by "nosso número"; D+1 on `calendars.br()`                              |
 | `PixRule`, `BoletoRule`              | The reference rules of the presets, with their normalizers                     |
 | `toMinor`, `formatMoney`             | BRL and `pt-BR` by default: `toMinor("R$ 1.234,56")`                           |
-| `parseCnab`, `fromCnab`, `cnabLayouts` | CNAB 240/400 return files (FEBRABAN 240, Itaú 400, Bradesco 400)              |
+| `parseCnab`, `fromCnab`, `cnabLayouts` | CNAB 240/400 return files (FEBRABAN 240, Itaú 400, Bradesco 400, Santander 400)|
 
 Both presets take `fee` (`{ percent, fixed, rounding }`), `settlementDays` and `calendar`; `pix` also takes `toleranceDays`.
 
