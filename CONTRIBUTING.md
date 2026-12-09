@@ -4,7 +4,7 @@ Thanks for your interest in contributing! This guide explains how to run the pro
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 22 or newer. The repository has an `.nvmrc`, so with [nvm](https://github.com/nvm-sh/nvm) you can run:
+- [Node.js](https://nodejs.org/) 22.12 or newer. The repository has an `.nvmrc`, so with [nvm](https://github.com/nvm-sh/nvm) you can run:
 
   ```bash
   nvm use
@@ -55,9 +55,9 @@ The `Report` is a plain, JSON-safe object. `explain()` (`src/explain`) and the o
 
 ## Writing a rule
 
-A rule extends `Rule` (`src/rules/rule.ts`): a `name` and `match(left, right)`, which returns `{ matches, breaks, rejections, left, right }`. Look at `ReferenceRule` (by key), `AmountDateRule` (by key within a date window, through the shared engine in `src/rules/window/`) and `PayoutRule` (N:1) before writing a new one.
+A rule extends `Rule` (`src/rules/rule.ts`), or is any object with a `name` and a `match(left, right)` method, which returns `{ matches, breaks, rejections, left, right }`. Look at `ReferenceRule` (by key), `AmountDateRule` (by key within a date window, through the shared engine in `src/rules/window/`) and `PayoutRule` (N:1) before writing a new one.
 
-- **Contract:** every transaction a rule receives ends up in exactly one of `matches`, `breaks`, `left` or `right`. The `Reconciler` checks it after every rule and throws `CONFERE_RULE_CONTRACT` otherwise. Use the helpers in `src/rules/outcome.ts` (`createOutcome`, `consume`, `toRuleResult`), which pass on what was not consumed, in input order.
+- **Contract:** every transaction a rule receives ends up in exactly one of `matches`, `breaks`, `left` or `right`. The `Reconciler` checks it after every rule and throws `CONFERE_RULE_CONTRACT` otherwise. Build the result with `RuleOutcome` (`src/rules/outcome.ts`, public for custom rules too): `match`, `diverge` and `reject` record the decisions, and `result(left, right)` passes on what was not placed, in input order, on its own side.
 - **Never guess:** when more than one candidate fits, report an `ambiguous` break with all of them.
 - **Deterministic and linear:** index one side in a `Map` and look up the other; no loop inside a loop. Every rule has a performance test with 100 thousand transactions.
 - **Explainable:** every match has a `reason`, and every transaction a rule considered but did not place gets a rejection, with the closest `candidate` when there is a near miss.

@@ -25,7 +25,7 @@ export function normalizeName(name: string): string {
 }
 ```
 
-`match` indexes both sides in one `Map` by `currency:name:amount`, never comparing all against all, then resolves each group:
+`match` indexes both sides in one `Map` by `currency:name:amount`, never comparing all against all, then resolves each group. [`RuleOutcome`](https://dev-etto.github.io/confere/classes/confere.RuleOutcome.html) records what the rule decides and passes on, in input order, every transaction it did not place, so the rule keeps its contract without bookkeeping:
 
 ```ts
 export class CounterpartyRule extends Rule {
@@ -40,16 +40,27 @@ export class CounterpartyRule extends Rule {
       this.#groupOf(groups, txn)?.right.push(txn);
     }
 
-    const outcome: Outcome<TLeft, TRight> = { matches: [], breaks: [], placed: new Set() };
+    const outcome = new RuleOutcome<TLeft, TRight>(this.name);
     for (const group of groups.values()) {
       this.#resolve(group, outcome);
     }
 
-    const restLeft = left.filter((txn) => !outcome.placed.has(txn));
-    const restRight = right.filter((txn) => !outcome.placed.has(txn));
-    const rejections = [...this.#reject(restLeft, restRight), ...this.#reject(restRight, restLeft)];
+    this.#reject(left, right, outcome);
+    this.#reject(right, left, outcome);
+    return outcome.result(left, right);
+  }
 
-    return { matches: outcome.matches, breaks: outcome.breaks, rejections, left: restLeft, right: restRight };
+  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, outcome: RuleOutcome<TLeft, TRight>): void {
+    if (group.left.length === 0 || group.right.length === 0) {
+      return;
+    }
+
+    if (group.left.length > 1 || group.right.length > 1) {
+      outcome.diverge(BreakType.Ambiguous, group.left, group.right, `... counterparty "${group.name}" and the same amount`);
+      return;
+    }
+
+    outcome.match(group.left, group.right, `same counterparty "${group.name}", amount and currency`);
   }
 }
 ```
@@ -62,12 +73,12 @@ For each group:
 | More than one on either side           | `ambiguous` break with all of them                     |
 | One side only                          | passed on in `left` / `right`, with a rejection        |
 
-Filtering the inputs by what was placed keeps the original order, so the rule stays deterministic, and every transaction lands in exactly one place. A transaction with no counterparty never enters a group, so it is passed on untouched.
+`outcome.result(left, right)` passes on what was not placed, in the original order, so the rule stays deterministic and every transaction lands in exactly one place, on its own side. A transaction with no counterparty never enters a group, so it is passed on untouched.
 
 The rejection names the closest candidate (same counterparty, another amount) when there is one. `explain()` shows it as a near miss:
 
 ```ts
-return [{ rule: this.name, txn: refOf(txn), candidate: refOf(candidate), reason }];
+outcome.reject(txn, `same counterparty "${name}", but the amounts differ: ...`, candidate);
 ```
 
 ## Using it
@@ -110,6 +121,7 @@ expect(report).toHaveMatched("ledger_1", "bank_1");
 
 ## Rules of thumb
 
+- Build the result with `RuleOutcome`: `match`, `diverge` and `reject`, then `result(left, right)`.
 - Index one side in a `Map` and walk the other once; avoid comparing every pair.
 - Decide which transactions go together from the data alone, never from the order they came in, and report ties as `ambiguous`.
 - Keep the messages short and specific: they end up in `explain()`, in `toTable` and in the CSV the finance team reads.

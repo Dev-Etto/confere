@@ -1,4 +1,4 @@
-import { BreakType, Rule, type Break, type Match, type Rejection, type RuleResult, type Txn, type TxnRef } from "confere";
+import { BreakType, Rule, RuleOutcome, type RuleResult, type Txn } from "confere";
 
 const ACCENTS = /\p{Diacritic}/gu;
 const PUNCTUATION = /[^\p{L}\p{N}\s]/gu;
@@ -10,12 +10,6 @@ interface Group<TLeft, TRight> {
   readonly right: Txn<TRight>[];
 }
 
-interface Outcome<TLeft, TRight> {
-  readonly matches: Match<TLeft, TRight>[];
-  readonly breaks: Break<TLeft, TRight>[];
-  readonly placed: Set<Txn<unknown>>;
-}
-
 /**
  * Turns "Energia Luz S.A." and "ENERGIA  LUZ SA" into the same name: no
  * accents, no punctuation, single spaces, upper case.
@@ -23,8 +17,6 @@ interface Outcome<TLeft, TRight> {
 export function normalizeName(name: string): string {
   return name.normalize("NFD").replace(ACCENTS, "").replace(PUNCTUATION, "").replace(SPACES, " ").trim().toUpperCase();
 }
-
-const refOf = (txn: Txn<unknown>): TxnRef => ({ source: txn.source, id: txn.id });
 
 const counterpartyKey = (txn: Txn<unknown>, name: string): string => `${txn.currency}:${name}`;
 
@@ -72,16 +64,14 @@ export class CounterpartyRule extends Rule {
       this.#groupOf(groups, txn)?.right.push(txn);
     }
 
-    const outcome: Outcome<TLeft, TRight> = { matches: [], breaks: [], placed: new Set() };
+    const outcome = new RuleOutcome<TLeft, TRight>(this.name);
     for (const group of groups.values()) {
       this.#resolve(group, outcome);
     }
 
-    const restLeft = left.filter((txn) => !outcome.placed.has(txn));
-    const restRight = right.filter((txn) => !outcome.placed.has(txn));
-    const rejections = [...this.#reject(restLeft, restRight), ...this.#reject(restRight, restLeft)];
-
-    return { matches: outcome.matches, breaks: outcome.breaks, rejections, left: restLeft, right: restRight };
+    this.#reject(left, right, outcome);
+    this.#reject(right, left, outcome);
+    return outcome.result(left, right);
   }
 
   #groupOf<TLeft, TRight>(groups: Map<string, Group<TLeft, TRight>>, txn: Txn<unknown>): Group<TLeft, TRight> | undefined {
@@ -96,47 +86,38 @@ export class CounterpartyRule extends Rule {
     return group;
   }
 
-  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, outcome: Outcome<TLeft, TRight>): void {
+  #resolve<TLeft, TRight>(group: Group<TLeft, TRight>, outcome: RuleOutcome<TLeft, TRight>): void {
     if (group.left.length === 0 || group.right.length === 0) {
       return;
     }
 
-    [...group.left, ...group.right].forEach((txn) => outcome.placed.add(txn));
-
     if (group.left.length > 1 || group.right.length > 1) {
-      outcome.breaks.push({
-        type: BreakType.Ambiguous,
-        left: group.left,
-        right: group.right,
-        reason: `${group.left.length} vs ${group.right.length} transaction(s) with counterparty "${group.name}" and the same amount`,
-      });
+      const reason = `${group.left.length} vs ${group.right.length} transaction(s) with counterparty "${group.name}" and the same amount`;
+      outcome.diverge(BreakType.Ambiguous, group.left, group.right, reason);
       return;
     }
 
-    outcome.matches.push({
-      left: group.left,
-      right: group.right,
-      rule: this.name,
-      reason: `same counterparty "${group.name}", amount and currency`,
-    });
+    outcome.match(group.left, group.right, `same counterparty "${group.name}", amount and currency`);
   }
 
-  #reject(txns: readonly Txn<unknown>[], others: readonly Txn<unknown>[]): Rejection[] {
+  /** Records why each transaction this rule did not place was passed on, naming the closest candidate. */
+  #reject(txns: readonly Txn<unknown>[], others: readonly Txn<unknown>[], outcome: RuleOutcome<unknown, unknown>): void {
     const candidates = firstByCounterparty(others);
+    const unplaced = txns.filter((txn) => !outcome.isPlaced(txn));
 
-    return txns.flatMap((txn): Rejection[] => {
+    for (const txn of unplaced) {
       const name = nameOf(txn);
       if (name === undefined) {
-        return [];
+        continue;
       }
 
       const candidate = candidates.get(counterpartyKey(txn, name));
       if (candidate === undefined) {
-        return [{ rule: this.name, txn: refOf(txn), reason: `no transaction with counterparty "${name}" on the other side` }];
+        outcome.reject(txn, `no transaction with counterparty "${name}" on the other side`);
+        continue;
       }
 
-      const reason = `same counterparty "${name}", but the amounts differ: ${txn.amount} vs ${candidate.amount} ${txn.currency} (minor units)`;
-      return [{ rule: this.name, txn: refOf(txn), candidate: refOf(candidate), reason }];
-    });
+      outcome.reject(txn, `same counterparty "${name}", but the amounts differ: ${txn.amount} vs ${candidate.amount} ${txn.currency} (minor units)`, candidate);
+    }
   }
 }
