@@ -29,10 +29,15 @@ jobs:
       - name: Check that the tag is the package version
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm run examples
-      - name: Publish with provenance (checks run in prepublishOnly)
+      - name: Check whether this version is already on npm
+        id: npm
+        run: |
+          if npm view "confere@${GITHUB_REF_NAME#v}" version > /dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish with provenance through trusted publishing (checks run in prepublishOnly)
+        if: ${{ steps.npm.outputs.published != 'true' }}
         run: npm publish --provenance --access public --tag ${{ env.PRERELEASE == 'true' && 'next' || 'latest' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Create the GitHub release
         run: |
           node scripts/release-notes.js > release-notes.md

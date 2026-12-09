@@ -57,5 +57,5 @@ npm run release:version        # 1.0.0
 
 ## One-time setup
 
-- **npm:** releases authenticate with [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token is stored anywhere. The package's trusted publisher is GitHub Actions, repository `Dev-Etto/confere`, workflow `release.yml`, and its publishing access is set to require two-factor authentication and disallow tokens. The `NPM_TOKEN` secret was only used once, to create the package with `1.0.0-next.0`, and was then deleted.
+- **npm:** releases authenticate with [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token is stored anywhere. The package's trusted publisher is GitHub Actions, repository `Dev-Etto/confere`, workflow `release.yml`, and its publishing access requires two-factor authentication and disallows tokens. A trusted publisher can only be added to a package that already exists, so the first version (`1.0.0-next.0`) was published by hand with `npm publish --tag next --provenance=false` and 2FA. The workflow skips `npm publish` when the tag's version is already on npm, so pushing that tag only created the GitHub release.
 - **GitHub Pages:** in Settings → Pages, set the source to **GitHub Actions**.
