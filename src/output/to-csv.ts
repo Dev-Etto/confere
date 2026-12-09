@@ -1,7 +1,7 @@
-import { messageLocaleOf, withLocale } from "#i18n";
+import { withLocale } from "#i18n";
 import type { Report } from "#model";
 import type { CsvInclude, CsvOutputOptions } from "./options.js";
-import { breakRows, localeOf, matchRows } from "./rows.js";
+import { breakRows, languageOf, localeOf, matchRows } from "./rows.js";
 import type { BreakRow, MatchRow } from "./rows.js";
 import { TEXTS } from "./texts.js";
 
@@ -81,7 +81,7 @@ export function toCSV(report: Report<unknown, unknown>, options: CsvOutputOption
   }
 
   const locale = localeOf(options);
-  return withLocale(messageLocaleOf(locale), () => renderCsv(report, locale, delimiter, include));
+  return withLocale(languageOf(options, locale), () => renderCsv(report, locale, delimiter, include));
 }
 
 function renderCsv(report: Report<unknown, unknown>, locale: string, delimiter: string, include: CsvInclude): string {

@@ -1,3 +1,4 @@
+import type { Locale } from "#i18n";
 import type { Report } from "#model";
 import { toCSV, toMarkdown, toTable } from "#output";
 import type { OutputOptions } from "#output";
@@ -12,7 +13,8 @@ const RENDERERS: Readonly<Record<OutputFormat, (report: Report, options: OutputO
   json: (report) => JSON.stringify(report, null, JSON_INDENT),
 };
 
-/** The report in the chosen format, without a trailing line break. */
-export function render(report: Report, format: OutputFormat, locale: string | undefined): string {
-  return RENDERERS[format](report, locale === undefined ? {} : { locale }).trimEnd();
+/** The report in the chosen format, without a trailing line break; labels follow `language` when given. */
+export function render(report: Report, format: OutputFormat, locale: string | undefined, language: Locale | undefined): string {
+  const options = { ...(locale === undefined ? {} : { locale }), ...(language === undefined ? {} : { language }) };
+  return RENDERERS[format](report, options).trimEnd();
 }

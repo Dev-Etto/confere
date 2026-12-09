@@ -1,4 +1,5 @@
-import { formattingLocaleOf, getLocale } from "#i18n";
+import { formattingLocaleOf, getLocale, messageLocaleOf } from "#i18n";
+import type { Locale } from "#i18n";
 import type { Break, BreakType, Match, Report, Txn } from "#model";
 import { formatMoney } from "#money";
 import type { OutputOptions } from "./options.js";
@@ -35,6 +36,11 @@ export function localeOf(options: OutputOptions): string {
   }
 
   return locale;
+}
+
+/** The language of the labels: the one asked for, else the one of the formatting locale. */
+export function languageOf(options: OutputOptions, locale: string): Locale {
+  return options.language ?? messageLocaleOf(locale);
 }
 
 function rowsOfBreak(item: Break<unknown, unknown>, locale: string): BreakRow[] {

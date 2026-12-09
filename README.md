@@ -296,6 +296,7 @@ await postComment(toMarkdown(report)); // a pull request, Slack or e-mail
 | Option      | Type                  | Default    | Description                                                                    |
 | :---------- | :-------------------- | :--------- | :----------------------------------------------------------------------------- |
 | `locale`    | `string`              | `"en-US"`  | Locale of the amounts and of the labels.                                       |
+| `language`  | `"en" \| "pt-BR" \| "es"` | of `locale` | Language of the labels, when it differs from the one of `locale`.             |
 | `delimiter` | `string`              | `","`      | `toCSV` only: the field separator.                                             |
 | `include`   | `"breaks" \| "all"`   | `"breaks"` | `toCSV` only: `"all"` adds the matched transactions and their rule, for audits. |
 
