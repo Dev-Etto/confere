@@ -114,6 +114,30 @@ describe("parseCnab", () => {
     expect(records[3]?.reasons).toBe("0024");
   });
 
+  it("reads a Santander CNAB 400 file, with the nosso número and its check digit", () => {
+    const records = parseCnab(fixture("santander-400.ret"));
+
+    expect(records.map(({ layout, nossoNumero, occurrence, settled, paidAmount }) => [layout, nossoNumero, occurrence, settled, paidAmount])).toEqual([
+      ["santander-400", "00040010", "06", true, 18000],
+      ["santander-400", "00040029", "17", true, 9180],
+      ["santander-400", "00040037", "02", false, 0],
+      ["santander-400", "00040045", "03", false, 0],
+    ]);
+    expect(records[0]).toMatchObject({
+      bank: "033",
+      seuNumero: "NF-4001",
+      companyReference: "pedido-4001",
+      payerName: "CLIENTE EXEMPLO UM",
+      dueDate: "2026-11-30",
+      occurrenceDate: "2026-12-02",
+      creditDate: "2026-12-03",
+      faceAmount: 18000,
+      feeAmount: 290,
+    });
+    expect(records[1]?.interestAmount).toBe(180);
+    expect(records[3]?.reasons).toBe("002000000");
+  });
+
   it("reads text as well as bytes", () => {
     const bytes = fixture("itau-400.ret");
 
@@ -204,6 +228,7 @@ describe("parseCnab", () => {
         { name: "febraban-240", format: 240, banks: ["001", "033", "104", "237", "341", "748", "756"], settled: ["06", "17"] },
         { name: "itau-400", format: 400, banks: ["341"], settled: ["06", "07", "08"] },
         { name: "bradesco-400", format: 400, banks: ["237"], settled: ["06", "15", "17"] },
+        { name: "santander-400", format: 400, banks: ["033"], settled: ["06", "07", "08", "15", "17"] },
       ]);
     });
 
@@ -278,7 +303,7 @@ describe("parseCnab", () => {
       [
         "an unknown bank",
         HEADER_400("104"),
-        'no CNAB 400 layout reads bank "104". Layouts for CNAB 400: itau-400, bradesco-400.',
+        'no CNAB 400 layout reads bank "104". Layouts for CNAB 400: itau-400, bradesco-400, santander-400.',
       ],
       ["a segment U without its T", file240(segmentU()), "line 2 continues a record, but no record of layout febraban-240 started before it."],
       ["an amount with letters", file240(segmentT([[82, "0000000001O.00"]])), 'line 2: faceAmount "0000000001O.00 " is not an amount.'],
@@ -301,7 +326,7 @@ describe("parseCnab", () => {
       const only400 = { ...cnabLayouts.itau400, banks: ["104"] };
       const error = errorOf(() => parseCnab(HEADER_400("999"), { layouts: [only400] }));
 
-      expect(error.detail).toBe('no CNAB 400 layout reads bank "999". Layouts for CNAB 400: itau-400, itau-400, bradesco-400.');
+      expect(error.detail).toBe('no CNAB 400 layout reads bank "999". Layouts for CNAB 400: itau-400, itau-400, bradesco-400, santander-400.');
       expect(error.hint).toContain("docs/cnab.md#how-to-add-a-bank");
     });
   });

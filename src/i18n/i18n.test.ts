@@ -85,16 +85,20 @@ describe("translations", () => {
 describe("locale", () => {
   afterEach(() => setLocale(Locale.En));
 
-  it("is English by default and can be set to Brazilian Portuguese", () => {
+  it("is English by default and can be set to Brazilian Portuguese or Spanish", () => {
     expect(getLocale()).toBe("en");
     setLocale(Locale.PtBR);
     expect(getLocale()).toBe("pt-BR");
+    setLocale(Locale.Es);
+    expect(getLocale()).toBe("es");
   });
 
   it("throws a TypeError for an unsupported locale, in the current language", () => {
-    expect(() => setLocale("es" as Locale)).toThrow('locale must be "en" or "pt-BR", got "es".');
+    expect(() => setLocale("fr" as Locale)).toThrow('locale must be "en", "pt-BR", or "es", got "fr".');
     setLocale(Locale.PtBR);
-    expect(() => setLocale("es" as Locale)).toThrow('locale deve ser "en" ou "pt-BR", recebeu "es".');
+    expect(() => setLocale("fr" as Locale)).toThrow('locale deve ser "en", "pt-BR" ou "es", recebeu "fr".');
+    setLocale(Locale.Es);
+    expect(() => setLocale("fr" as Locale)).toThrow('locale debe ser "en", "pt-BR" o "es", se recibió "fr".');
   });
 
   it("translates errors", () => {
@@ -117,6 +121,8 @@ describe("locale", () => {
     ["pt-BR", "pt-BR"],
     ["pt-PT", "pt-BR"],
     ["PT", "pt-BR"],
+    ["es-MX", "es"],
+    ["es", "es"],
     ["en-US", "en"],
     ["de-DE", "en"],
     ["", "en"],
@@ -127,6 +133,7 @@ describe("locale", () => {
   it("formats amounts in the locale of the messages", () => {
     expect(formattingLocaleOf(Locale.PtBR)).toBe("pt-BR");
     expect(formattingLocaleOf(Locale.En)).toBe("en-US");
+    expect(formattingLocaleOf(Locale.Es)).toBe("es-419");
   });
 });
 

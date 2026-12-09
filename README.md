@@ -129,7 +129,7 @@ const report = confere(payments, bankStatement, { toleranceDays: 1 });
 | `duplicates`          | `DuplicateOptions`  | `{}`    | How copies are found within a source. See [Duplicates](#-duplicates). |
 | `settlement`          | `SettlementOptions` | none    | Settlement term (D+N) of the left side. Requires `asOf`.            |
 | `asOf`                | `string`            | none    | The last day the right side covers (`YYYY-MM-DD`).                  |
-| `locale`              | `"en" \| "pt-BR"`   | global  | Language of the reasons in the report.                              |
+| `locale`              | `"en" \| "pt-BR" \| "es"` | global  | Language of the reasons in the report.                              |
 
 ### 2. Presets
 
@@ -162,7 +162,7 @@ const report = reconciler.run(payments, bankStatement);
 | `rules`      | `Rule[]`              | —        | The rules, from the strongest to the weakest. At least one.                 |
 | `duplicates` | `DuplicateOptions`    | `{}`     | How copies are found within a source.                                       |
 | `settlement` | `SettlementOptions`   | none     | `{ calendar, days }`: the left side settles D+`days` on `calendar`.         |
-| `locale`     | `"en" \| "pt-BR"`     | global   | Language of the reasons and errors of a run.                                |
+| `locale`     | `"en" \| "pt-BR" \| "es"` | global   | Language of the reasons and errors of a run.                                |
 
 `run(left, right, { asOf })` takes the reference date, required with a settlement term. confere never reads the clock: the same run always gives the same report.
 
@@ -338,7 +338,7 @@ A transaction not on the statement yet but still within its term is `pending_set
 | `presets.boleto(options?)`           | Boleto by "nosso número"; D+1 on `calendars.br()`                              |
 | `PixRule`, `BoletoRule`              | The reference rules of the presets, with their normalizers                     |
 | `toMinor`, `formatMoney`             | BRL and `pt-BR` by default: `toMinor("R$ 1.234,56")`                           |
-| `parseCnab`, `fromCnab`, `cnabLayouts` | CNAB 240/400 return files (FEBRABAN 240, Itaú 400, Bradesco 400)              |
+| `parseCnab`, `fromCnab`, `cnabLayouts` | CNAB 240/400 return files (FEBRABAN 240, Itaú 400, Bradesco 400, Santander 400)|
 
 Both presets take `fee` (`{ percent, fixed, rounding }`), `settlementDays` and `calendar`; `pix` also takes `toleranceDays`.
 
@@ -375,7 +375,7 @@ new Reconciler({ rules, duplicates: { fields: ["amount", "date", "counterparty"]
 
 ## 🌐 Languages
 
-Messages are in English by default and in Brazilian Portuguese on request; error codes, rule names and break types are never translated.
+Messages are in English by default, and in Brazilian Portuguese or Spanish on request; error codes, rule names and break types are never translated.
 
 ```ts
 import { setLocale } from "confere";

@@ -1,5 +1,6 @@
 import { translated } from "#i18n";
 import { PT_BR } from "./texts.pt-br.js";
+import { ES } from "./texts.es.js";
 
 const BLANK_LINE = "\n\n";
 
@@ -30,4 +31,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const TEXTS = translated("testing.texts", { en: EN, "pt-BR": PT_BR });
+export const TEXTS = translated("testing.texts", { en: EN, "pt-BR": PT_BR, es: ES });

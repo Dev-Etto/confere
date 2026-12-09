@@ -18,7 +18,7 @@ export default {
   // Currency of files without a currency column.
   currency: "BRL",
 
-  // Language of the messages: "en" or "pt-BR".
+  // Language of the messages: "en", "pt-BR" or "es".
   language: "pt-BR",
 
   // How to read your system's export (left side). Columns named id, amount,

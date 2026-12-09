@@ -1,6 +1,7 @@
 import type { PayoutTotals } from "./totals.js";
 import { translated } from "#i18n";
 import { PT_BR } from "./reasons.pt-br.js";
+import { ES } from "./reasons.es.js";
 
 const sumOf = (totals: PayoutTotals) =>
   totals.fees === 0 ? `${totals.net}` : `${totals.gross} minus fees of ${totals.fees} = ${totals.net}`;
@@ -72,4 +73,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const REASONS = translated("rules.payout", { en: EN, "pt-BR": PT_BR });
+export const REASONS = translated("rules.payout", { en: EN, "pt-BR": PT_BR, es: ES });

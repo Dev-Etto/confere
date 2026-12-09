@@ -61,10 +61,12 @@ The width of the lines (240 or 400) tells the format, and the bank code in the h
 | `febraban-240` | Banco do Brasil (001), Santander (033), Caixa (104), Bradesco (237), Itaú (341), Sicredi (748), Sicoob (756) | `06`, `17`               |
 | `itau-400`     | Itaú (341)                                                                  | `06`, `07`, `08`         |
 | `bradesco-400` | Bradesco (237)                                                              | `06`, `15`, `17`         |
+| `santander-400` | Santander (033)                                                            | `06`, `07`, `08`, `15`, `17` |
 
 - **`febraban-240`** reads the segments T and U at the positions of the FEBRABAN standard, which these banks follow. Codes: `06` liquidação, `17` liquidação após baixa or of a boleto not registered. The "nosso número" is the whole "identificação do título no banco" field (positions 38-57), and some banks fill it with more than the number: Itaú, for one, writes the carteira and a check digit around it. If your database keeps only the number, narrow the positions for your bank (see below) or match by `seuNumero`.
 - **`itau-400`**: codes `06` liquidação normal, `07` liquidação parcial, `08` liquidação em cartório. The "nosso número" is the 8 digits at 63-70, and the amount paid is the "valor principal" (254-266). Itaú sends no net amount.
 - **`bradesco-400`**: codes `06` liquidação normal, `15` liquidação em cartório, `17` liquidação após baixa. The "nosso número" is the 11 digits at 71-81, without the check digit at 82. Bradesco sends no payer name.
+- **`santander-400`**: codes `06` liquidação normal, `07` liquidação por conta, `08` liquidação por saldo, `15` liquidação em cartório, `17` liquidação após baixa. The "nosso número" is the 8 digits at 63-70, with the check digit, and the error codes of a rejected instruction are at 137-145.
 
 Banks change their files over time, and some send codes that only they use. When something does not match your file, check the bank's manual and adjust a layout as below.
 

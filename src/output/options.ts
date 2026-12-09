@@ -4,9 +4,9 @@ import type { Locale } from "#i18n";
 export interface OutputOptions {
   /**
    * BCP 47 locale of the amounts and of the labels, e.g. `"pt-BR"`. Labels
-   * are in Portuguese for `pt-*`, in English for `en-*`, and in the language
-   * set by `setLocale` otherwise. Default: `"en-US"`, or `"pt-BR"` after
-   * `setLocale("pt-BR")`, the same on every machine.
+   * are in Portuguese for `pt-*`, in Spanish for `es-*`, in English for `en-*`,
+   * and in the language set by `setLocale` otherwise. Default: `"en-US"`, or
+   * `"pt-BR"` after `setLocale("pt-BR")`, the same on every machine.
    */
   readonly locale?: string;
   /**

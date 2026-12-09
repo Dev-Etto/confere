@@ -1,6 +1,7 @@
 import type { Txn } from "#model";
 import { translated } from "#i18n";
 import { PT_BR } from "./reasons.pt-br.js";
+import { ES } from "./reasons.es.js";
 
 const EN = {
   invalidFields: (fields: readonly string[]) => `dedupe: "fields" must be an array of ${fields.join(", ")}.`,
@@ -14,4 +15,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const REASONS = translated("dedupe.reasons", { en: EN, "pt-BR": PT_BR });
+export const REASONS = translated("dedupe.reasons", { en: EN, "pt-BR": PT_BR, es: ES });

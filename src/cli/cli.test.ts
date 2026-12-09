@@ -187,7 +187,7 @@ describe("confere CLI", () => {
       [["ledger.csv", "bank.ofx", "--tolerance", "1.5"], "--tolerance must be"],
       [["ledger.csv", "bank.ofx", "--nope"], "unknown option --nope."],
       [["ledger.csv", "bank.ofx", "--tolerance"], "--tolerance needs a value"],
-      [["ledger.csv", "bank.ofx", "--lang", "fr"], 'locale must be "en" or "pt-BR"'],
+      [["ledger.csv", "bank.ofx", "--lang", "fr"], 'locale must be "en", "pt-BR", or "es"'],
       [["notes.txt", "bank.ofx"], 'use a .csv, .ofx or .json file'],
       [["not-array.json", "bank.ofx"], "must hold a JSON array"],
       [["ledger.csv", "bank.ofx"], "no currency column"],

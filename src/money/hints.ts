@@ -1,5 +1,6 @@
 import { translated } from "#i18n";
 import { PT_BR } from "./hints.pt-br.js";
+import { ES } from "./hints.es.js";
 
 const EN = {
   notMoney: (value: string, type: string) => `value ${value} is a ${type}, not a number or a money text.`,
@@ -29,4 +30,4 @@ const EN = {
 /** The messages of this module, in English. */
 export type Messages = typeof EN;
 
-export const HINTS = translated("money.hints", { en: EN, "pt-BR": PT_BR });
+export const HINTS = translated("money.hints", { en: EN, "pt-BR": PT_BR, es: ES });

@@ -39,6 +39,7 @@ export const cnabLayouts: Readonly<{
     febraban240: CnabLayout;
     itau400: CnabLayout;
     bradesco400: CnabLayout;
+    santander400: CnabLayout;
 }>;
 
 // @public
