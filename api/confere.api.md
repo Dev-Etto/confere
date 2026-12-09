@@ -109,8 +109,12 @@ export interface ConfereOptions {
 }
 
 // @public
+export type CsvInclude = "breaks" | "all";
+
+// @public
 export interface CsvOutputOptions extends OutputOptions {
     readonly delimiter?: string;
+    readonly include?: CsvInclude;
 }
 
 // @public

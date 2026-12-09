@@ -33,4 +33,10 @@ amount_mismatch   ledger  pay_2   2026-12-02   R$250.50  same reference "E2", bu
 missing_external  ledger  pay_4   2026-12-04  $1,234.56  no rule found this transaction on the external (right) side
 ```
 
-The CSV columns are `type`, `source`, `id`, `date`, `currency`, `amount`, `amount_minor`, `reference`, `counterparty`, `expected_settlement` and `reason`. Text that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) is prefixed with `'`.
+The CSV columns are `type`, `source`, `id`, `date`, `currency`, `amount`, `amount_minor`, `reference`, `counterparty`, `expected_settlement`, `reason` and `rule`.
+
+For an audit, `include: "all"` writes the matched transactions after the breaks, with `type` `"matched"` and the `rule` that matched them. The columns are the same with or without matches, so a spreadsheet or a script that reads columns by position works with both:
+
+```ts
+toCSV(report, { include: "all" });
+``` Text that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) is prefixed with `'`.

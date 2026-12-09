@@ -77,7 +77,7 @@ export type {
   RecordMapping,
 } from "./records/index.js";
 export { toCSV, toMarkdown, toTable } from "./output/index.js";
-export type { CsvOutputOptions, OutputOptions } from "./output/index.js";
+export type { CsvInclude, CsvOutputOptions, OutputOptions } from "./output/index.js";
 export { DuplicateField } from "./dedupe/index.js";
 export type { DuplicateOptions } from "./dedupe/index.js";
 export { currencyDecimals, formatMoney, toMinor } from "./money/index.js";

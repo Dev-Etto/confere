@@ -1,24 +1,24 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`toCSV renders one line per transaction of each break, guarding formulas and quoting 1`] = `
-"type,source,id,date,currency,amount,amount_minor,reference,counterparty,expected_settlement,reason
-amount_mismatch,ledger,pay_2,2026-12-02,BRL,R$250.50,25050,E2,,,"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)"
-amount_mismatch,bank,stmt_2,2026-12-02,BRL,R$250.00,25000,E2,,,"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)"
-missing_external,ledger,'=HYPERLINK(1),2026-12-03,BRL,R$9.90,990,E3|x,,,no rule found this transaction on the external (right) side
-missing_external,ledger,pay_4,2026-12-04,USD,"$1,234.56",123456,,,,no rule found this transaction on the external (right) side
+"type,source,id,date,currency,amount,amount_minor,reference,counterparty,expected_settlement,reason,rule
+amount_mismatch,ledger,pay_2,2026-12-02,BRL,R$250.50,25050,E2,,,"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)",
+amount_mismatch,bank,stmt_2,2026-12-02,BRL,R$250.00,25000,E2,,,"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)",
+missing_external,ledger,'=HYPERLINK(1),2026-12-03,BRL,R$9.90,990,E3|x,,,no rule found this transaction on the external (right) side,
+missing_external,ledger,pay_4,2026-12-04,USD,"$1,234.56",123456,,,,no rule found this transaction on the external (right) side,
 missing_internal,bank,"stmt ""9""|
-x",2026-12-05,BRL,R$50.00,5000,,,,no rule found this transaction on the internal (left) side
+x",2026-12-05,BRL,R$50.00,5000,,,,no rule found this transaction on the internal (left) side,
 "
 `;
 
 exports[`toCSV uses the given delimiter and locale 1`] = `
-"type;source;id;date;currency;amount;amount_minor;reference;counterparty;expected_settlement;reason
-amount_mismatch;ledger;pay_2;2026-12-02;BRL;R$ 250,50;25050;E2;;;"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)"
-amount_mismatch;bank;stmt_2;2026-12-02;BRL;R$ 250,00;25000;E2;;;"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)"
-missing_external;ledger;'=HYPERLINK(1);2026-12-03;BRL;R$ 9,90;990;E3|x;;;no rule found this transaction on the external (right) side
-missing_external;ledger;pay_4;2026-12-04;USD;US$ 1.234,56;123456;;;;no rule found this transaction on the external (right) side
+"type;source;id;date;currency;amount;amount_minor;reference;counterparty;expected_settlement;reason;rule
+amount_mismatch;ledger;pay_2;2026-12-02;BRL;R$ 250,50;25050;E2;;;"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)";
+amount_mismatch;bank;stmt_2;2026-12-02;BRL;R$ 250,00;25000;E2;;;"same reference ""E2"", but amounts differ: 25050 vs 25000 BRL (minor units)";
+missing_external;ledger;'=HYPERLINK(1);2026-12-03;BRL;R$ 9,90;990;E3|x;;;no rule found this transaction on the external (right) side;
+missing_external;ledger;pay_4;2026-12-04;USD;US$ 1.234,56;123456;;;;no rule found this transaction on the external (right) side;
 missing_internal;bank;"stmt ""9""|
-x";2026-12-05;BRL;R$ 50,00;5000;;;;no rule found this transaction on the internal (left) side
+x";2026-12-05;BRL;R$ 50,00;5000;;;;no rule found this transaction on the internal (left) side;
 "
 `;
 
