@@ -462,7 +462,7 @@ São garantias, não opções:
 
 ## 🤝 Contribuindo
 
-Ideias, casos de uso e pull requests são bem-vindos. O [CONTRIBUTING.md](CONTRIBUTING.md) explica a arquitetura, como escrever uma regra e os padrões do projeto, e as [good first issues](https://github.com/Dev-Etto/confere/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) são um bom lugar para começar.
+Ideias, casos de uso e pull requests são bem-vindos. O [CONTRIBUTING.md](CONTRIBUTING.md) explica a arquitetura, como escrever uma regra e os padrões do projeto, e as [good first issues](https://github.com/Dev-Etto/confere/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) são um bom lugar para começar. Dúvidas vão para as [Discussions](https://github.com/Dev-Etto/confere/discussions), e problemas de segurança seguem o [SECURITY.md](SECURITY.md).
 
 ## 📜 Licença
 

@@ -2,6 +2,8 @@
 
 Thanks for your interest in contributing! This guide explains how to run the project, how branches and commits are organized, and how to open a pull request.
 
+By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md) instead of opening an issue.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 22.12 or newer. The repository has an `.nvmrc`, so with [nvm](https://github.com/nvm-sh/nvm) you can run:

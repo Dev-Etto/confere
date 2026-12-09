@@ -1,7 +1,7 @@
 {
   "name": "confere",
   "version": "0.0.0",
-  "description": "Deterministic, explainable financial reconciliation engine for Node.js.",
+  "description": "Deterministic, explainable bank and payment reconciliation for Node.js and TypeScript. Reads CSV, OFX and CNAB, with Pix and boleto presets. Zero dependencies.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -80,13 +80,30 @@
   },
   "keywords": [
     "reconciliation",
-    "finance",
-    "fintech",
-    "payments",
+    "bank-reconciliation",
+    "payment-reconciliation",
+    "financial-reconciliation",
+    "conciliacao",
+    "conciliacao-bancaria",
+    "pix",
+    "boleto",
+    "cnab",
+    "ofx",
+    "csv",
     "bank-statement",
-    "typescript"
+    "ledger",
+    "accounting",
+    "payments",
+    "fintech",
+    "finance",
+    "typescript",
+    "nodejs",
+    "cli"
   ],
-  "author": "Dev-Etto",
+  "author": {
+    "name": "Dev-Etto",
+    "url": "https://github.com/Dev-Etto"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -95,7 +112,7 @@
   "bugs": {
     "url": "https://github.com/Dev-Etto/confere/issues"
   },
-  "homepage": "https://github.com/Dev-Etto/confere#readme",
+  "homepage": "https://dev-etto.github.io/confere/",
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^9.39.5",
