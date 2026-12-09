@@ -72,7 +72,7 @@
     "examples": "npm run build && node scripts/run-examples.js",
     "lint": "eslint . && typedoc --emit none",
     "docs": "typedoc",
-    "docs:demo": "npm run build && node scripts/terminal-svg.js",
+    "docs:demo": "npm run build && node scripts/terminal-demo.js",
     "typecheck": "tsc --noEmit && tsc -p examples",
     "changeset": "changeset",
     "release:version": "changeset version && node scripts/sync-version.js && npm install --package-lock-only --no-audit --no-fund",
